@@ -1,4 +1,5 @@
 <script setup>
+import BIcon from '../../components/BIcon.vue'
 import { computed, onMounted, ref } from 'vue'
 import { api, errMsg } from '../../lib/api'
 import { peso, fmtDate, todayKey, toCents, fromCents, FROM } from '../../lib/format'
@@ -31,7 +32,7 @@ async function remove (e) {
 }
 </script>
 <template>
-  <div class="flex flex-wrap items-center justify-between gap-3"><h1 class="h1">Gastos</h1><button class="btn btn-brand" @click="add">Magdagdag ng gastos</button></div>
+  <div class="flex flex-wrap items-center justify-between gap-3"><h1 class="h1"><BIcon name="receipt" class="mr-2 align-[-.15em]" />Gastos</h1><button class="btn btn-brand" @click="add">Magdagdag ng gastos</button></div>
   <div v-if="session.isOwner" class="mt-6 grid max-w-md grid-cols-2 gap-3"><label><span class="label">Mula</span><input v-model="range.from" type="date" class="input" @change="load"></label><label><span class="label">Hanggang</span><input v-model="range.to" type="date" class="input" :max="todayKey()" @change="load"></label></div>
   <p v-else class="mt-2 text-soft">Mga gastos ngayong araw.</p>
   <template v-if="d">

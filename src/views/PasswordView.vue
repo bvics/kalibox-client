@@ -6,7 +6,7 @@ import { useSession } from '../stores/session'
 import AuthShell from '../components/AuthShell.vue'
 import { useToast } from '../stores/toast'
 const session = useSession(); const router = useRouter()
-const first = session.user.mustChangePassword
+const first = session.user?.mustChangePassword
 const f = ref({ current: '', next: '', again: '' }); const error = ref(''); const busy = ref(false)
 async function save () {
   if (f.value.next !== f.value.again) { error.value = 'Hindi magkapareho ang bagong password.'; return }

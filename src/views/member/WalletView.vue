@@ -20,7 +20,7 @@ const ST = { Pending: ['Hinihintay ang staff', 'text-sun'], Approved: ['Pumasok 
 <template>
   <div v-if="d" class="mx-auto max-w-xl">
     <h1 class="text-soft">Laman ng wallet</h1>
-    <p class="num font-display text-5xl min-[340px]:text-6xl leading-none font-bold">{{ peso(d.balance) }}</p>
+    <p class="num font-display text-3xl min-[340px]:text-5xl leading-none font-bold">{{ peso(d.balance) }}</p>
     <button class="btn btn-brand mt-5" @click="error = ''; f = { amount: '', reference: '' }">Magpa-load gamit ang GCash</button>
     <p class="mt-3 text-sm text-soft">Pwede ring mag-load ng cash sa front desk. Pang-gym lang ang load at hindi naipapalit sa cash.</p>
     <section v-if="d.requests.length" class="mt-8"><h2 class="h2">Mga load request</h2><ul class="card mt-3 divide-y divide-line"><li v-for="r in d.requests" :key="r._id" class="flex justify-between gap-3 px-4 py-3 text-sm"><div class="min-w-0"><p class="num font-semibold">{{ peso(r.amount) }}</p><p class="wrap-anywhere text-soft">Ref {{ r.reference }}</p></div><p :class="['text-right font-semibold', ST[r.status][1]]">{{ ST[r.status][0] }}<span v-if="r.reason" class="block font-normal">{{ r.reason }}</span></p></li></ul></section>

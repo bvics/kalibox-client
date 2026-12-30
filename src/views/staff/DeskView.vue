@@ -1,4 +1,5 @@
 <script setup>
+import BIcon from '../../components/BIcon.vue'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { api, errMsg } from '../../lib/api'
 import { peso, fmtDate, fmtTime } from '../../lib/format'
@@ -58,7 +59,7 @@ async function paid () {
 }
 </script>
 <template>
-  <h1 class="h1">Front desk</h1>
+  <h1 class="h1"><BIcon name="qr" class="mr-2 align-[-.15em]" />Front desk</h1>
   <RouterLink v-if="alerts.data.cash === 'None' || alerts.data.cash === 'Closed'" to="/cash" class="mt-4 flex min-h-11 items-center justify-between gap-3 rounded-xl bg-sun px-4 py-2 font-semibold text-ink">
     <span>{{ alerts.data.cash === 'None' ? 'Hindi pa bukas ang kaha ngayong araw' : 'Sarado na ang kaha ngayong araw' }}</span><span class="underline">{{ alerts.data.cash === 'None' ? 'Ilagay ang opening cash' : 'Tingnan' }}</span>
   </RouterLink>
@@ -76,7 +77,7 @@ async function paid () {
 
       <section v-if="result" ref="card" class="card scroll-my-24 mt-4 overflow-hidden" aria-live="assertive">
         <div :class="['p-5', tone]">
-          <p class="font-display text-4xl leading-none font-bold break-words sm:text-5xl">{{ result.member.name }}</p>
+          <p class="font-display text-3xl leading-tight font-bold break-words sm:text-4xl">{{ result.member.name }}</p>
           <p class="mt-2 text-lg font-semibold">
             <template v-if="m.status === 'Expired'">EXPIRED noong {{ fmtDate(m.validUntil) }}. Paalalahanan na mag-renew.</template>
             <template v-else-if="m.status === 'Expiring'">{{ m.daysLeft ? `${m.daysLeft} araw na lang bago mag-expire` : 'Huling araw na ng membership' }}</template>

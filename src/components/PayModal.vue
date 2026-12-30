@@ -29,11 +29,11 @@ async function pay () {
 <template>
   <Modal :title="title" @close="emit('close')">
     <form @submit.prevent="pay">
-      <p class="num font-display text-5xl font-bold">{{ peso(amount) }}</p>
+      <p class="num font-display text-4xl font-bold">{{ peso(amount) }}</p>
       <p v-if="note" class="mt-1 text-sm text-soft">{{ note }}</p>
       <fieldset class="mt-5 grid gap-2" :class="methods.length === 3 ? 'grid-cols-3' : 'grid-cols-2'">
         <legend class="label">Paraan ng bayad</legend>
-        <label v-for="m in methods" :key="m" :class="['btn has-focus-visible:outline-2 has-focus-visible:outline-ink', method === m && 'bg-brand text-ink hover:bg-brand']">
+        <label v-for="m in methods" :key="m" :class="['btn has-focus-visible:outline-2 has-focus-visible:outline-ink', method === m && 'border-brand bg-brand text-white hover:bg-brand']">
           <input v-model="method" type="radio" name="method" :value="m" class="sr-only">{{ m }}
         </label>
       </fieldset>

@@ -1,4 +1,5 @@
 <script setup>
+import BIcon from '../../components/BIcon.vue'
 import { onMounted, ref, watch } from 'vue'
 import { api, errMsg } from '../../lib/api'
 import { peso, fmtStamp } from '../../lib/format'
@@ -18,7 +19,7 @@ async function approve (r) {
 }
 </script>
 <template>
-  <div class="flex flex-wrap items-center justify-between gap-3"><h1 class="h1">Load requests</h1><button class="btn" @click="tab = tab === 'pending' ? 'done' : 'pending'">{{ tab === 'pending' ? 'Mga tapos na' : 'Mga naghihintay' }}</button></div>
+  <div class="flex flex-wrap items-center justify-between gap-3"><h1 class="h1"><BIcon name="wallet" class="mr-2 align-[-.15em]" />Load requests</h1><button class="btn" @click="tab = tab === 'pending' ? 'done' : 'pending'">{{ tab === 'pending' ? 'Mga tapos na' : 'Mga naghihintay' }}</button></div>
   <p class="mt-2 max-w-prose text-soft">I-check muna sa GCash app ng gym na pumasok ang pera at tugma ang reference number bago i-approve. Para sa cash, mag-load sa profile ng member.</p>
   <p v-if="list && !list.length" class="mt-6 text-soft">{{ tab === 'pending' ? 'Walang naghihintay na request.' : 'Wala pa.' }}</p>
   <ul v-if="list?.length" class="card mt-6 divide-y divide-line">

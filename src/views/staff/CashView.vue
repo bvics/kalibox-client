@@ -1,4 +1,5 @@
 <script setup>
+import BIcon from '../../components/BIcon.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { api, errMsg } from '../../lib/api'
 import { peso, fmtDate, fmtTime, fmtStamp, todayKey, toCents, fromCents, variance } from '../../lib/format'
@@ -73,7 +74,7 @@ function openHistory () { history.value = { from: `${todayKey().slice(0, 7)}-01`
 </script>
 <template>
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <h1 class="h1">Kaha</h1>
+    <h1 class="h1"><BIcon name="cash" class="mr-2 align-[-.15em]" />Kaha</h1>
     <div v-if="session.isOwner" class="flex flex-wrap gap-2"><input v-model="date" type="date" class="input !w-auto" aria-label="Petsa" :max="todayKey()"><button class="btn" @click="openHistory">History</button></div>
   </div>
   <template v-if="d">

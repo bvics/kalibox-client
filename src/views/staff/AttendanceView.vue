@@ -1,4 +1,5 @@
 <script setup>
+import BIcon from '../../components/BIcon.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api, errMsg } from '../../lib/api'
@@ -30,7 +31,7 @@ async function save () {
 }
 </script>
 <template>
-  <h1 class="h1">{{ session.isOwner ? 'Attendance at payroll' : 'Attendance ng staff' }}</h1>
+  <h1 class="h1"><BIcon name="badge" class="mr-2 align-[-.15em]" />{{ session.isOwner ? 'Attendance at payroll' : 'Attendance ng staff' }}</h1>
   <div v-if="session.isOwner" class="mt-4 flex flex-wrap gap-2"><button v-for="[k, l] in TABS" :key="k" :class="['btn', tab === k && 'btn-brand']" :aria-pressed="tab === k" @click="router.replace({ query: k === 'daily' ? {} : { tab: k } })">{{ l }}</button></div>
   <PayrollTab v-if="tab === 'payroll'" />
   <EmployeesTab v-else-if="tab === 'employees'" />

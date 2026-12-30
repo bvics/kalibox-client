@@ -1,4 +1,5 @@
 <script setup>
+import BIcon from '../../components/BIcon.vue'
 import { onMounted, ref, watch } from 'vue'
 import { api, errMsg } from '../../lib/api'
 import { peso, fmtDate, fmtTime, todayKey, TYPE, FROM, variance } from '../../lib/format'
@@ -15,12 +16,12 @@ const print = () => window.print()
 </script>
 <template>
   <div class="flex flex-wrap items-end justify-between gap-3">
-    <div><h1 class="h1">End-of-Day report</h1><p class="mt-2 hidden print:block">{{ session.settings.gymName }}, {{ fmtDate(date) }}<br>{{ contactLine(session.settings) }}</p></div>
+    <div><h1 class="h1"><BIcon name="chart" class="mr-2 align-[-.15em]" />End-of-Day report</h1><p class="mt-2 hidden print:block">{{ session.settings.gymName }}, {{ fmtDate(date) }}<br>{{ contactLine(session.settings) }}</p></div>
     <div class="no-print flex flex-wrap gap-2"><input v-model="date" type="date" class="input !w-auto" aria-label="Petsa ng report" :max="todayKey()"><button class="btn" :disabled="!r || busy" @click="out(exportExcel)">Excel</button><button class="btn" :disabled="!r || busy" @click="out(exportPdf)">PDF</button><button class="btn" :disabled="!r" @click="print">I-print</button></div>
   </div>
   <template v-if="r">
     <p class="mt-8 text-soft">Kabuuang kita</p>
-    <p class="num font-display text-6xl leading-none font-bold text-mint sm:text-7xl">{{ peso(r.totalRevenue) }}</p>
+    <p class="num font-display text-4xl leading-none font-bold text-mint sm:text-5xl">{{ peso(r.totalRevenue) }}</p>
     <div class="card mt-6 overflow-x-auto" tabindex="0" role="region" aria-label="Talaan"><table class="table num"><thead><tr><th>Kita</th><th class="!text-right">Cash</th><th class="!text-right">GCash</th><th class="!text-right">Wallet</th><th class="!text-right">Total</th></tr></thead><tbody><tr v-for="x in r.revenue" :key="x.type"><td class="min-w-40">{{ TYPE[x.type] }} <span class="text-soft">({{ x.count }})</span></td><td class="text-right">{{ peso(x.Cash) }}</td><td class="text-right">{{ peso(x.GCash) }}</td><td class="text-right">{{ peso(x.Wallet) }}</td><td class="text-right font-semibold">{{ peso(x.total) }}</td></tr></tbody></table></div>
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
       <section class="card p-5"><h2 class="h2">Pera na natanggap</h2>

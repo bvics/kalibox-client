@@ -1,4 +1,5 @@
 <script setup>
+import BIcon from '../../components/BIcon.vue'
 import { onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, errMsg } from '../../lib/api'
@@ -26,7 +27,7 @@ async function add () {
 }
 </script>
 <template>
-  <div class="flex flex-wrap items-center justify-between gap-3"><h1 class="h1">Members</h1><button class="btn btn-brand" @click="f = { name: '', phone: '', notes: '' }; error = ''; adding = true">Magdagdag ng member</button></div>
+  <div class="flex flex-wrap items-center justify-between gap-3"><h1 class="h1"><BIcon name="people" class="mr-2 align-[-.15em]" />Members</h1><button class="btn btn-brand" @click="f = { name: '', phone: '', notes: '' }; error = ''; adding = true">Magdagdag ng member</button></div>
   <RouterLink to="/members/registrations" :class="['mt-4 flex min-h-11 items-center justify-between gap-3 rounded-xl px-4 py-2', alerts.data.pendingRegistrations ? 'bg-sun font-semibold text-ink' : 'border border-line bg-panel text-soft hover:text-fg']">
     <span>{{ alerts.data.pendingRegistrations ? `${alerts.data.pendingRegistrations} nag-register, naghihintay ng approval` : 'Mga nag-register' }}</span><span class="underline">Tingnan</span>
   </RouterLink>

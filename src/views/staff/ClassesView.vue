@@ -1,4 +1,5 @@
 <script setup>
+import BIcon from '../../components/BIcon.vue'
 import { computed, onMounted, ref } from 'vue'
 import { api, errMsg } from '../../lib/api'
 import { peso, fmtDay, fmtHour, todayKey, toCents } from '../../lib/format'
@@ -26,7 +27,7 @@ async function save () {
 }
 </script>
 <template>
-  <div class="flex flex-wrap items-center justify-between gap-3"><h1 class="h1">Classes</h1><div class="flex gap-2"><button class="btn" @click="past = !past; load()">{{ past ? 'Paparating' : 'Nakaraan' }}</button><button class="btn btn-brand" @click="open">Mag-post ng class</button></div></div>
+  <div class="flex flex-wrap items-center justify-between gap-3"><h1 class="h1"><BIcon name="calendar" class="mr-2 align-[-.15em]" />Classes</h1><div class="flex gap-2"><button class="btn" @click="past = !past; load()">{{ past ? 'Paparating' : 'Nakaraan' }}</button><button class="btn btn-brand" @click="open">Mag-post ng class</button></div></div>
   <p v-if="list && !list.length" class="mt-6 text-soft">{{ past ? 'Walang class sa nakaraang 30 araw.' : 'Wala pang naka-schedule. Mag-post ng class para makapag-sign up ang members.' }}</p>
   <section v-for="[date, items] in days" :key="date" class="mt-8">
     <h2 class="h2">{{ fmtDay(date) }}</h2>

@@ -1,4 +1,5 @@
 <script setup>
+import BIcon from '../../components/BIcon.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { api, errMsg } from '../../lib/api'
 import { fromCents, toCents } from '../../lib/format'
@@ -32,7 +33,7 @@ const toggle = u => run(async () => { await api.patch(`/staff/${u._id}`, { isAct
 const reset = u => { if (confirm(`I-reset ang password ni ${u.name}?`)) run(async () => { temp.value = { name: u.name, login: u.login, password: (await api.post(`/staff/${u._id}/reset-password`)).data.tempPassword } }) }
 </script>
 <template>
-  <h1 class="h1">Settings</h1>
+  <h1 class="h1"><BIcon name="gear" class="mr-2 align-[-.15em]" />Settings</h1>
   <section class="card mt-6 flex flex-wrap items-center justify-between gap-4 p-5"><div class="min-w-0 flex-1 basis-60"><h2 class="h2">Push notifications</h2><p class="mt-1 text-sm text-soft">{{ PUSH[push] }}</p></div><button v-if="push === 'on' || push === 'off'" class="btn" :disabled="busy" @click="togglePush">{{ push === 'on' ? 'I-off' : 'I-on' }}</button></section>
   <template v-if="session.isOwner">
     <form class="card mt-6 grid gap-4 p-5" @submit.prevent="save">

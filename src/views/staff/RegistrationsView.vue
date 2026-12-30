@@ -1,4 +1,5 @@
 <script setup>
+import BIcon from '../../components/BIcon.vue'
 import { onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, errMsg } from '../../lib/api'
@@ -24,7 +25,7 @@ async function approve (r) {
 </script>
 <template>
   <RouterLink to="/members" class="text-sm text-soft hover:text-fg">Bumalik sa members</RouterLink>
-  <div class="mt-2 flex flex-wrap items-center justify-between gap-3"><h1 class="h1">Mga nag-register</h1><button class="btn" @click="tab = tab === 'pending' ? 'done' : 'pending'">{{ tab === 'pending' ? 'Mga tinanggihan' : 'Mga naghihintay' }}</button></div>
+  <div class="mt-2 flex flex-wrap items-center justify-between gap-3"><h1 class="h1"><BIcon name="people" class="mr-2 align-[-.15em]" />Mga nag-register</h1><button class="btn" @click="tab = tab === 'pending' ? 'done' : 'pending'">{{ tab === 'pending' ? 'Mga tinanggihan' : 'Mga naghihintay' }}</button></div>
   <p class="mt-2 max-w-prose text-soft">{{ tab === 'pending' ? 'I-check muna kung kilala o kaharap mo ang tao at kung kanya ang mobile number bago i-approve.' : 'Kusang nabubura pagkalipas ng 30 araw. Pwede silang mag-register ulit.' }}</p>
   <p v-if="list && !list.length" class="mt-6 text-soft">{{ tab === 'pending' ? 'Walang naghihintay na registration.' : 'Wala pa.' }}</p>
   <ul v-if="list?.length" class="card mt-6 divide-y divide-line">
