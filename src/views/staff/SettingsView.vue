@@ -1,8 +1,9 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { api, errMsg } from '../../lib/api'
 import { fromCents, toCents } from '../../lib/format'
 import { pushState, enablePush, disablePush } from '../../lib/push'
+import { qrFromFile, qrImage, readQrPh } from '../../lib/qrph'
 import { useSession } from '../../stores/session'
 import { useToast } from '../../stores/toast'
 import RateFields from '../../components/RateFields.vue'
@@ -18,6 +19,15 @@ async function run (fn, ok) { busy.value = true; try { await fn(); if (ok) toast
 const save = () => run(async () => { const v = f.value; session.settings = (await api.put('/settings', { ...v, expiringDays: Number(v.expiringDays), membershipFee: toCents(v.membershipFee), regularDayRate: toCents(v.regularDayRate), memberDayRate: toCents(v.memberDayRate) })).data }, 'Na-save ang settings.')
 const togglePush = () => run(async () => { try { await (push.value === 'on' ? disablePush() : enablePush()) } finally { push.value = await pushState() } })
 const addStaff = () => run(async () => { await api.post('/staff', n.value); n.value = { name: '', login: '', password: '' }; await loadStaff() }, 'Naidagdag ang staff.')
+const qrImg = ref(''); const qrError = ref('')
+const qrName = computed(() => readQrPh(f.value.gcashQr)?.name)
+const qrUnsaved = computed(() => (f.value.gcashQr || '') !== (session.settings.gcashQr || ''))
+watch(() => f.value.gcashQr, async q => { qrImg.value = q ? await qrImage(q).catch(() => '') : '' }, { immediate: true })
+async function pickQr (e) {
+  const file = e.target.files[0]; e.target.value = ''; qrError.value = ''
+  if (!file) return
+  try { f.value.gcashQr = await qrFromFile(file) } catch (err) { qrError.value = err.message }
+}
 const toggle = u => run(async () => { await api.patch(`/staff/${u._id}`, { isActive: !u.isActive }); await loadStaff() })
 const reset = u => { if (confirm(`I-reset ang password ni ${u.name}?`)) run(async () => { temp.value = { name: u.name, login: u.login, password: (await api.post(`/staff/${u._id}/reset-password`)).data.tempPassword } }) }
 </script>
@@ -33,12 +43,28 @@ const reset = u => { if (confirm(`I-reset ang password ni ${u.name}?`)) run(asyn
         <label><span class="label">Contact number</span><input v-model="f.contactNumber" class="input" inputmode="tel" maxlength="30"></label>
       </div>
       <RateFields v-model="f" />
-      <div class="grid gap-4 sm:grid-cols-3">
-        <label><span class="label">Paalala bago mag-expire (araw)</span><input v-model="f.expiringDays" type="number" min="1" max="90" class="input" required></label>
-        <label><span class="label">GCash number ng gym</span><input v-model="f.gcashNumber" class="input" maxlength="30"></label>
+      <label class="sm:max-w-60"><span class="label">Paalala bago mag-expire (araw)</span><input v-model="f.expiringDays" type="number" min="1" max="90" class="input" required></label>
+      <p class="text-sm text-soft">Ang bagong presyo ay para lang sa mga susunod na check-in.</p>
+      <h2 class="h2 mt-4">GCash na pagbabayaran</h2>
+      <p class="text-sm text-soft">Ipinapakita sa members kapag nagpapa-load, at sa front desk kapag GCash ang bayad.</p>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label><span class="label">GCash number ng gym</span><input v-model="f.gcashNumber" class="input" inputmode="tel" placeholder="09XXXXXXXXX" maxlength="30"></label>
         <label><span class="label">Pangalan sa GCash</span><input v-model="f.gcashName" class="input" maxlength="80"></label>
       </div>
-      <p class="text-sm text-soft">Ang GCash ay ipinapakita sa members kapag nagpapa-load. Ang bagong presyo ay para lang sa mga susunod na check-in.</p>
+      <div class="flex flex-wrap items-center gap-5">
+        <img v-if="qrImg" :src="qrImg" alt="GCash QR ng gym" width="640" height="640" class="size-40 rounded-lg">
+        <div class="min-w-0 flex-1 basis-56">
+          <p class="label">GCash QR code</p>
+          <p v-if="f.gcashQr" class="text-sm">{{ qrName ? `Nakapangalan kay: ${qrName}` : 'Nabasa ang QR.' }}</p>
+          <p v-else class="text-sm text-soft">Sa GCash app, buksan ang QR para tumanggap ng pera, i-save ang picture, saka i-upload dito.</p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <label class="btn has-focus-visible:outline-2 has-focus-visible:outline-brand">{{ f.gcashQr ? 'Palitan ang QR' : 'Mag-upload ng QR' }}<input type="file" accept="image/*" class="sr-only" aria-label="GCash QR code" @change="pickQr"></label>
+            <button v-if="f.gcashQr" type="button" class="btn" @click="f.gcashQr = ''">Alisin</button>
+          </div>
+          <p v-if="qrError" class="mt-2 text-sm text-rose" role="alert">{{ qrError }}</p>
+          <p v-else-if="qrUnsaved" class="mt-2 text-sm text-sun" role="status">Hindi pa ito naka-save. Pindutin ang I-save.</p>
+        </div>
+      </div>
       <button class="btn btn-brand justify-self-start" :disabled="busy">I-save</button>
     </form>
     <section class="card mt-6 p-5"><h2 class="h2">Staff</h2>

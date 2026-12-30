@@ -2,10 +2,10 @@
 import { onMounted, ref } from 'vue'
 import { api, errMsg } from '../../lib/api'
 import { peso, fmtStamp, toCents } from '../../lib/format'
-import { useSession } from '../../stores/session'
 import { useToast } from '../../stores/toast'
 import Modal from '../../components/Modal.vue'
-const s = useSession().settings; const toast = useToast()
+import GcashInfo from '../../components/GcashInfo.vue'
+const toast = useToast()
 const d = ref(null); const f = ref(null); const error = ref(''); const busy = ref(false)
 async function load () { try { d.value = (await api.get('/wallet/mine')).data } catch (e) { toast.error(errMsg(e)) } }
 onMounted(load)
@@ -28,8 +28,8 @@ const ST = { Pending: ['Hinihintay ang staff', 'text-sun'], Approved: ['Pumasok 
   </div>
   <Modal v-if="f" title="Magpa-load" @close="f = null">
     <form class="grid gap-4" @submit.prevent="send">
-      <div v-if="s.gcashNumber" class="rounded-lg bg-ink p-4"><p class="text-sm text-soft">1. Magpadala sa GCash ng gym</p><p class="font-display text-3xl font-bold select-all">{{ s.gcashNumber }}</p><p>{{ s.gcashName }}</p></div>
-      <p v-else class="text-sm text-sun">Wala pang GCash number ang gym sa app. Magtanong muna sa front desk.</p>
+      <p class="text-sm text-soft">1. Magbayad sa GCash ng gym. Sa GCash app, pindutin ang QR at i-upload ang na-save na QR, o ipadala sa number.</p>
+      <GcashInfo save />
       <p class="text-sm text-soft">2. Ilagay ang halaga at reference number na nasa GCash receipt</p>
       <label><span class="label">Halaga (₱)</span><input v-model="f.amount" class="input" inputmode="decimal" required></label>
       <label><span class="label">Reference number</span><input v-model="f.reference" class="input" maxlength="40" required></label>

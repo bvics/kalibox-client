@@ -6,6 +6,7 @@ import { peso, fmtDate, fmtStamp, toCents } from '../../lib/format'
 import { useSession } from '../../stores/session'
 import { useToast } from '../../stores/toast'
 import Modal from '../../components/Modal.vue'
+import GcashInfo from '../../components/GcashInfo.vue'
 import PayModal from '../../components/PayModal.vue'
 import ReasonModal from '../../components/ReasonModal.vue'
 import StatusBadge from '../../components/StatusBadge.vue'
@@ -67,6 +68,7 @@ const reset = () => { if (confirm('I-reset ang password ng member?')) run(async 
     <form class="grid gap-4" @submit.prevent="doTopup">
       <label><span class="label">Halaga (₱)</span><input v-model="topup.amount" class="input num !text-2xl font-bold" inputmode="decimal" autofocus required></label>
       <label><span class="label">Natanggap sa</span><select v-model="topup.method" class="input"><option>Cash</option><option>GCash</option></select></label>
+      <GcashInfo v-if="topup.method === 'GCash'" />
       <label v-if="topup.method === 'GCash'"><span class="label">GCash reference number</span><input v-model="topup.reference" class="input" maxlength="40" required></label>
       <p v-if="formError" class="text-sm text-rose" role="alert">{{ formError }}</p>
       <button class="btn btn-mint" :disabled="busy">Idagdag ang load</button>

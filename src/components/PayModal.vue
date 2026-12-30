@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import Modal from './Modal.vue'
+import GcashInfo from './GcashInfo.vue'
 import { peso } from '../lib/format'
 import { api, errMsg, newRequestId } from '../lib/api'
 /*
@@ -36,6 +37,7 @@ async function pay () {
           <input v-model="method" type="radio" name="method" :value="m" class="sr-only">{{ m }}
         </label>
       </fieldset>
+      <GcashInfo v-if="method === 'GCash'" class="mt-4" />
       <label v-if="method === 'GCash'" class="mt-4 block"><span class="label">GCash reference (opsyonal)</span><input v-model="reference" class="input" inputmode="numeric" maxlength="40"></label>
       <p v-if="method === 'Wallet'" :class="['mt-4 text-sm', short ? 'text-rose' : 'text-soft']">Laman ng wallet: {{ peso(balance) }}{{ short ? '. Kulang ito.' : '' }}</p>
       <p v-if="error" class="mt-4 text-sm text-rose" role="alert">{{ error }}</p>
