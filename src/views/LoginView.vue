@@ -52,7 +52,7 @@ async function submit () {
       <label class="mt-3 block"><span class="label">Password</span><input v-model="password" type="password" class="input" autocomplete="current-password" required></label>
       <p v-if="error" class="mt-3 text-sm text-rose" role="alert">{{ error }}</p>
       <button class="btn btn-brand mt-5 w-full" :disabled="busy">{{ busy ? 'Sandali…' : 'Mag-login' }}</button>
-      <p class="mt-4 text-center text-sm text-soft">Wala pang account o nakalimutan ang password? Pumunta sa front desk.</p>
+      <p class="mt-3 text-center text-sm text-soft">Wala pang account? <RouterLink to="/register" class="inline-block py-1 font-semibold text-brand underline">Mag-register</RouterLink><br>Nakalimutan ang password? Pumunta sa front desk.</p>
       <GymContact class="mt-4 border-t border-line pt-3" :gym="gym" />
     </form>
   </AuthShell>

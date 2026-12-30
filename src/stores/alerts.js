@@ -5,7 +5,7 @@ import { beep } from '../lib/sound'
 
 // Kinukuha kada 10 segundo habang nakabukas ang staff screen
 export const useAlerts = defineStore('alerts', () => {
-  const data = ref({ alerts: [], unread: 0, pendingTopUps: 0, unpaid: [] })
+  const data = ref({ alerts: [], unread: 0, pendingTopUps: 0, pendingRegistrations: 0, unpaid: [] })
   const popup = ref(null)
   let timer = null
   let seen = null

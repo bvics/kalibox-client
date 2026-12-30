@@ -4,10 +4,11 @@ import { useRouter } from 'vue-router'
 import { api, errMsg } from '../../lib/api'
 import { peso, fmtDate } from '../../lib/format'
 import { useToast } from '../../stores/toast'
+import { useAlerts } from '../../stores/alerts'
 import Modal from '../../components/Modal.vue'
 import StatusBadge from '../../components/StatusBadge.vue'
 import TempPassword from '../../components/TempPassword.vue'
-const router = useRouter(); const toast = useToast()
+const router = useRouter(); const toast = useToast(); const alerts = useAlerts()
 const q = ref(''); const status = ref(''); const page = ref(1); const data = ref(null)
 const adding = ref(false); const f = ref({}); const error = ref(''); const busy = ref(false); const made = ref(null)
 let seq = 0; let timer
@@ -26,7 +27,10 @@ async function add () {
 </script>
 <template>
   <div class="flex flex-wrap items-center justify-between gap-3"><h1 class="h1">Members</h1><button class="btn btn-brand" @click="f = { name: '', phone: '', notes: '' }; error = ''; adding = true">Magdagdag ng member</button></div>
-  <div class="mt-6 grid gap-2 sm:grid-cols-[1fr_14rem]">
+  <RouterLink to="/members/registrations" :class="['mt-4 flex min-h-11 items-center justify-between gap-3 rounded-xl px-4 py-2', alerts.data.pendingRegistrations ? 'bg-sun font-semibold text-ink' : 'bg-panel text-soft hover:text-white']">
+    <span>{{ alerts.data.pendingRegistrations ? `${alerts.data.pendingRegistrations} nag-register, naghihintay ng approval` : 'Mga nag-register' }}</span><span class="underline">Tingnan</span>
+  </RouterLink>
+  <div class="mt-4 grid gap-2 sm:grid-cols-[1fr_14rem]">
     <label><span class="sr-only">Hanapin</span><input v-model="q" type="search" class="input" placeholder="Pangalan, mobile, o member number"></label>
     <label><span class="sr-only">Status</span><select v-model="status" class="input"><option value="">Lahat ng status</option><option value="active">Active</option><option value="expiring">Malapit mag-expire</option><option value="expired">Expired</option><option value="none">Walang membership</option></select></label>
   </div>

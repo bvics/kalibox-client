@@ -14,7 +14,7 @@ const route = useRoute()
 const router = useRouter()
 const ready = computed(() => session.user && !session.user.mustChangePassword && !route.meta.open)
 const nav = computed(() => (session.isStaff
-  ? [['/desk', 'qr', 'Check-in'], ['/members', 'people', 'Members'], ['/classes', 'calendar', 'Classes'], ['/topups', 'wallet', 'Load', alerts.data.pendingTopUps], ['/alerts', 'bell', 'Alerts', alerts.data.unread], ['/reports', 'chart', 'Report'], ['/settings', 'gear', 'Settings']]
+  ? [['/desk', 'qr', 'Check-in'], ['/members', 'people', 'Members', alerts.data.pendingRegistrations], ['/classes', 'calendar', 'Classes'], ['/topups', 'wallet', 'Load', alerts.data.pendingTopUps], ['/alerts', 'bell', 'Alerts', alerts.data.unread], ['/reports', 'chart', 'Report'], ['/settings', 'gear', 'Settings']]
   : [['/pass', 'qr', 'Pass'], ['/schedule', 'calendar', 'Classes'], ['/wallet', 'wallet', 'Wallet']]))
 watch(() => ready.value && session.isStaff, on => (on ? alerts.start() : alerts.stop()), { immediate: true })
 async function logout () {
@@ -32,7 +32,7 @@ function openPopup () { const l = alerts.popup.link; alerts.popup = null; router
     May bagong bersyon ang app. <button class="cursor-pointer underline" @click="applyUpdate">I-update</button>
   </div>
   <div v-if="ready && alerts.popup" role="alert" :class="['no-print fixed inset-x-3 top-3 z-50 mx-auto flex max-w-xl items-center gap-3 rounded-xl p-4 shadow-2xl', alerts.popup.type === 'Expired' ? 'panic' : 'bg-sun text-ink']">
-    <BIcon :name="alerts.popup.type === 'TopUp' ? 'wallet' : 'warning'" class="text-2xl" />
+    <BIcon :name="{ TopUp: 'wallet', Registration: 'people' }[alerts.popup.type] || 'warning'" class="text-2xl" />
     <button class="min-w-0 flex-1 cursor-pointer text-left" @click="openPopup"><strong class="block">{{ alerts.popup.title }}</strong><span class="text-sm">{{ alerts.popup.body }}</span></button>
     <button class="grid size-10 cursor-pointer place-items-center" aria-label="Isara" @click="alerts.popup = null"><BIcon name="x" /></button>
   </div>

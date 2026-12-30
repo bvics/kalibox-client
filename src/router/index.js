@@ -9,10 +9,12 @@ const router = createRouter({
   routes: [
     { path: '/', redirect: () => (useSession().isStaff ? '/desk' : '/pass') },
     { path: '/login', component: () => import('../views/LoginView.vue'), meta: { open: true } },
+    { path: '/register', component: () => import('../views/RegisterView.vue'), meta: { open: true } },
     { path: '/setup', component: () => import('../views/SetupView.vue'), meta: { open: true } },
     { path: '/password', component: () => import('../views/PasswordView.vue') },
     { path: '/desk', component: () => import('../views/staff/DeskView.vue'), meta: staff },
     { path: '/members', component: () => import('../views/staff/MembersView.vue'), meta: staff },
+    { path: '/members/registrations', component: () => import('../views/staff/RegistrationsView.vue'), meta: staff },
     { path: '/members/:id', component: () => import('../views/staff/MemberView.vue'), meta: staff },
     { path: '/classes', component: () => import('../views/staff/ClassesView.vue'), meta: staff },
     { path: '/classes/:id', component: () => import('../views/staff/RosterView.vue'), meta: staff },
@@ -29,7 +31,7 @@ const router = createRouter({
 router.beforeEach(async to => {
   const s = useSession()
   await s.restore().catch(() => {})
-  if (to.meta.open) return s.user && to.path === '/login' ? '/' : true
+  if (to.meta.open) return s.user && to.path !== '/setup' ? '/' : true
   if (!s.user) return '/login'
   if (s.user.mustChangePassword && to.path !== '/password') return '/password'
   if (to.meta.role === 'staff' && !s.isStaff) return '/pass'

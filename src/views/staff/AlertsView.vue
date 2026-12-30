@@ -4,7 +4,7 @@ import { peso, fmtDate, fmtStamp } from '../../lib/format'
 import { useAlerts } from '../../stores/alerts'
 import BIcon from '../../components/BIcon.vue'
 const alerts = useAlerts()
-const color = { Expired: 'text-rose', Expiring: 'text-sun', Unpaid: 'text-rose', TopUp: 'text-mint' }
+const color = { Expired: 'text-rose', Expiring: 'text-sun', Unpaid: 'text-rose', TopUp: 'text-mint', Registration: 'text-brand' }
 const read = async () => { await api.post('/alerts/read').catch(() => {}); alerts.refresh() }
 </script>
 <template>
@@ -13,6 +13,6 @@ const read = async () => { await api.post('/alerts/read').catch(() => {}); alert
     <h2 class="h2">Hindi pa nasisingil na classes: <span class="num">{{ peso(alerts.data.unpaid.reduce((t, u) => t + u.fee, 0)) }}</span></h2>
     <ul class="mt-2 divide-y divide-line"><li v-for="u in alerts.data.unpaid" :key="u._id"><RouterLink :to="`/members/${u.member?._id}`" class="flex min-h-11 items-center justify-between gap-3 py-2 hover:underline"><span>{{ u.member?.name }}, {{ u.gymClass?.title }} <span class="text-soft">{{ fmtDate(u.gymClass?.date) }}</span></span><span class="num font-semibold">{{ peso(u.fee) }}</span></RouterLink></li></ul>
   </section>
-  <p v-if="!alerts.data.alerts.length" class="mt-6 text-soft">Walang alert. Lalabas dito ang mga expired na nag-scan, hindi bayad na class, at load request.</p>
-  <ul v-else class="card mt-6 divide-y divide-line overflow-hidden"><li v-for="a in alerts.data.alerts" :key="a._id"><RouterLink :to="a.link" :class="['flex gap-3 px-4 py-3 hover:bg-raised', a.readAt && 'opacity-65']"><BIcon :name="a.type === 'TopUp' ? 'wallet' : 'warning'" :class="['mt-1', color[a.type]]" /><span class="min-w-0 flex-1"><strong class="block">{{ a.title }}</strong><span class="text-sm text-soft">{{ a.body }}</span></span><span class="shrink-0 text-sm text-soft">{{ fmtStamp(a.createdAt) }}</span></RouterLink></li></ul>
+  <p v-if="!alerts.data.alerts.length" class="mt-6 text-soft">Walang alert. Lalabas dito ang mga expired na nag-scan, hindi bayad na class, load request, at nag-register.</p>
+  <ul v-else class="card mt-6 divide-y divide-line overflow-hidden"><li v-for="a in alerts.data.alerts" :key="a._id"><RouterLink :to="a.link" :class="['flex gap-3 px-4 py-3 hover:bg-raised', a.readAt && 'opacity-65']"><BIcon :name="{ TopUp: 'wallet', Registration: 'people' }[a.type] || 'warning'" :class="['mt-1', color[a.type]]" /><span class="min-w-0 flex-1"><strong class="block">{{ a.title }}</strong><span class="text-sm text-soft">{{ a.body }}</span></span><span class="shrink-0 text-sm text-soft">{{ fmtStamp(a.createdAt) }}</span></RouterLink></li></ul>
 </template>
