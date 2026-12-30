@@ -1,0 +1,20 @@
+<script>
+import qr from 'bootstrap-icons/icons/qr-code-scan.svg?raw'
+import people from 'bootstrap-icons/icons/people-fill.svg?raw'
+import calendar from 'bootstrap-icons/icons/calendar-week-fill.svg?raw'
+import wallet from 'bootstrap-icons/icons/wallet-fill.svg?raw'
+import bell from 'bootstrap-icons/icons/bell-fill.svg?raw'
+import chart from 'bootstrap-icons/icons/bar-chart-fill.svg?raw'
+import gear from 'bootstrap-icons/icons/gear-fill.svg?raw'
+import logout from 'bootstrap-icons/icons/box-arrow-right.svg?raw'
+import x from 'bootstrap-icons/icons/x-lg.svg?raw'
+import back from 'bootstrap-icons/icons/arrow-left.svg?raw'
+import warning from 'bootstrap-icons/icons/exclamation-triangle-fill.svg?raw'
+import check from 'bootstrap-icons/icons/check-circle-fill.svg?raw'
+import key from 'bootstrap-icons/icons/key-fill.svg?raw'
+const ICONS = { qr, people, calendar, wallet, bell, chart, gear, logout, x, back, warning, check, key }
+</script>
+<script setup>
+defineProps({ name: { type: String, required: true } })
+</script>
+<template><span class="inline-block size-[1.15em] shrink-0 [&>svg]:size-full" aria-hidden="true" v-html="ICONS[name]" /></template>

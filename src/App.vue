@@ -1,0 +1,74 @@
+<script setup>
+import { computed, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useSession } from './stores/session'
+import { useAlerts } from './stores/alerts'
+import { updateReady, applyUpdate } from './lib/pwa'
+import { disablePush } from './lib/push'
+import Toasts from './components/Toasts.vue'
+import BIcon from './components/BIcon.vue'
+
+const session = useSession()
+const alerts = useAlerts()
+const route = useRoute()
+const router = useRouter()
+const ready = computed(() => session.user && !session.user.mustChangePassword && !route.meta.open)
+const nav = computed(() => (session.isStaff
+  ? [['/desk', 'qr', 'Check-in'], ['/members', 'people', 'Members'], ['/classes', 'calendar', 'Classes'], ['/topups', 'wallet', 'Load', alerts.data.pendingTopUps], ['/alerts', 'bell', 'Alerts', alerts.data.unread], ['/reports', 'chart', 'Report'], ['/settings', 'gear', 'Settings']]
+  : [['/pass', 'qr', 'Pass'], ['/schedule', 'calendar', 'Classes'], ['/wallet', 'wallet', 'Wallet']]))
+watch(() => ready.value && session.isStaff, on => (on ? alerts.start() : alerts.stop()), { immediate: true })
+async function logout () {
+  // Huwag nang magpadala ng alerts sa device na naka-logout
+  if (session.isStaff) await disablePush().catch(() => {})
+  session.logout()
+  router.push('/login')
+}
+function openPopup () { const l = alerts.popup.link; alerts.popup = null; router.push(l) }
+</script>
+
+<template>
+  <Toasts />
+  <div v-if="updateReady" class="no-print flex items-center justify-center gap-3 bg-sun px-4 py-2 text-sm font-semibold text-ink">
+    May bagong bersyon ang app. <button class="cursor-pointer underline" @click="applyUpdate">I-update</button>
+  </div>
+  <div v-if="ready && alerts.popup" role="alert" :class="['no-print fixed inset-x-3 top-3 z-50 mx-auto flex max-w-xl items-center gap-3 rounded-xl p-4 shadow-2xl', alerts.popup.type === 'Expired' ? 'panic' : 'bg-sun text-ink']">
+    <BIcon :name="alerts.popup.type === 'TopUp' ? 'wallet' : 'warning'" class="text-2xl" />
+    <button class="min-w-0 flex-1 cursor-pointer text-left" @click="openPopup"><strong class="block">{{ alerts.popup.title }}</strong><span class="text-sm">{{ alerts.popup.body }}</span></button>
+    <button class="grid size-10 cursor-pointer place-items-center" aria-label="Isara" @click="alerts.popup = null"><BIcon name="x" /></button>
+  </div>
+
+  <div v-if="ready" class="lg:flex">
+    <aside class="no-print hidden w-56 shrink-0 flex-col gap-1 self-start p-4 lg:sticky lg:top-0 lg:flex lg:h-dvh">
+      <p class="mb-5 px-3 pt-2 font-display text-2xl leading-none font-bold">{{ session.settings?.gymName }}</p>
+      <RouterLink v-for="[to, icon, label, count] in nav" :key="to" :to="to" class="flex min-h-11 items-center gap-3 rounded-lg px-3 font-medium text-soft hover:bg-panel hover:text-white" active-class="!bg-fire !text-ink">
+        <BIcon :name="icon" />{{ label }}<span v-if="count" class="num ml-auto rounded-full bg-sun px-2 text-xs font-bold text-ink">{{ count }}</span>
+      </RouterLink>
+      <div class="mt-auto px-3 text-sm">
+        <p class="truncate">{{ session.user.name }}</p>
+        <RouterLink to="/password" class="block py-1 text-soft hover:text-white">Palitan ang password</RouterLink>
+        <button class="cursor-pointer py-1 text-soft hover:text-white" @click="logout">Mag-logout</button>
+      </div>
+    </aside>
+    <div class="min-w-0 flex-1">
+      <header class="no-print flex items-center justify-between gap-3 px-4 pt-4 lg:hidden">
+        <p class="truncate font-display text-xl font-bold">{{ session.settings?.gymName }}</p>
+        <div class="flex shrink-0">
+          <RouterLink to="/password" class="grid size-10 place-items-center text-soft" aria-label="Palitan ang password"><BIcon name="key" /></RouterLink>
+          <button class="grid size-10 place-items-center text-soft" aria-label="Mag-logout" @click="logout"><BIcon name="logout" /></button>
+        </div>
+      </header>
+      <main class="mx-auto max-w-6xl px-4 pt-4 pb-28 lg:px-8 lg:pt-8 lg:pb-12"><RouterView /></main>
+    </div>
+    <nav class="no-print fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Menu">
+      <RouterLink v-for="[to, icon, label, count] in nav" :key="to" :to="to" class="relative flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-soft" active-class="!text-fire">
+        <BIcon :name="icon" class="text-lg" /><span class="max-w-full truncate">{{ label }}</span>
+        <span v-if="count" class="num absolute top-1 left-1/2 ml-2 rounded-full bg-sun px-1.5 text-[10px] font-bold text-ink">{{ count }}</span>
+      </RouterLink>
+    </nav>
+  </div>
+  <main v-else-if="session.boot" class="grid min-h-dvh place-items-center p-6 text-center">
+    <div v-if="session.boot === 'failed'" role="alert"><h1 class="h1">Hindi maka-connect</h1><p class="mt-2 text-soft">I-check ang internet. Naka-login ka pa rin.</p><button class="btn btn-fire mt-5" @click="session.retry()">Subukan ulit</button></div>
+    <p v-else role="status" class="text-soft">Binubuksan… Kung matagal na hindi nagamit, hanggang isang minuto ito.</p>
+  </main>
+  <RouterView v-else />
+</template>

@@ -1,0 +1,38 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import { useSession } from '../stores/session'
+
+const staff = { role: 'staff' }
+const member = { role: 'member' }
+const router = createRouter({
+  history: createWebHistory(),
+  scrollBehavior: () => ({ top: 0 }),
+  routes: [
+    { path: '/', redirect: () => (useSession().isStaff ? '/desk' : '/pass') },
+    { path: '/login', component: () => import('../views/LoginView.vue'), meta: { open: true } },
+    { path: '/setup', component: () => import('../views/SetupView.vue'), meta: { open: true } },
+    { path: '/password', component: () => import('../views/PasswordView.vue') },
+    { path: '/desk', component: () => import('../views/staff/DeskView.vue'), meta: staff },
+    { path: '/members', component: () => import('../views/staff/MembersView.vue'), meta: staff },
+    { path: '/members/:id', component: () => import('../views/staff/MemberView.vue'), meta: staff },
+    { path: '/classes', component: () => import('../views/staff/ClassesView.vue'), meta: staff },
+    { path: '/classes/:id', component: () => import('../views/staff/RosterView.vue'), meta: staff },
+    { path: '/topups', component: () => import('../views/staff/TopUpsView.vue'), meta: staff },
+    { path: '/alerts', component: () => import('../views/staff/AlertsView.vue'), meta: staff },
+    { path: '/reports', component: () => import('../views/staff/ReportsView.vue'), meta: staff },
+    { path: '/settings', component: () => import('../views/staff/SettingsView.vue'), meta: staff },
+    { path: '/pass', component: () => import('../views/member/PassView.vue'), meta: member },
+    { path: '/schedule', component: () => import('../views/member/ScheduleView.vue'), meta: member },
+    { path: '/wallet', component: () => import('../views/member/WalletView.vue'), meta: member },
+    { path: '/:x(.*)*', redirect: '/' }
+  ]
+})
+router.beforeEach(async to => {
+  const s = useSession()
+  await s.restore().catch(() => {})
+  if (to.meta.open) return s.user && to.path === '/login' ? '/' : true
+  if (!s.user) return '/login'
+  if (s.user.mustChangePassword && to.path !== '/password') return '/password'
+  if (to.meta.role === 'staff' && !s.isStaff) return '/pass'
+  if (to.meta.role === 'member' && s.isStaff) return '/desk'
+})
+export default router

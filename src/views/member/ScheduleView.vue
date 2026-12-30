@@ -1,0 +1,26 @@
+<script setup>
+import { computed, onMounted, ref } from 'vue'
+import { api, errMsg } from '../../lib/api'
+import { peso, fmtDay, fmtHour } from '../../lib/format'
+import { useToast } from '../../stores/toast'
+const toast = useToast(); const list = ref(null); const busy = ref('')
+async function load () { try { list.value = (await api.get('/classes')).data } catch (e) { toast.error(errMsg(e)) } }
+onMounted(load)
+const days = computed(() => Object.entries((list.value || []).reduce((o, c) => { (o[c.date] ||= []).push(c); return o }, {})))
+async function toggle (c) {
+  busy.value = c._id
+  try { await (c.mine ? api.delete(`/classes/${c._id}/signup`) : api.post(`/classes/${c._id}/signup`)); toast.success(c.mine ? 'Natanggal ang sign-up.' : `Kasali ka na sa ${c.title}!`) } catch (e) { toast.error(errMsg(e)) } finally { await load(); busy.value = '' }
+}
+</script>
+<template>
+  <h1 class="h1">Night classes</h1>
+  <p class="mt-2 text-soft">Babayaran sa front desk o wallet pagkatapos ng class.</p>
+  <p v-if="list && !list.length" class="mt-6">Wala pang naka-post na class. Balikan ulit bukas.</p>
+  <section v-for="[date, items] in days" :key="date" class="mt-8"><h2 class="h2">{{ fmtDay(date) }}</h2>
+    <ul class="mt-3 grid gap-3 md:grid-cols-2"><li v-for="c in items" :key="c._id" :class="['card flex items-center justify-between gap-4 p-4', c.mine && 'outline-2 outline-mint']">
+      <div class="min-w-0"><p class="num text-sm text-soft">{{ fmtHour(c.startTime) }} hanggang {{ fmtHour(c.endTime) }}</p><p class="font-display text-2xl leading-tight font-bold break-words">{{ c.title }}</p><p class="num text-sm text-soft"><template v-if="c.coach">{{ c.coach }}, </template>{{ c.fee ? peso(c.fee) : 'Libre' }}, {{ c.booked >= c.capacity ? 'puno na' : `${c.capacity - c.booked} slot na lang` }}</p></div>
+      <span v-if="c.started || c.attended" class="shrink-0 text-sm text-soft">{{ c.attended ? 'Dumalo ka na' : c.mine ? 'Kasali ka' : 'Nagsimula na' }}</span>
+      <button v-else :class="['btn shrink-0', !c.mine && 'btn-fire']" :disabled="busy === c._id || (!c.mine && c.booked >= c.capacity)" @click="toggle(c)">{{ c.mine ? 'Umatras' : c.booked >= c.capacity ? 'Puno na' : 'Sumali' }}</button>
+    </li></ul>
+  </section>
+</template>
