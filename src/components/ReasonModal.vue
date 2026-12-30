@@ -2,12 +2,12 @@
 import { ref } from 'vue'
 import Modal from './Modal.vue'
 import { api, errMsg } from '../lib/api'
-const props = defineProps({ title: String, note: String, url: String, action: String })
+const props = defineProps({ title: String, note: String, url: String, action: String, body: Object })
 const emit = defineEmits(['close', 'done'])
 const reason = ref(''); const busy = ref(false); const error = ref('')
 async function go () {
   busy.value = true; error.value = ''
-  try { await api.post(props.url, { reason: reason.value }); emit('done') } catch (e) { error.value = errMsg(e) } finally { busy.value = false }
+  try { await api.post(props.url, { ...props.body, reason: reason.value }); emit('done') } catch (e) { error.value = errMsg(e) } finally { busy.value = false }
 }
 </script>
 <template>

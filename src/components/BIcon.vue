@@ -12,7 +12,11 @@ import back from 'bootstrap-icons/icons/arrow-left.svg?raw'
 import warning from 'bootstrap-icons/icons/exclamation-triangle-fill.svg?raw'
 import check from 'bootstrap-icons/icons/check-circle-fill.svg?raw'
 import key from 'bootstrap-icons/icons/key-fill.svg?raw'
-const ICONS = { qr, people, calendar, wallet, bell, chart, gear, logout, x, back, warning, check, key }
+import cash from 'bootstrap-icons/icons/cash-stack.svg?raw'
+import receipt from 'bootstrap-icons/icons/receipt.svg?raw'
+import badge from 'bootstrap-icons/icons/person-check-fill.svg?raw'
+import more from 'bootstrap-icons/icons/three-dots.svg?raw'
+const ICONS = { cash, receipt, badge, more, qr, people, calendar, wallet, bell, chart, gear, logout, x, back, warning, check, key }
 </script>
 <script setup>
 defineProps({ name: { type: String, required: true } })

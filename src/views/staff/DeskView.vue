@@ -59,6 +59,9 @@ async function paid () {
 </script>
 <template>
   <h1 class="h1">Front desk</h1>
+  <RouterLink v-if="alerts.data.cash === 'None' || alerts.data.cash === 'Closed'" to="/cash" class="mt-4 flex min-h-11 items-center justify-between gap-3 rounded-xl bg-sun px-4 py-2 font-semibold text-ink">
+    <span>{{ alerts.data.cash === 'None' ? 'Hindi pa bukas ang kaha ngayong araw' : 'Sarado na ang kaha ngayong araw' }}</span><span class="underline">{{ alerts.data.cash === 'None' ? 'Ilagay ang opening cash' : 'Tingnan' }}</span>
+  </RouterLink>
   <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
     <div class="min-w-0">
       <form class="flex flex-wrap gap-2 sm:flex-nowrap" @submit.prevent="submit">

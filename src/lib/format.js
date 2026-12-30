@@ -17,4 +17,6 @@ export function fmtHour (hhmm) {
   const [h, m] = hhmm.split(':').map(Number)
   return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
 }
+export const variance = v => (!v ? ['Tugma', 'text-mint'] : v < 0 ? [`Kulang ng ${peso(-v)}`, 'text-rose'] : [`Sobra ng ${peso(v)}`, 'text-sun'])
+export const FROM = { Kaha: 'Cash sa kaha', GCash: 'GCash ng gym', Owner: 'Sariling pera ng owner' }
 export const TYPE = { Membership: 'Membership fees', Class: 'Night class', DayRate: 'Walk-in / daily rate' }

@@ -1,4 +1,4 @@
-import { fmtDate, fmtTime, TYPE } from './format'
+import { fmtDate, fmtTime, TYPE, FROM, variance } from './format'
 import { writeXlsx, STYLE } from './xlsx'
 
 const save = (blob, name) => {
@@ -13,9 +13,16 @@ const n = c => c / 100
 const summary = r => [
   ['Kabuuang kita', n(r.totalRevenue)],
   ['Wallet load na natanggap (hindi kita)', n(r.topUps.total)],
-  ['Cash na dapat nasa kaha', n(r.cashOnHand)],
   ['Pumasok sa GCash', n(r.gcashReceived)]
 ]
+export const cashLines = r => [
+  ['Opening cash', r.cash.opening], ['Cash na bayad', r.cash.sales], ['Cash na load', r.cash.loads], ['Cash in', r.cash.cashIn],
+  ['Ibinalik (void)', -r.cash.refunds], ['Gastos mula sa kaha', -r.cash.expenses], ['Cash out', -r.cash.cashOut]
+].filter(([k, v]) => v || k === 'Opening cash').map(([k, v]) => [k, v || 0])
+const cashRows = r => [
+  ...cashLines(r), ['Dapat nasa kaha', r.cash.expected],
+  ...(r.cash.closing ? [['Aktuwal na nabilang', r.cash.closing.counted], [variance(r.cash.closing.counted - r.cash.expected)[0].split(' ')[0], r.cash.closing.counted - r.cash.expected]] : [])
+].map(([k, v]) => [k, n(v)])
 const attendance = r => [
   ['Kabuuang nag-gym', r.attendance.total], ['Active members', r.attendance.active],
   ['Expired o walang membership', r.attendance.nonActive], ['Walk-in', r.attendance.walkIn], ['Sumali sa classes', r.attendance.classAttended]
@@ -34,6 +41,8 @@ export function exportExcel (r, gym) {
         [h('Kita'), h('Cash'), h('GCash'), h('Wallet'), h('Total')],
         ...r.revenue.map(x => [TYPE[x.type], p(n(x.Cash)), p(n(x.GCash)), p(n(x.Wallet)), p(n(x.total))]), [],
         ...summary(r).map(([k, v]) => [b(k), p(v)]), [],
+        [h('Bilang ng kaha'), h('Halaga')], ...cashRows(r).map(([k, v]) => [k, p(v)]), ...(r.cash.closing?.remarks ? [[`Paliwanag: ${r.cash.closing.remarks}`]] : []), [],
+        [h('Gastos'), h('Halaga'), h('Galing sa'), h('Category')], ...r.expenses.rows.map(e => [e.description, p(n(e.amount)), FROM[e.paidFrom], e.category]), [b('Kabuuang gastos'), p(n(r.expenses.total))], [],
         [h('Attendance')], ...attendance(r), [],
         [h('Class'), h('Naka-sign up'), h('Dumalo')], ...r.attendance.classes.map(c => [c.title, c.signedUp, c.attended]), [],
         [h('Hindi pa bayad'), h('Para sa'), h('Halaga')], ...r.unpaid.map(u => [u.name || '', u.what || '', p(n(u.amount))])
@@ -63,9 +72,45 @@ export async function exportPdf (r, gym) {
   })
   table(['Kita', 'Cash', 'GCash', 'Wallet', 'Total'], r.revenue.map(x => [TYPE[x.type], ...[x.Cash, x.GCash, x.Wallet, x.total].map(v => m(n(v)))]), [1, 2, 3, 4])
   table(['Buod', 'Halaga'], summary(r).map(([k, v]) => [k, m(v)]), [1])
+  table(['Bilang ng kaha', 'Halaga'], [...cashRows(r).map(([k, v]) => [k, m(v)]), ...(r.cash.closing?.remarks ? [[`Paliwanag: ${r.cash.closing.remarks}`, '']] : [])], [1])
+  if (r.expenses.rows.length) table(['Gastos', 'Category', 'Galing sa', 'Halaga'], [...r.expenses.rows.map(e => [e.description, e.category, FROM[e.paidFrom], m(n(e.amount))]), ['Kabuuan', '', '', m(n(r.expenses.total))]], [3])
   table(['Attendance', 'Bilang'], attendance(r), [1])
   if (r.attendance.classes.length) table(['Class', 'Naka-sign up', 'Dumalo'], r.attendance.classes.map(c => [c.title, c.signedUp, c.attended]), [1, 2])
   if (r.unpaid.length) table(['Hindi pa bayad', 'Para sa', 'Halaga'], r.unpaid.map(u => [u.name, u.what, m(n(u.amount))]), [2])
   if (r.payments.length) table(['Oras', 'Pangalan', 'Uri', 'Bayad', 'Halaga', 'Staff'], r.payments.map(x => [fmtTime(x.at), x.name, TYPE[x.type], x.method, m(n(x.amount)), x.staffName]), [4])
   doc.save(`EOD-${r.date}.pdf`)
+}
+
+// Payslip ng isang bayad na sahod
+export async function payslipPdf (x, gym) {
+  const [{ jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')])
+  const m = c => n(c).toLocaleString('en-PH', { minimumFractionDigits: 2 })
+  const doc = new jsPDF({ format: 'a5' })
+  doc.setFontSize(16).text(gym.gymName, 14, 16)
+  doc.setFontSize(9).text(contactLine(gym), 14, 22)
+  doc.setFontSize(12).text('PAYSLIP (PHP)', 14, 31)
+  doc.setFontSize(10).text([`${x.name}${x.position ? `, ${x.position}` : ''}`, `${fmtDate(x.from)} hanggang ${fmtDate(x.to)}`, `Binayaran: ${fmtDate(x.paidDate)}`], 14, 38)
+  autoTable(doc, {
+    startY: 54, theme: 'grid', styles: { fontSize: 10 }, headStyles: { fillColor: [0, 90, 135] }, head: [['Detalye', 'Halaga']],
+    body: [
+      [`${x.days} araw x ${m(x.dailyRate)}`, m(x.basicPay)],
+      ...(x.otHours ? [[`Overtime, ${x.otHours} oras`, m(x.otPay)]] : []),
+      ...(x.additions ? [['Dagdag', m(x.additions)]] : []), ...(x.deductions ? [['Kaltas', `-${m(x.deductions)}`]] : []),
+      ...(x.note ? [[`Note: ${x.note}`, '']] : []), ['NATANGGAP', m(x.net)]
+    ],
+    didParseCell: c => { if (c.column.index === 1) c.cell.styles.halign = 'right' }
+  })
+  const y = doc.lastAutoTable.finalY + 22
+  doc.line(14, y, 70, y); doc.text('Pirma ng empleyado', 14, y + 5)
+  doc.save(`Payslip-${x.name.replace(/[^\w-]+/g, '-')}-${x.to}.pdf`)
+}
+export function payrollExcel (rows, from, to, gym) {
+  const h = v => ({ v, s: STYLE.required }); const p = c => ({ v: n(c), s: STYLE.price })
+  save(writeXlsx([{
+    name: 'Payroll', cols: [{ width: 13 }, { width: 26 }, { width: 24 }, { width: 8 }, { width: 8 }, ...Array(6).fill({ width: 13 }), { width: 24 }, { width: 28 }],
+    rows: [[{ v: gym.gymName, s: STYLE.title }], [`Payroll: ${fmtDate(from)} hanggang ${fmtDate(to)}`], [],
+      ['Binayaran', 'Pangalan', 'Saklaw', 'Araw', 'OT oras', 'Daily rate', 'Sahod', 'OT', 'Dagdag', 'Kaltas', 'Natanggap', 'Galing sa', 'Note'].map(h),
+      ...rows.map(x => [x.paidDate, x.name, `${x.from} - ${x.to}`, x.days, x.otHours, p(x.dailyRate), p(x.basicPay), p(x.otPay), p(x.additions), p(x.deductions), p(x.net), FROM[x.paidFrom], x.note]),
+      [], ['', { v: 'Kabuuan', s: STYLE.bold }, '', '', '', '', '', '', '', '', p(rows.reduce((t, x) => t + x.net, 0))]]
+  }]), `Payroll-${from}-${to}.xlsx`)
 }
