@@ -17,7 +17,7 @@ function serviceWorker () {
       const publicFiles = readdirSync(new URL('./public', import.meta.url), { withFileTypes: true })
         .filter(d => d.isFile()).map(d => d.name)
       const files = ['/index.html', ...publicFiles.map(f => `/${f}`), ...Object.keys(bundle).map(f => `/${f}`)]
-        .filter((f, i, a) => a.indexOf(f) === i && !f.endsWith('.map'))
+        .filter((f, i, a) => a.indexOf(f) === i && !f.endsWith('.map') && !/\/bg-.*\.webp$/.test(f)) // malaki ang backgrounds: kinukuha lang kapag kailangan
       const version = createHash('sha256').update(files.join('|')).digest('hex').slice(0, 12)
       const source = readFileSync(new URL('./sw-template.js', import.meta.url), 'utf8')
         .replace('__VERSION__', version)

@@ -29,6 +29,9 @@ body { @apply bg-ink font-sans text-white antialiased; }
   .input[type=time], .input[type=date] { @apply px-2; }
   .label { @apply mb-1 block text-sm text-soft; }
   .card { @apply rounded-xl bg-panel; }
+  /* Login at setup: parang LED ng gym ang gilid */
+  .auth-card { @apply w-full rounded-2xl border border-brand/60 bg-ink/85 p-5 backdrop-blur-md sm:p-7; box-shadow: 0 0 32px rgb(0 177 255 / .28); }
+  .spinner { @apply size-12 animate-spin rounded-full border-4 border-white/20 border-t-brand; }
   .h1 { @apply font-display text-4xl font-bold leading-none; }
   .h2 { @apply font-display text-2xl font-semibold leading-tight; }
   .num { font-variant-numeric: tabular-nums; }
@@ -37,9 +40,14 @@ body { @apply bg-ink font-sans text-white antialiased; }
   .table td { @apply border-t border-line px-4 py-3 align-middle; }
 }
 
+.auth-enter-active { transition: opacity .5s ease-out, transform .5s ease-out; }
+.auth-leave-active { transition: opacity .2s ease-in; }
+.auth-enter-from { opacity: 0; transform: translateY(16px); }
+.auth-leave-to { opacity: 0; }
+
 @keyframes panic { 50% { background-color: #a3123a; } }
 .panic { background-color: #d61f4f; animation: panic .7s ease-in-out 6; }
-@media (prefers-reduced-motion: reduce) { .panic { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .panic { animation: none; } .auth-enter-active, .auth-leave-active { transition: none; } }
 
 @media print {
   html { color-scheme: light; }

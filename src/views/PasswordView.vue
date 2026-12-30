@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, errMsg } from '../lib/api'
 import { useSession } from '../stores/session'
+import AuthShell from '../components/AuthShell.vue'
 import { useToast } from '../stores/toast'
 const session = useSession(); const router = useRouter()
 const first = session.user.mustChangePassword
@@ -14,7 +15,8 @@ async function save () {
 }
 </script>
 <template>
-  <form :class="['mx-auto w-full max-w-sm', first && 'p-6 pt-16']" @submit.prevent="save">
+  <component :is="first ? AuthShell : 'div'">
+  <form class="mx-auto w-full max-w-sm" @submit.prevent="save">
     <h1 class="h1">Palitan ang password</h1>
     <p v-if="first" class="mt-2 text-sm text-soft">Gumawa ng sarili mong password bago magpatuloy.</p>
     <label class="mt-6 block"><span class="label">{{ first ? 'Temporary password' : 'Kasalukuyang password' }}</span><input v-model="f.current" type="password" class="input" autocomplete="current-password" required></label>
@@ -23,4 +25,5 @@ async function save () {
     <p v-if="error" class="mt-4 text-sm text-rose" role="alert">{{ error }}</p>
     <button class="btn btn-brand mt-6 w-full" :disabled="busy">I-save</button>
   </form>
+  </component>
 </template>
