@@ -34,7 +34,7 @@ async function save () {
 }
 </script>
 <template>
-  <RouterLink to="/classes" class="inline-flex min-h-10 items-center gap-2 text-sm text-soft hover:text-white"><BIcon name="back" />Classes</RouterLink>
+  <RouterLink to="/classes" class="inline-flex min-h-10 items-center gap-2 text-sm text-soft hover:text-fg"><BIcon name="back" />Classes</RouterLink>
   <p v-if="error" class="mt-4 text-rose" role="alert">{{ error }}</p>
   <template v-if="d">
     <div class="mt-2 flex flex-wrap items-end justify-between gap-3">

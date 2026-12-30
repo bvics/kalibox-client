@@ -15,7 +15,7 @@ defineProps({
 defineEmits(['shown', 'retry'])
 </script>
 <template>
-  <div class="relative isolate flex min-h-dvh flex-col">
+  <div class="auth-page relative isolate flex min-h-dvh flex-col">
     <div class="fixed inset-x-0 top-0 -z-10 h-lvh bg-ink">
       <picture>
         <source media="(orientation: landscape)" :srcset="`${landscape} 1920w, ${landscapeLg} 2688w`" sizes="100vw">

@@ -25,7 +25,7 @@ async function save () {
   <AuthShell :ready="ready" :failed="failed" @retry="connect">
     <div v-if="sent" role="status">
       <h1 class="h1">Naipadala na</h1>
-      <p class="mt-3 text-soft">Pumunta sa front desk para ma-approve ang account mo. Pagkatapos, mag-login gamit ang <span class="num font-semibold text-white">{{ f.phone }}</span> at ang password na ginawa mo.</p>
+      <p class="mt-3 text-soft">Pumunta sa front desk para ma-approve ang account mo. Pagkatapos, mag-login gamit ang <span class="num font-semibold text-fg">{{ f.phone }}</span> at ang password na ginawa mo.</p>
       <RouterLink to="/login" class="btn btn-brand mt-6 w-full">Pumunta sa login</RouterLink>
     </div>
     <form v-else @submit.prevent="save">

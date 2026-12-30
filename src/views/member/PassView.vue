@@ -8,7 +8,7 @@ import GymContact from '../../components/GymContact.vue'
 const session = useSession()
 const d = ref(null); const svg = ref(''); const error = ref('')
 const m = computed(() => d.value?.member.membership)
-const tone = computed(() => ({ Active: 'bg-mint text-ink', Expiring: 'bg-sun text-ink', Expired: 'bg-[#d61f4f]', None: 'bg-raised' })[m.value?.status])
+const tone = computed(() => ({ Active: 'bg-mint text-ink', Expiring: 'bg-sun text-ink', Expired: 'bg-[#d61f4f] text-white', None: 'bg-raised' })[m.value?.status])
 async function load () {
   try { d.value = (await api.get('/me/pass')).data; svg.value = await QRCode.toString(d.value.qr, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' }); error.value = '' } catch (e) { error.value = errMsg(e) }
 }
@@ -30,7 +30,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', again))
       </p>
     </article>
     <p class="mt-3 text-center text-sm text-soft">Ipakita ito sa front desk. Huwag ipasa sa iba.</p>
-    <RouterLink v-if="d.unpaid.length" to="/wallet" class="mt-4 block rounded-xl border border-rose p-4 text-sm"><strong class="text-rose">Hindi pa bayad:</strong> {{ d.unpaid.map(u => `${u.gymClass.title} (${peso(u.fee)})`).join(', ') }}</RouterLink>
+    <RouterLink v-if="d.unpaid.length" to="/wallet" class="mt-4 block rounded-xl border border-rose bg-panel p-4 text-sm"><strong class="text-rose">Hindi pa bayad:</strong> {{ d.unpaid.map(u => `${u.gymClass.title} (${peso(u.fee)})`).join(', ') }}</RouterLink>
     <div class="mt-4 grid grid-cols-2 gap-4"><RouterLink to="/wallet" class="card p-4"><span class="text-sm text-soft">Wallet</span><span class="num block font-display text-3xl font-bold">{{ peso(d.member.walletBalance) }}</span></RouterLink><div class="card p-4"><span class="text-sm text-soft">Punta ngayong buwan</span><span class="num block font-display text-3xl font-bold">{{ d.visits }}</span></div></div>
     <GymContact class="mt-6" :gym="session.settings" />
   </div>

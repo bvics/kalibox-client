@@ -33,7 +33,7 @@ async function pay () {
       <p v-if="note" class="mt-1 text-sm text-soft">{{ note }}</p>
       <fieldset class="mt-5 grid gap-2" :class="methods.length === 3 ? 'grid-cols-3' : 'grid-cols-2'">
         <legend class="label">Paraan ng bayad</legend>
-        <label v-for="m in methods" :key="m" :class="['btn has-focus-visible:outline-2 has-focus-visible:outline-mint', method === m && 'bg-white text-ink hover:bg-white']">
+        <label v-for="m in methods" :key="m" :class="['btn has-focus-visible:outline-2 has-focus-visible:outline-ink', method === m && 'bg-brand text-ink hover:bg-brand']">
           <input v-model="method" type="radio" name="method" :value="m" class="sr-only">{{ m }}
         </label>
       </fieldset>

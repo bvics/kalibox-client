@@ -23,7 +23,7 @@ async function approve (r) {
   <p v-if="list && !list.length" class="mt-6 text-soft">{{ tab === 'pending' ? 'Walang naghihintay na request.' : 'Wala pa.' }}</p>
   <ul v-if="list?.length" class="card mt-6 divide-y divide-line">
     <li v-for="r in list" :key="r._id" class="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
-      <div class="min-w-0"><p class="num font-display text-3xl leading-none font-bold">{{ peso(r.amount) }}</p><p class="mt-1 font-semibold">{{ r.member?.name }} <span class="font-normal text-soft">{{ r.member?.memberNo }}</span></p><p class="text-sm text-soft">Ref <span class="font-mono wrap-anywhere text-white select-all">{{ r.reference }}</span>, {{ fmtStamp(r.createdAt) }}</p></div>
+      <div class="min-w-0"><p class="num font-display text-3xl leading-none font-bold">{{ peso(r.amount) }}</p><p class="mt-1 font-semibold">{{ r.member?.name }} <span class="font-normal text-soft">{{ r.member?.memberNo }}</span></p><p class="text-sm text-soft">Ref <span class="font-mono wrap-anywhere text-fg select-all">{{ r.reference }}</span>, {{ fmtStamp(r.createdAt) }}</p></div>
       <div v-if="r.status === 'Pending'" class="flex gap-2"><button class="btn" @click="rejecting = r">Tanggihan</button><button class="btn btn-mint" :disabled="busy === r._id" @click="approve(r)">I-approve</button></div>
       <p v-else :class="['text-sm', r.status === 'Approved' ? 'text-mint' : 'text-rose']">{{ r.status === 'Approved' ? 'Na-approve' : `Tinanggihan: ${r.reason}` }}<span class="block text-soft">{{ r.reviewedByName }}</span></p>
     </li>

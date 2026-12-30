@@ -9,7 +9,7 @@ const read = async () => { await api.post('/alerts/read').catch(() => {}); alert
 </script>
 <template>
   <div class="flex flex-wrap items-center justify-between gap-3"><h1 class="h1">Alerts</h1><button v-if="alerts.data.unread" class="btn" @click="read">Markahang nabasa lahat</button></div>
-  <section v-if="alerts.data.unpaid.length" class="mt-6 rounded-xl border border-rose p-4">
+  <section v-if="alerts.data.unpaid.length" class="mt-6 rounded-xl border border-rose bg-panel p-4">
     <h2 class="h2">Hindi pa nasisingil na classes: <span class="num">{{ peso(alerts.data.unpaid.reduce((t, u) => t + u.fee, 0)) }}</span></h2>
     <ul class="mt-2 divide-y divide-line"><li v-for="u in alerts.data.unpaid" :key="u._id"><RouterLink :to="`/members/${u.member?._id}`" class="flex min-h-11 items-center justify-between gap-3 py-2 hover:underline"><span>{{ u.member?.name }}, {{ u.gymClass?.title }} <span class="text-soft">{{ fmtDate(u.gymClass?.date) }}</span></span><span class="num font-semibold">{{ peso(u.fee) }}</span></RouterLink></li></ul>
   </section>

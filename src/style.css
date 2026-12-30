@@ -3,21 +3,46 @@
 @theme {
   --font-sans: 'Barlow', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
   --font-display: 'Barlow Condensed', 'Barlow', ui-sans-serif, sans-serif;
-  --color-ink: #06090d;      /* background */
-  --color-panel: #10171f;    /* card */
-  --color-raised: #1b2530;   /* input, hover */
-  --color-line: #2c3a48;
-  --color-soft: #9fb0c0;     /* pangalawang text */
+  --color-ink: #06090d;      /* text sa ibabaw ng kulay, at background ng login */
+  --color-paper: #f5f9fc;    /* background ng loob ng app */
+  --color-panel: #ffffff;    /* card */
+  --color-raised: #e4eef5;   /* button, hover */
+  --color-field: #ffffff;    /* input */
+  --color-line: #d0dde7;
+  --color-fg: #0f1c26;       /* pangunahing text */
+  --color-soft: #4c6070;     /* pangalawang text */
   --color-brand: #00b1ff;     /* pangunahing kulay */
   --color-mint: #3ddc84;     /* active, bayad */
   --color-sun: #ffcf33;      /* malapit mag-expire */
   --color-rose: #ff5c7f;     /* expired, hindi bayad */
+  /* Mas madilim kapag text: hindi mabasa ang matitingkad na kulay sa puti */
+  --text-color-brand: #006c9e;
+  --text-color-mint: #0a7540;
+  --text-color-sun: #855600;
+  --text-color-rose: #c01843;
 }
 
 html, body, #app { min-height: 100%; }
-html { color-scheme: dark; }
-body { @apply bg-ink font-sans text-white antialiased; }
-:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+html { color-scheme: light; @apply bg-paper; }
+html.dark-page { @apply bg-ink; }
+body { @apply font-sans text-fg antialiased; }
+:focus-visible { outline: 2px solid var(--text-color-brand); outline-offset: 2px; }
+.on-brand :focus-visible { outline-color: var(--color-ink); outline-offset: -2px; }
+
+/* Login, registration at setup: madilim dahil sa background na picture */
+.auth-page {
+  color-scheme: dark;
+  color: #fff;
+  --color-raised: #1b2530;
+  --color-field: #1b2530;
+  --color-line: #2c3a48;
+  --color-fg: #ffffff;
+  --color-soft: #9fb0c0;
+  --text-color-brand: #00b1ff;
+  --text-color-mint: #3ddc84;
+  --text-color-sun: #ffcf33;
+  --text-color-rose: #ff5c7f;
+}
 
 @layer components {
   .btn { @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg bg-raised px-4 py-2 text-sm font-semibold transition hover:bg-line active:scale-[.98] disabled:pointer-events-none disabled:opacity-50; }
@@ -25,10 +50,10 @@ body { @apply bg-ink font-sans text-white antialiased; }
   .btn-brand { @apply bg-brand text-ink hover:bg-[#4dc8ff]; }
   .btn-mint { @apply bg-mint text-ink hover:bg-[#6be8a3]; }
   .btn-sm { @apply min-h-9 px-3 py-1 text-[13px]; }
-  .input { @apply min-h-11 w-full min-w-0 rounded-lg border border-line bg-raised px-3 py-2 text-base outline-none placeholder:text-soft/70 focus:border-brand sm:text-sm; }
+  .input { @apply min-h-11 w-full min-w-0 rounded-lg border border-line bg-field px-3 py-2 text-base outline-none placeholder:text-soft/70 focus:border-brand sm:text-sm; }
   .input[type=time], .input[type=date] { @apply px-2; }
   .label { @apply mb-1 block text-sm text-soft; }
-  .card { @apply rounded-xl bg-panel; }
+  .card { @apply rounded-xl border border-line bg-panel; }
   /* Login at setup: parang LED ng gym ang gilid */
   .auth-card { @apply w-full rounded-2xl border border-brand/60 bg-ink/85 p-5 backdrop-blur-md sm:p-7; box-shadow: 0 0 32px rgb(0 177 255 / .28); }
   .spinner { @apply size-12 animate-spin rounded-full border-4 border-white/20 border-t-brand; }
@@ -46,7 +71,7 @@ body { @apply bg-ink font-sans text-white antialiased; }
 .auth-leave-to { opacity: 0; }
 
 @keyframes panic { 50% { background-color: #a3123a; } }
-.panic { background-color: #d61f4f; animation: panic .7s ease-in-out 6; }
+.panic { color: #fff; background-color: #d61f4f; animation: panic .7s ease-in-out 6; }
 @media (prefers-reduced-motion: reduce) { .panic { animation: none; } .auth-enter-active, .auth-leave-active { transition: none; } }
 
 @media print {

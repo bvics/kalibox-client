@@ -1,5 +1,5 @@
 <script setup>
-import { computed, watch } from 'vue'
+import { computed, watch, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useSession } from './stores/session'
 import { useAlerts } from './stores/alerts'
@@ -13,10 +13,18 @@ const alerts = useAlerts()
 const route = useRoute()
 const router = useRouter()
 const ready = computed(() => session.user && !session.user.mustChangePassword && !route.meta.open)
+// Madilim ang login at registration, maliwanag ang loob; sumusunod ang kulay ng browser
+watchEffect(() => {
+  const dark = !ready.value && !session.boot
+  document.documentElement.classList.toggle('dark-page', dark)
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#06090d' : '#00b1ff')
+})
 const nav = computed(() => (session.isStaff
   ? [['/desk', 'qr', 'Check-in'], ['/members', 'people', 'Members', alerts.data.pendingRegistrations], ['/classes', 'calendar', 'Classes'], ['/topups', 'wallet', 'Load', alerts.data.pendingTopUps], ['/alerts', 'bell', 'Alerts', alerts.data.unread], ['/reports', 'chart', 'Report'], ['/settings', 'gear', 'Settings']]
   : [['/pass', 'qr', 'Pass'], ['/schedule', 'calendar', 'Classes'], ['/wallet', 'wallet', 'Wallet']]))
 watch(() => ready.value && session.isStaff, on => (on ? alerts.start() : alerts.stop()), { immediate: true })
+// Kasama ang mga nasa loob: naka-highlight pa rin ang Members kapag nasa profile
+const here = to => route.path === to || route.path.startsWith(`${to}/`)
 async function logout () {
   // Huwag nang magpadala ng alerts sa device na naka-logout
   if (session.isStaff) await disablePush().catch(() => {})
@@ -38,29 +46,29 @@ function openPopup () { const l = alerts.popup.link; alerts.popup = null; router
   </div>
 
   <div v-if="ready" class="lg:flex">
-    <aside class="no-print hidden w-56 shrink-0 flex-col gap-1 self-start p-4 lg:sticky lg:top-0 lg:flex lg:h-dvh">
-      <div class="mb-5 px-3 pt-2"><img src="/logo-mark.png" alt="" width="88" height="88" class="mb-3 size-22 object-contain"><p class="font-display text-2xl leading-none font-bold">{{ session.settings?.gymName }}</p></div>
-      <RouterLink v-for="[to, icon, label, count] in nav" :key="to" :to="to" class="flex min-h-11 items-center gap-3 rounded-lg px-3 font-medium text-soft hover:bg-panel hover:text-white" active-class="!bg-brand !text-ink">
+    <aside class="on-brand no-print hidden w-56 shrink-0 flex-col gap-1 self-start overflow-y-auto bg-brand p-4 text-ink lg:sticky lg:top-0 lg:flex lg:h-dvh">
+      <div class="mb-5 px-3 pt-2"><img src="/logo-mark.png" alt="" width="88" height="88" class="mb-3 size-22 rounded-2xl bg-ink object-contain p-2"><p class="font-display text-2xl leading-none font-bold">{{ session.settings?.gymName }}</p></div>
+      <RouterLink v-for="[to, icon, label, count] in nav" :key="to" :to="to" :class="['flex min-h-11 items-center gap-3 rounded-lg px-3', here(to) ? 'bg-white font-semibold shadow-sm' : 'font-medium hover:bg-white/30']">
         <BIcon :name="icon" />{{ label }}<span v-if="count" class="num ml-auto rounded-full bg-sun px-2 text-xs font-bold text-ink">{{ count }}</span>
       </RouterLink>
       <div class="mt-auto px-3 text-sm">
-        <p class="truncate">{{ session.user.name }}</p>
-        <RouterLink to="/password" class="block py-1 text-soft hover:text-white">Palitan ang password</RouterLink>
-        <button class="cursor-pointer py-1 text-soft hover:text-white" @click="logout">Mag-logout</button>
+        <p class="truncate font-semibold">{{ session.user.name }}</p>
+        <RouterLink to="/password" class="block py-1 hover:underline">Palitan ang password</RouterLink>
+        <button class="cursor-pointer py-1 hover:underline" @click="logout">Mag-logout</button>
       </div>
     </aside>
     <div class="min-w-0 flex-1">
-      <header class="no-print flex items-center justify-between gap-3 px-4 pt-4 lg:hidden">
-        <div class="flex min-w-0 items-center gap-2.5"><img src="/logo-mark.png" alt="" width="40" height="40" class="size-10 shrink-0 object-contain"><p class="truncate font-display text-xl font-bold">{{ session.settings?.gymName }}</p></div>
+      <header class="on-brand no-print flex items-center justify-between gap-3 bg-brand px-4 pt-[max(.5rem,env(safe-area-inset-top))] pb-2 text-ink lg:hidden">
+        <div class="flex min-w-0 items-center gap-2.5"><img src="/logo-mark.png" alt="" width="40" height="40" class="size-10 shrink-0 rounded-lg bg-ink object-contain p-1"><p class="truncate font-display text-xl font-bold">{{ session.settings?.gymName }}</p></div>
         <div class="flex shrink-0">
-          <RouterLink to="/password" class="grid size-10 place-items-center text-soft" aria-label="Palitan ang password"><BIcon name="key" /></RouterLink>
-          <button class="grid size-10 place-items-center text-soft" aria-label="Mag-logout" @click="logout"><BIcon name="logout" /></button>
+          <RouterLink to="/password" class="grid size-10 place-items-center" aria-label="Palitan ang password"><BIcon name="key" /></RouterLink>
+          <button class="grid size-10 place-items-center" aria-label="Mag-logout" @click="logout"><BIcon name="logout" /></button>
         </div>
       </header>
       <main class="mx-auto max-w-6xl px-4 pt-4 pb-28 lg:px-8 lg:pt-8 lg:pb-12"><RouterView /></main>
     </div>
-    <nav class="no-print fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Menu">
-      <RouterLink v-for="[to, icon, label, count] in nav" :key="to" :to="to" class="relative flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-soft" active-class="!text-brand">
+    <nav class="on-brand no-print fixed inset-x-0 bottom-0 z-40 flex bg-brand text-ink pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Menu">
+      <RouterLink v-for="[to, icon, label, count] in nav" :key="to" :to="to" :class="['relative flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[11px]', here(to) ? 'bg-white font-semibold' : 'font-medium']">
         <BIcon :name="icon" class="text-lg" /><span class="max-w-full truncate">{{ label }}</span>
         <span v-if="count" class="num absolute top-1 left-1/2 ml-2 rounded-full bg-sun px-1.5 text-[10px] font-bold text-ink">{{ count }}</span>
       </RouterLink>

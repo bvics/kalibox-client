@@ -41,7 +41,7 @@ const newQr = () => { if (confirm('Gumawa ng bagong QR? Hindi na gagana ang luma
 const reset = () => { if (confirm('I-reset ang password ng member?')) run(async () => { temp.value = (await api.post(`${base()}/reset-password`)).data.tempPassword }) }
 </script>
 <template>
-  <RouterLink to="/members" class="inline-flex min-h-10 items-center gap-2 text-sm text-soft hover:text-white"><BIcon name="back" />Members</RouterLink>
+  <RouterLink to="/members" class="inline-flex min-h-10 items-center gap-2 text-sm text-soft hover:text-fg"><BIcon name="back" />Members</RouterLink>
   <p v-if="error" class="mt-4 text-rose" role="alert">{{ error }}</p>
   <template v-if="d">
     <div class="mt-2 flex flex-wrap items-end justify-between gap-3">
@@ -52,7 +52,7 @@ const reset = () => { if (confirm('I-reset ang password ng member?')) run(async 
       <section class="card flex flex-col items-start p-5"><h2 class="text-soft">Membership</h2><StatusBadge class="mt-2 !font-display !text-3xl !font-bold" :status="d.member.membership.status" /><p v-if="d.member.membership.validUntil" class="mt-1 text-sm text-soft">{{ d.member.membership.active ? 'Hanggang' : 'Nag-expire noong' }} {{ fmtDate(d.member.membership.validUntil) }}</p><button v-if="d.member.isActive" class="btn btn-brand mt-4" @click="renew">{{ d.member.membership.status === 'None' ? 'Gawing member' : 'I-renew' }} ({{ peso(session.settings.membershipFee) }})</button></section>
       <section class="card flex flex-col items-start p-5"><h2 class="text-soft">Wallet</h2><p class="num mt-2 font-display text-3xl font-bold">{{ peso(d.member.walletBalance) }}</p><p class="mt-1 text-sm text-soft">Magagamit sa daily rate, classes at membership</p><button v-if="d.member.isActive" class="btn btn-mint mt-4" @click="formError = ''; topup = { amount: '', method: 'Cash', reference: '', requestId: newRequestId() }">Mag-load</button></section>
     </div>
-    <section v-if="unpaid.length" class="mt-4 rounded-xl border border-rose p-4"><h2 class="font-semibold text-rose">Hindi pa bayad</h2><p v-for="u in unpaid" :key="u._id" class="mt-2 flex items-center justify-between gap-3 text-sm"><span>{{ u.what }}, {{ fmtDate(u.date) }}</span><button class="btn btn-sm shrink-0" @click="payClass(u)">Singilin {{ peso(u.amount) }}</button></p></section>
+    <section v-if="unpaid.length" class="mt-4 rounded-xl border border-rose bg-panel p-4"><h2 class="font-semibold text-rose">Hindi pa bayad</h2><p v-for="u in unpaid" :key="u._id" class="mt-2 flex items-center justify-between gap-3 text-sm"><span>{{ u.what }}, {{ fmtDate(u.date) }}</span><button class="btn btn-sm shrink-0" @click="payClass(u)">Singilin {{ peso(u.amount) }}</button></p></section>
 
     <div class="mt-8 grid gap-6 lg:grid-cols-2">
       <section class="min-w-0"><h2 class="h2">Mga bayad</h2><p v-if="!d.payments.length" class="mt-2 text-soft">Wala pa.</p>

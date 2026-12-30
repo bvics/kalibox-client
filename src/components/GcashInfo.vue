@@ -21,10 +21,10 @@ async function copy () {
 }
 </script>
 <template>
-  <div v-if="s.gcashNumber || s.gcashQr" class="rounded-lg bg-ink p-4 text-center">
+  <div v-if="s.gcashNumber || s.gcashQr" class="rounded-lg border border-line bg-paper p-4 text-center">
     <template v-if="img">
       <img :src="img" alt="GCash QR ng gym" width="640" height="640" class="mx-auto w-full max-w-60 rounded-lg">
-      <p v-if="payee" class="mt-2 text-sm text-soft">Lalabas sa GCash: <span class="text-white">{{ payee }}</span></p>
+      <p v-if="payee" class="mt-2 text-sm text-soft">Lalabas sa GCash: <span class="text-fg">{{ payee }}</span></p>
       <a v-if="save" :href="img" download="kalibox-gcash-qr.png" class="btn btn-sm mt-3">I-save ang QR</a>
     </template>
     <div v-if="s.gcashNumber" :class="img && 'mt-4'">

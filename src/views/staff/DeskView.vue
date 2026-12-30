@@ -82,7 +82,7 @@ async function paid () {
           </p>
         </div>
         <div class="p-5">
-          <p class="text-sm text-soft">{{ result.already ? 'Naka-check in na kanina ngayong araw' : 'Naitala ang attendance' }}. Wallet: <span class="num text-white">{{ peso(result.member.walletBalance) }}</span></p>
+          <p class="text-sm text-soft">{{ result.already ? 'Naka-check in na kanina ngayong araw' : 'Naitala ang attendance' }}. Wallet: <span class="num text-fg">{{ peso(result.member.walletBalance) }}</span></p>
           <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
             <p><span class="num font-display text-3xl font-bold">{{ peso(result.checkin.rate) }}</span> <span class="text-sm text-soft">{{ m.active ? 'member rate' : 'regular rate' }}</span></p>
             <p v-if="result.checkin.payment" class="font-semibold text-mint">Bayad na ({{ result.checkin.payment.method }})</p>
