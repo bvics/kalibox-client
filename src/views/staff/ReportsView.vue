@@ -2,7 +2,7 @@
 import { onMounted, ref, watch } from 'vue'
 import { api, errMsg } from '../../lib/api'
 import { peso, fmtDate, fmtTime, todayKey, TYPE } from '../../lib/format'
-import { exportExcel, exportPdf } from '../../lib/report'
+import { contactLine, exportExcel, exportPdf } from '../../lib/report'
 import { useSession } from '../../stores/session'
 import { useToast } from '../../stores/toast'
 const session = useSession(); const toast = useToast()
@@ -10,12 +10,12 @@ const date = ref(todayKey()); const r = ref(null); const busy = ref(false)
 let seq = 0
 async function load () { if (!date.value) return; const n = ++seq; try { const { data } = await api.get('/reports/eod', { params: { date: date.value } }); if (n === seq) r.value = data } catch (e) { toast.error(errMsg(e)) } }
 onMounted(load); watch(date, load)
-async function out (fn) { busy.value = true; try { await fn(r.value, session.settings.gymName) } catch (e) { console.error(e); toast.error('Hindi nagawa ang file. Subukan ulit.') } finally { busy.value = false } }
+async function out (fn) { busy.value = true; try { await fn(r.value, session.settings) } catch (e) { console.error(e); toast.error('Hindi nagawa ang file. Subukan ulit.') } finally { busy.value = false } }
 const print = () => window.print()
 </script>
 <template>
   <div class="flex flex-wrap items-end justify-between gap-3">
-    <div><h1 class="h1">End-of-Day report</h1><p class="mt-2 hidden print:block">{{ session.settings.gymName }}, {{ fmtDate(date) }}</p></div>
+    <div><h1 class="h1">End-of-Day report</h1><p class="mt-2 hidden print:block">{{ session.settings.gymName }}, {{ fmtDate(date) }}<br>{{ contactLine(session.settings) }}</p></div>
     <div class="no-print flex flex-wrap gap-2"><input v-model="date" type="date" class="input !w-auto" aria-label="Petsa ng report" :max="todayKey()"><button class="btn" :disabled="!r || busy" @click="out(exportExcel)">Excel</button><button class="btn" :disabled="!r || busy" @click="out(exportPdf)">PDF</button><button class="btn" :disabled="!r" @click="print">I-print</button></div>
   </div>
   <template v-if="r">

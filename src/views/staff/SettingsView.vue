@@ -28,6 +28,10 @@ const reset = u => { if (confirm(`I-reset ang password ni ${u.name}?`)) run(asyn
     <form class="card mt-6 grid gap-4 p-5" @submit.prevent="save">
       <h2 class="h2">Gym at presyo</h2>
       <label><span class="label">Pangalan ng gym</span><input v-model="f.gymName" class="input" maxlength="80" required></label>
+      <div class="grid gap-4 sm:grid-cols-[2fr_1fr]">
+        <label><span class="label">Address</span><input v-model="f.address" class="input" maxlength="160"></label>
+        <label><span class="label">Contact number</span><input v-model="f.contactNumber" class="input" inputmode="tel" maxlength="30"></label>
+      </div>
       <RateFields v-model="f" />
       <div class="grid gap-4 sm:grid-cols-3">
         <label><span class="label">Paalala bago mag-expire (araw)</span><input v-model="f.expiringDays" type="number" min="1" max="90" class="input" required></label>
@@ -35,7 +39,7 @@ const reset = u => { if (confirm(`I-reset ang password ni ${u.name}?`)) run(asyn
         <label><span class="label">Pangalan sa GCash</span><input v-model="f.gcashName" class="input" maxlength="80"></label>
       </div>
       <p class="text-sm text-soft">Ang GCash ay ipinapakita sa members kapag nagpapa-load. Ang bagong presyo ay para lang sa mga susunod na check-in.</p>
-      <button class="btn btn-fire justify-self-start" :disabled="busy">I-save</button>
+      <button class="btn btn-brand justify-self-start" :disabled="busy">I-save</button>
     </form>
     <section class="card mt-6 p-5"><h2 class="h2">Staff</h2>
       <ul class="mt-3 divide-y divide-line"><li v-for="u in staff" :key="u._id" class="flex flex-wrap items-center justify-between gap-2 py-3"><span>{{ u.name }} <span class="text-soft">{{ u.login }}, {{ u.role }}</span> <span v-if="!u.isActive" class="text-rose">(deactivated)</span></span><span v-if="u.role === 'Staff'" class="flex gap-2"><button class="btn btn-sm" @click="reset(u)">Reset password</button><button class="btn btn-sm" @click="toggle(u)">{{ u.isActive ? 'I-deactivate' : 'I-activate' }}</button></span></li></ul>

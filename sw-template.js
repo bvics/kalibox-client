@@ -65,10 +65,10 @@ self.addEventListener('fetch', event => {
 self.addEventListener('push', event => {
   let data = {}
   try { data = event.data ? event.data.json() : {} } catch { data = { body: event.data?.text() || '' } }
-  event.waitUntil(self.registration.showNotification(data.title || 'Kalibox', {
+  event.waitUntil(self.registration.showNotification(data.title || 'KALIBOX', {
     body: data.body || '',
     icon: '/pwa-192.png',
-    badge: '/favicon.png',
+    badge: '/badge.png',
     tag: data.tag || 'kalibox',
     renotify: true,
     data: { url: data.url || '/alerts' }

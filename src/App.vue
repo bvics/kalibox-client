@@ -39,8 +39,8 @@ function openPopup () { const l = alerts.popup.link; alerts.popup = null; router
 
   <div v-if="ready" class="lg:flex">
     <aside class="no-print hidden w-56 shrink-0 flex-col gap-1 self-start p-4 lg:sticky lg:top-0 lg:flex lg:h-dvh">
-      <p class="mb-5 px-3 pt-2 font-display text-2xl leading-none font-bold">{{ session.settings?.gymName }}</p>
-      <RouterLink v-for="[to, icon, label, count] in nav" :key="to" :to="to" class="flex min-h-11 items-center gap-3 rounded-lg px-3 font-medium text-soft hover:bg-panel hover:text-white" active-class="!bg-fire !text-ink">
+      <div class="mb-5 px-3 pt-2"><img src="/logo-mark.png" alt="" width="88" height="88" class="mb-3 size-22 object-contain"><p class="font-display text-2xl leading-none font-bold">{{ session.settings?.gymName }}</p></div>
+      <RouterLink v-for="[to, icon, label, count] in nav" :key="to" :to="to" class="flex min-h-11 items-center gap-3 rounded-lg px-3 font-medium text-soft hover:bg-panel hover:text-white" active-class="!bg-brand !text-ink">
         <BIcon :name="icon" />{{ label }}<span v-if="count" class="num ml-auto rounded-full bg-sun px-2 text-xs font-bold text-ink">{{ count }}</span>
       </RouterLink>
       <div class="mt-auto px-3 text-sm">
@@ -51,7 +51,7 @@ function openPopup () { const l = alerts.popup.link; alerts.popup = null; router
     </aside>
     <div class="min-w-0 flex-1">
       <header class="no-print flex items-center justify-between gap-3 px-4 pt-4 lg:hidden">
-        <p class="truncate font-display text-xl font-bold">{{ session.settings?.gymName }}</p>
+        <div class="flex min-w-0 items-center gap-2.5"><img src="/logo-mark.png" alt="" width="40" height="40" class="size-10 shrink-0 object-contain"><p class="truncate font-display text-xl font-bold">{{ session.settings?.gymName }}</p></div>
         <div class="flex shrink-0">
           <RouterLink to="/password" class="grid size-10 place-items-center text-soft" aria-label="Palitan ang password"><BIcon name="key" /></RouterLink>
           <button class="grid size-10 place-items-center text-soft" aria-label="Mag-logout" @click="logout"><BIcon name="logout" /></button>
@@ -60,14 +60,14 @@ function openPopup () { const l = alerts.popup.link; alerts.popup = null; router
       <main class="mx-auto max-w-6xl px-4 pt-4 pb-28 lg:px-8 lg:pt-8 lg:pb-12"><RouterView /></main>
     </div>
     <nav class="no-print fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Menu">
-      <RouterLink v-for="[to, icon, label, count] in nav" :key="to" :to="to" class="relative flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-soft" active-class="!text-fire">
+      <RouterLink v-for="[to, icon, label, count] in nav" :key="to" :to="to" class="relative flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-soft" active-class="!text-brand">
         <BIcon :name="icon" class="text-lg" /><span class="max-w-full truncate">{{ label }}</span>
         <span v-if="count" class="num absolute top-1 left-1/2 ml-2 rounded-full bg-sun px-1.5 text-[10px] font-bold text-ink">{{ count }}</span>
       </RouterLink>
     </nav>
   </div>
   <main v-else-if="session.boot" class="grid min-h-dvh place-items-center p-6 text-center">
-    <div v-if="session.boot === 'failed'" role="alert"><h1 class="h1">Hindi maka-connect</h1><p class="mt-2 text-soft">I-check ang internet. Naka-login ka pa rin.</p><button class="btn btn-fire mt-5" @click="session.retry()">Subukan ulit</button></div>
+    <div v-if="session.boot === 'failed'" role="alert"><h1 class="h1">Hindi maka-connect</h1><p class="mt-2 text-soft">I-check ang internet. Naka-login ka pa rin.</p><button class="btn btn-brand mt-5" @click="session.retry()">Subukan ulit</button></div>
     <p v-else role="status" class="text-soft">Binubuksan… Kung matagal na hindi nagamit, hanggang isang minuto ito.</p>
   </main>
   <RouterView v-else />

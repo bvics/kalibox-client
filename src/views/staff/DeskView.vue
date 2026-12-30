@@ -63,7 +63,7 @@ async function paid () {
     <div class="min-w-0">
       <form class="flex flex-wrap gap-2 sm:flex-nowrap" @submit.prevent="submit">
         <label class="min-w-0 basis-full sm:flex-1 sm:basis-0"><span class="sr-only">QR, member number, pangalan o mobile number</span><input v-model="code" class="input" placeholder="I-scan ang QR o hanapin ang pangalan" autofocus autocomplete="off"></label>
-        <button class="btn btn-fire flex-1 sm:flex-none" :disabled="busy">Check in</button>
+        <button class="btn btn-brand flex-1 sm:flex-none" :disabled="busy">Check in</button>
         <button type="button" class="btn flex-1 sm:flex-none" :aria-pressed="camera" @click="camera = !camera">{{ camera ? 'Isara' : 'Camera' }}</button>
       </form>
       <div v-if="camera" class="mt-3 max-w-sm"><QrScanner :paused="busy || !!pay" @code="v => scan({ code: v })" /></div>
@@ -93,7 +93,7 @@ async function paid () {
             <li v-for="c in result.oldRates" :key="c._id" class="flex items-center justify-between gap-3 py-1"><span>Hindi pa bayad: daily rate, {{ fmtDate(c.date) }}</span><button class="btn btn-sm shrink-0" @click="payOld(c)">Singilin {{ peso(c.rate) }}</button></li>
           </ul>
           <div class="mt-5 flex flex-wrap gap-2">
-            <button :class="['btn', !m.active && 'btn-fire']" @click="payFee">{{ m.status === 'None' ? 'Gawing member' : 'I-renew' }} ({{ peso(s.membershipFee) }})</button>
+            <button :class="['btn', !m.active && 'btn-brand']" @click="payFee">{{ m.status === 'None' ? 'Gawing member' : 'I-renew' }} ({{ peso(s.membershipFee) }})</button>
             <RouterLink class="btn" :to="`/members/${result.member._id}`">Buksan ang profile</RouterLink>
           </div>
         </div>

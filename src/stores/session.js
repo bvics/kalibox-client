@@ -12,7 +12,7 @@ export const useSession = defineStore('session', () => {
     if (d.token) setToken(d.token)
     user.value = d.user
     settings.value = d.settings
-    document.title = d.settings?.gymName || 'Kalibox'
+    document.title = d.settings?.gymName || 'KALIBOX'
   }
   function logout () { setToken(null); user.value = null }
   // Habang binubuksan ang app: 'loading' | 'failed' | ''

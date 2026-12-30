@@ -74,7 +74,7 @@ async function save () {
       <label><span class="label">Member fee (₱)</span><input v-model="f.memberFee" class="input" inputmode="decimal" required></label>
       <label class="col-span-2"><span class="label">Ilang slots</span><input v-model="f.capacity" type="number" min="1" max="500" class="input" required></label>
       <p v-if="formError" class="col-span-2 text-sm text-rose" role="alert">{{ formError }}</p>
-      <button class="btn btn-fire col-span-2">I-save</button>
+      <button class="btn btn-brand col-span-2">I-save</button>
     </form>
   </Modal>
   <PayModal v-if="pay" v-bind="pay" @close="pay = null" @paid="pay = null; toast.success('Naitala ang bayad.'); load()" />

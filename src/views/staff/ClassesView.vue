@@ -26,7 +26,7 @@ async function save () {
 }
 </script>
 <template>
-  <div class="flex flex-wrap items-center justify-between gap-3"><h1 class="h1">Classes</h1><div class="flex gap-2"><button class="btn" @click="past = !past; load()">{{ past ? 'Paparating' : 'Nakaraan' }}</button><button class="btn btn-fire" @click="open">Mag-post ng class</button></div></div>
+  <div class="flex flex-wrap items-center justify-between gap-3"><h1 class="h1">Classes</h1><div class="flex gap-2"><button class="btn" @click="past = !past; load()">{{ past ? 'Paparating' : 'Nakaraan' }}</button><button class="btn btn-brand" @click="open">Mag-post ng class</button></div></div>
   <p v-if="list && !list.length" class="mt-6 text-soft">{{ past ? 'Walang class sa nakaraang 30 araw.' : 'Wala pang naka-schedule. Mag-post ng class para makapag-sign up ang members.' }}</p>
   <section v-for="[date, items] in days" :key="date" class="mt-8">
     <h2 class="h2">{{ fmtDay(date) }}</h2>
@@ -49,7 +49,7 @@ async function save () {
       <label><span class="label">Ilang slots</span><input v-model="f.capacity" type="number" min="1" max="500" class="input" required></label>
       <label><span class="label">Ulitin linggo-linggo</span><select v-model="f.weeks" class="input"><option :value="1">Isang beses lang</option><option v-for="n in [2, 4, 8, 12]" :key="n" :value="n">{{ n }} linggo</option></select></label>
       <p v-if="error" class="col-span-2 text-sm text-rose" role="alert">{{ error }}</p>
-      <button class="btn btn-fire col-span-2" :disabled="busy">I-post</button>
+      <button class="btn btn-brand col-span-2" :disabled="busy">I-post</button>
     </form>
   </Modal>
 </template>

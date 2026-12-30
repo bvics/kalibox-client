@@ -35,7 +35,7 @@ async function save () {
       </div>
       <label v-if="needsKey"><span class="label">Setup key (nasa environment ng server)</span><input v-model="f.setupKey" type="password" class="input" autocomplete="off" required></label>
       <p v-if="error" class="text-sm text-rose" role="alert">{{ error }}</p>
-      <button class="btn btn-fire mt-2" :disabled="busy">Simulan</button>
+      <button class="btn btn-brand mt-2" :disabled="busy">Simulan</button>
     </form>
   </main>
 </template>

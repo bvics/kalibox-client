@@ -10,6 +10,6 @@ defineEmits(['close'])
       <dt class="text-soft">Login</dt><dd class="font-semibold">{{ login }}</dd>
       <dt class="text-soft">Password</dt><dd class="font-mono text-xl font-bold tracking-wider select-all">{{ password }}</dd>
     </dl>
-    <button class="btn btn-fire mt-5 w-full" @click="$emit('close')">Naibigay ko na</button>
+    <button class="btn btn-brand mt-5 w-full" @click="$emit('close')">Naibigay ko na</button>
   </Modal>
 </template>

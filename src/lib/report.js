@@ -8,6 +8,7 @@ const save = (blob, name) => {
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 10000)
 }
+export const contactLine = g => [g.address, g.contactNumber].filter(Boolean).join(' | ')
 const n = c => c / 100
 const summary = r => [
   ['Kabuuang kita', n(r.totalRevenue)],
@@ -29,7 +30,7 @@ export function exportExcel (r, gym) {
       name: 'EOD Summary',
       cols: [{ width: 40 }, { width: 14 }, { width: 14 }, { width: 14 }, { width: 14 }],
       rows: [
-        [{ v: gym, s: STYLE.title }], [`End-of-Day Report: ${fmtDate(r.date)}`], [],
+        [{ v: gym.gymName, s: STYLE.title }], [contactLine(gym)], [`End-of-Day Report: ${fmtDate(r.date)}`], [],
         [h('Kita'), h('Cash'), h('GCash'), h('Wallet'), h('Total')],
         ...r.revenue.map(x => [TYPE[x.type], p(n(x.Cash)), p(n(x.GCash)), p(n(x.Wallet)), p(n(x.total))]), [],
         ...summary(r).map(([k, v]) => [b(k), p(v)]), [],
@@ -53,11 +54,12 @@ export async function exportPdf (r, gym) {
   // Walang ₱ sa built-in na font ng PDF, kaya PHP ang gamit
   const m = v => v.toLocaleString('en-PH', { minimumFractionDigits: 2 })
   const doc = new jsPDF()
-  doc.setFontSize(18).text(gym, 14, 18)
+  doc.setFontSize(18).text(gym.gymName, 14, 18)
   doc.setFontSize(11).text(`End-of-Day Report: ${fmtDate(r.date)} (PHP)`, 14, 25)
+  doc.setFontSize(9).text(contactLine(gym), 14, 31)
   const table = (head, body, numeric = []) => autoTable(doc, {
-    startY: (doc.lastAutoTable?.finalY || 24) + 7, head: [head], body, theme: 'grid', styles: { fontSize: 9 },
-    headStyles: { fillColor: [20, 17, 31] }, didParseCell: c => { if (numeric.includes(c.column.index)) c.cell.styles.halign = 'right' }
+    startY: (doc.lastAutoTable?.finalY || 29) + 7, head: [head], body, theme: 'grid', styles: { fontSize: 9 },
+    headStyles: { fillColor: [0, 90, 135] }, didParseCell: c => { if (numeric.includes(c.column.index)) c.cell.styles.halign = 'right' }
   })
   table(['Kita', 'Cash', 'GCash', 'Wallet', 'Total'], r.revenue.map(x => [TYPE[x.type], ...[x.Cash, x.GCash, x.Wallet, x.total].map(v => m(n(v)))]), [1, 2, 3, 4])
   table(['Buod', 'Halaga'], summary(r).map(([k, v]) => [k, m(v)]), [1])

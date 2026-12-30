@@ -21,6 +21,6 @@ async function save () {
     <label class="mt-4 block"><span class="label">Bagong password (8 pataas)</span><input v-model="f.next" type="password" class="input" autocomplete="new-password" minlength="8" required></label>
     <label class="mt-4 block"><span class="label">Ulitin ang bagong password</span><input v-model="f.again" type="password" class="input" autocomplete="new-password" required></label>
     <p v-if="error" class="mt-4 text-sm text-rose" role="alert">{{ error }}</p>
-    <button class="btn btn-fire mt-6 w-full" :disabled="busy">I-save</button>
+    <button class="btn btn-brand mt-6 w-full" :disabled="busy">I-save</button>
   </form>
 </template>

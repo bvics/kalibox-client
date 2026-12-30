@@ -25,7 +25,7 @@ async function add () {
 }
 </script>
 <template>
-  <div class="flex flex-wrap items-center justify-between gap-3"><h1 class="h1">Members</h1><button class="btn btn-fire" @click="f = { name: '', phone: '', notes: '' }; error = ''; adding = true">Magdagdag ng member</button></div>
+  <div class="flex flex-wrap items-center justify-between gap-3"><h1 class="h1">Members</h1><button class="btn btn-brand" @click="f = { name: '', phone: '', notes: '' }; error = ''; adding = true">Magdagdag ng member</button></div>
   <div class="mt-6 grid gap-2 sm:grid-cols-[1fr_14rem]">
     <label><span class="sr-only">Hanapin</span><input v-model="q" type="search" class="input" placeholder="Pangalan, mobile, o member number"></label>
     <label><span class="sr-only">Status</span><select v-model="status" class="input"><option value="">Lahat ng status</option><option value="active">Active</option><option value="expiring">Malapit mag-expire</option><option value="expired">Expired</option><option value="none">Walang membership</option></select></label>
@@ -47,7 +47,7 @@ async function add () {
       <label><span class="label">Mobile number (ito ang pang-login niya)</span><input v-model="f.phone" class="input" inputmode="tel" placeholder="09XXXXXXXXX" required></label>
       <label><span class="label">Notes (opsyonal, staff lang ang nakakakita)</span><input v-model="f.notes" class="input" maxlength="300"></label>
       <p v-if="error" class="text-sm text-rose" role="alert">{{ error }}</p>
-      <button class="btn btn-fire" :disabled="busy">I-save</button>
+      <button class="btn btn-brand" :disabled="busy">I-save</button>
     </form>
   </Modal>
   <TempPassword v-if="made" :name="made.member.name" :login="made.member.phone" :password="made.tempPassword" @close="router.push(`/members/${made.member._id}`)" />
