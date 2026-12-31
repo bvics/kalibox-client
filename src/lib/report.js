@@ -114,3 +114,56 @@ export function payrollExcel (rows, from, to, gym) {
       [], ['', { v: 'Kabuuan', s: STYLE.bold }, '', '', '', '', '', '', '', '', p(rows.reduce((t, x) => t + x.net, 0))]]
   }]), `Payroll-${from}-${to}.xlsx`)
 }
+
+/* ---------- MTD at YTD ---------- */
+export const PERIOD_COLS = [['revenue', 'Kita'], ['expenses', 'Gastos'], ['net', 'Neto'], ['labor', 'Sahod'], ['operations', 'Operations'], ['maintenance', 'Maintenance'], ['bills', 'Bills'], ['visits', 'Nag-gym']]
+// Hinahati sa araw na bukas; hindi binibilog ang bilang ng nag-gym
+export const average = x => ({ ...x, ...Object.fromEntries(PERIOD_COLS.map(([f]) => [f, x.openDays ? (f === 'visits' ? x[f] / x.openDays : Math.round(x[f] / x.openDays)) : 0])) })
+const breakdown = t => [
+  ['Cash', t.Cash], ['GCash', t.GCash], ['Wallet', t.Wallet], [TYPE.Membership, t.Membership], [TYPE.Class, t.Class], [TYPE.DayRate, t.DayRate],
+  ['Wallet load (hindi pa kita)', t.loads], ['Kulang sa kaha', t.short], ['Sobra sa kaha', t.over]
+]
+const counts = t => [['Bilang ng bayad', t.payments], ['Membership na nabayaran', t.memberships], ['Nag-gym', t.visits], ['Walk-in', t.walkIns], ['Araw na bukas', t.openDays]]
+const rowName = (r, k) => (r.by === 'month' ? fmtDate(`${k}-01`, { month: 'long', year: 'numeric' }) : fmtDate(k, { weekday: 'short', month: 'short', day: 'numeric' }))
+const fileName = (r, title) => `${title.replace(/ /g, '-')}-${r.from}-${r.to}`
+// Sa YTD lang may saysay ang bilang ng araw na bukas kada row
+const heads = r => (r.by === 'month' ? ['Buwan', 'Araw na bukas'] : ['Petsa'])
+const open = (r, x) => (r.by === 'month' ? [x.openDays] : [])
+const lines = r => [...r.rows.map(x => [rowName(r, x.key), x]), ['Kabuuan', r.totals], ['Average kada araw', average(r.totals)]]
+
+export function periodExcel (r, title, gym) {
+  const h = v => ({ v, s: STYLE.required }); const b = v => ({ v, s: STYLE.bold })
+  const cell = (f, v) => (f === 'visits' ? Math.round(v * 10) / 10 : { v: n(v), s: STYLE.price })
+  const all = lines(r)
+  save(writeXlsx([{
+    name: r.by === 'month' ? 'YTD' : 'MTD', cols: [{ width: 28 }, { width: 14 }, ...PERIOD_COLS.map(() => ({ width: 15 }))],
+    rows: [[{ v: gym.gymName, s: STYLE.title }], [contactLine(gym)], [`${title}: ${fmtDate(r.from)} hanggang ${fmtDate(r.to)}`], [],
+      [...heads(r), ...PERIOD_COLS.map(c => c[1])].map(h),
+      ...all.map(([k, x], i) => [i >= all.length - 2 ? b(k) : k, ...open(r, x), ...PERIOD_COLS.map(([f]) => cell(f, x[f]))]), [],
+      [h('Breakdown'), h('Halaga')], ...breakdown(r.totals).map(([k, v]) => [k, { v: n(v), s: STYLE.price }]), [],
+      [h('Bilang'), h('')], ...counts(r.totals)]
+  }]), `${fileName(r, title)}.xlsx`)
+}
+
+export async function periodPdf (r, title, gym) {
+  const [{ jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')])
+  const m = c => n(c).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  const show = (f, v) => (f === 'visits' ? v.toLocaleString('en-PH', { maximumFractionDigits: 1 }) : m(v))
+  const doc = new jsPDF({ orientation: 'landscape' })
+  doc.setFontSize(18).text(gym.gymName, 14, 16)
+  doc.setFontSize(11).text(`${title}: ${fmtDate(r.from)} hanggang ${fmtDate(r.to)} (PHP)`, 14, 23)
+  doc.setFontSize(9).text(contactLine(gym), 14, 29)
+  const all = lines(r)
+  autoTable(doc, {
+    startY: 33, theme: 'grid', margin: { bottom: 10 }, styles: { fontSize: 7.5, cellPadding: 0.8 }, headStyles: { fillColor: [0, 90, 135] },
+    head: [[...heads(r), ...PERIOD_COLS.map(c => c[1])]],
+    body: all.map(([k, x]) => [k, ...open(r, x), ...PERIOD_COLS.map(([f]) => show(f, x[f]))]),
+    didParseCell: c => { if (c.column.index) c.cell.styles.halign = 'right'; if (c.section === 'body' && c.row.index >= all.length - 2) c.cell.styles.fontStyle = 'bold' }
+  })
+  autoTable(doc, {
+    startY: doc.lastAutoTable.finalY + 6, theme: 'grid', tableWidth: 110, pageBreak: 'avoid', styles: { fontSize: 8, cellPadding: 1.2 }, headStyles: { fillColor: [0, 90, 135] },
+    head: [['Breakdown', '']], body: [...breakdown(r.totals).map(([k, v]) => [k, m(v)]), ...counts(r.totals).map(([k, v]) => [k, v.toLocaleString()])],
+    didParseCell: c => { if (c.column.index) c.cell.styles.halign = 'right' }
+  })
+  doc.save(`${fileName(r, title)}.pdf`)
+}

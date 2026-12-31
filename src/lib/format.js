@@ -1,5 +1,6 @@
 // Sentimo → ₱1,234.50
 export const peso = c => `₱${(Number(c || 0) / 100).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+export const signed = v => `${v < 0 ? '−' : ''}${peso(Math.abs(v))}`
 // "150.50" → 15050; null kapag hindi tama
 export function toCents (v) {
   const s = String(v ?? '').replace(/,/g, '').trim()

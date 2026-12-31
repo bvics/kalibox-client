@@ -75,6 +75,15 @@ body { @apply font-sans text-fg antialiased; }
   .table td { @apply border-t border-line px-4 py-3 align-middle; }
 }
 
+/* MTD at YTD: nakapirmi ang header at unang column habang nag-i-scroll */
+.period th, .period td { @apply px-3 py-2 whitespace-nowrap; }
+.period th:first-child { @apply sticky left-0 z-10 bg-panel text-left font-medium text-fg; }
+.period tbody th, .period tfoot th { @apply border-t border-line; }
+.period thead th { @apply sticky top-0 z-10 bg-raised; }
+.period thead th:first-child { @apply z-20 bg-raised; }
+.period tfoot :is(th, td), .period tfoot th:first-child { @apply bg-[#e7f1ff] font-bold; }
+@media (max-width: 480px) { .period tfoot th:first-child { @apply max-w-28 whitespace-normal; } }
+
 .auth-enter-active { transition: opacity .5s ease-out, transform .5s ease-out; }
 .auth-leave-active { transition: opacity .2s ease-in; }
 .auth-enter-from { opacity: 0; transform: translateY(16px); }
@@ -87,7 +96,17 @@ body { @apply font-sans text-fg antialiased; }
 .panic { color: #fff; background-color: #d61f4f; animation: panic .7s ease-in-out 6; }
 @media (prefers-reduced-motion: reduce) { .panic, .drawer[open] { animation: none; } .auth-enter-active, .auth-leave-active { transition: none; } }
 
+@page wide { size: landscape; margin: 10mm; }
 @media print {
+  .print-wide { page: wide; }
+  .period { font-size: 9pt; }
+  .period th, .period td { position: static !important; padding: 2pt 4pt; }
+  /* Isang beses lang ang Kabuuan, sa dulo; kung hindi, uulitin ito sa bawat pahina */
+  .period tfoot { display: table-row-group; }
+  .period tr { break-inside: avoid; }
+  .print-wide .card:has(.period) { break-inside: auto; overflow: visible; }
+  .print-wide dl { grid-template-columns: repeat(4, 1fr); }
+  .print-wide .card { padding-block: 4pt; box-shadow: none; }
   html { color-scheme: light; }
   body { background: #fff; color: #000; }
   .no-print { display: none !important; }

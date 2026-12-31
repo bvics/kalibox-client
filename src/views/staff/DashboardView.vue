@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { api, errMsg } from '../../lib/api'
-import { peso, fmtDate, fmtHour, variance } from '../../lib/format'
+import { peso, signed, fmtDate, fmtHour, variance } from '../../lib/format'
 import { useSession } from '../../stores/session'
 import BIcon from '../../components/BIcon.vue'
 import DayBars from '../../components/DayBars.vue'
@@ -13,7 +13,6 @@ let timer
 onMounted(() => { load(); timer = setInterval(again, 60000); document.addEventListener('visibilitychange', again) })
 onBeforeUnmount(() => { clearInterval(timer); document.removeEventListener('visibilitychange', again) })
 
-const signed = v => `${v < 0 ? '−' : ''}${peso(Math.abs(v))}`
 const kilo = c => (c >= 100000 ? `${Number((c / 100000).toFixed(1))}k` : String(c / 100))
 const cashNote = computed(() => { const c = d.value.cash; return c.status === 'None' ? 'Hindi pa bukas ang kaha' : c.status === 'Open' ? 'Bukas ang kaha' : `Sarado na: ${variance(c.variance)[0].toLowerCase()}` })
 const tiles = computed(() => {
@@ -60,7 +59,7 @@ const left = n => (n ? `${n} araw na lang` : 'Huling araw na')
       <section v-if="d.money" class="card min-w-0 p-5"><h2 class="h2">Ngayong buwan</h2>
         <table class="num table mt-2"><thead><tr><th class="!px-0"><span class="sr-only">Uri</span></th><th class="!pr-0 !pl-2 text-right">{{ fmtDate(d.date, { month: 'short' }) }} 1–{{ Number(d.date.slice(8)) }}</th><th class="!pr-0 !pl-2 text-right">{{ fmtDate(d.money.previous.from, { month: 'short' }) }} 1–{{ Number(d.money.previous.to.slice(8)) }}</th></tr></thead>
           <tbody><tr v-for="[label, a, b] in months" :key="label" :class="label === 'Neto' && 'font-bold'"><td class="!px-0 !py-2">{{ label }}</td><td :class="['!py-2 !pr-0 !pl-2 text-right', label === 'Neto' && (a < 0 ? 'text-rose' : 'text-mint')]">{{ signed(a) }}</td><td class="!py-2 !pr-0 !pl-2 text-right font-normal text-soft">{{ signed(b) }}</td></tr></tbody></table>
-        <RouterLink to="/expenses" class="mt-2 inline-block py-1 text-sm text-brand hover:underline">Tingnan ang gastos</RouterLink>
+        <RouterLink to="/reports?tab=mtd" class="mt-2 inline-block py-1 text-sm text-brand hover:underline">Buong report ng buwan</RouterLink>
       </section>
       <DayBars v-if="d.money" title="Kita kada araw" unit="Kita" :days="d.money.days" :format="peso" :tick="kilo" />
       <DayBars title="Nag-gym kada araw" unit="Bilang" :days="d.visits.days" />
