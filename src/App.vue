@@ -27,7 +27,7 @@ const groups = computed(() => (session.isSuper
   : session.isStaff
   ? [
       ['Front desk', [['/dashboard', 'home', 'Dashboard'], ['/desk', 'qr', 'Check-in'], ['/records', 'records', 'Payment records'], ['/members', 'people', 'Members', alerts.data.pendingRegistrations], ['/classes', 'calendar', 'Classes'], ['/topups', 'wallet', 'Load', alerts.data.pendingTopUps], ['/alerts', 'bell', 'Alerts', alerts.data.unread]]],
-      ['Pera at staff', [['/cash', 'cash', 'Kaha'], ['/expenses', 'receipt', 'Gastos'], ['/attendance', 'badge', session.isOwner ? 'Attendance at payroll' : 'Attendance'], ['/reports', 'chart', 'Report'], ['/settings', 'gear', 'Settings']]]
+      ['Pera at staff', [['/cash', 'cash', 'Kaha'], ['/expenses', 'receipt', 'Gastos'], ['/attendance', 'badge', session.isOwner ? 'Attendance at payroll' : 'Attendance'], ['/reports', 'chart', 'Report'], ...(session.isOwner ? [['/audit', 'history', 'Audit trail']] : []), ['/settings', 'gear', 'Settings']]]
     ]
   : [['Member', [['/pass', 'home', 'Dashboard'], ['/schedule', 'calendar', 'Classes'], ['/wallet', 'wallet', 'Wallet']]]]))
 const waiting = computed(() => groups.value.flatMap(g => g[1]).reduce((t, n) => t + (n[3] || 0), 0))

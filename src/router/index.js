@@ -27,6 +27,7 @@ const router = createRouter({
     { path: '/attendance', component: () => import('../views/staff/AttendanceView.vue'), meta: staff },
     { path: '/alerts', component: () => import('../views/staff/AlertsView.vue'), meta: staff },
     { path: '/reports', component: () => import('../views/staff/ReportsView.vue'), meta: staff },
+    { path: '/audit', component: () => import('../views/staff/AuditView.vue'), meta: { ...staff, admin: true } },
     { path: '/settings', component: () => import('../views/staff/SettingsView.vue'), meta: staff },
     { path: '/pass', component: () => import('../views/member/PassView.vue'), meta: member },
     { path: '/schedule', component: () => import('../views/member/ScheduleView.vue'), meta: member },
@@ -45,5 +46,6 @@ router.beforeEach(async to => {
   if (s.user.mustChangePassword && to.path !== '/password') return '/password'
   const mine = s.isSuper ? 'super' : s.isStaff ? 'staff' : 'member'
   if (to.meta.role && to.meta.role !== mine) return '/'
+  if (to.meta.admin && !s.isOwner) return '/'
 })
 export default router
