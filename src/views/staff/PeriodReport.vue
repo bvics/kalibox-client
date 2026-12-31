@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { api, errMsg } from '../../lib/api'
 import { peso, signed, fmtDate, todayKey, TYPE } from '../../lib/format'
-import { average, contactLine, periodExcel, periodPdf, PERIOD_COLS } from '../../lib/report'
+import { average, contactLine, periodExcel, periodPdf, PERIOD_COLS, OWNER_KIND, ownerNet } from '../../lib/report'
 import { useSession } from '../../stores/session'
 import { useToast } from '../../stores/toast'
 import BIcon from '../../components/BIcon.vue'
@@ -81,6 +81,17 @@ const print = () => window.print()
       </div>
       <p class="mt-2 text-sm text-soft">Ang average ay hinati sa {{ r.totals.openDays }} araw na bukas (may nagbayad o nag-gym). Bills: kuryente, tubig, internet, renta, permit. Maintenance: repair at equipment. Operations: supplies at iba pa.</p>
       <DayBars v-if="r.rows.length <= 31" class="no-print mt-6" :title="yearly ? 'Kita kada buwan' : 'Kita kada araw'" unit="Kita" :days="bars" :format="peso" :tick="kilo" :monthly="yearly" :until="span" />
+      <section v-if="r.owner" class="mt-8"><h2 class="h2">Pera ng may-ari</h2>
+        <p v-if="!r.owner.count" class="mt-2 text-soft">Walang naitalang personal na pera ng may-ari sa saklaw na ito.</p>
+        <div v-else class="card mt-3 p-5">
+          <dl class="num grid grid-cols-[1fr_auto] gap-y-2"><template v-for="(l, k) in OWNER_KIND" :key="k"><dt>{{ l }}</dt><dd class="text-right">{{ k === 'ownerOut' && r.totals[k] ? '−' : '' }}{{ peso(r.totals[k]) }}</dd></template><dt class="border-t border-line pt-2 font-semibold">{{ ownerNet(r.totals) < 0 ? 'Mas malaki ang nakuha niya nang' : 'Mas malaki ang inilabas niya nang' }}</dt><dd class="border-t border-line pt-2 text-right font-semibold">{{ peso(Math.abs(ownerNet(r.totals))) }}</dd></dl>
+          <p class="mt-3 text-sm text-soft">Para sa saklaw na ito lang. Hindi kita ang inilagay niya at hindi gastos ang kinuha niya. Kasama na sa Gastos sa itaas ang binayaran niya.</p>
+          <details class="mt-3 text-sm"><summary class="cursor-pointer py-1 font-semibold text-brand">Tingnan ang mga record ({{ r.owner.count }})</summary>
+            <ul class="mt-1 divide-y divide-line"><li v-for="(o, i) in r.owner.rows" :key="i" class="flex justify-between gap-3 py-2"><span class="min-w-0 wrap-anywhere">{{ o.label }}<span class="block text-soft">{{ fmtDate(o.date) }}, {{ OWNER_KIND[o.kind] }}<template v-if="o.by">, {{ o.by }}</template></span></span><span class="num shrink-0 font-semibold">{{ o.kind === 'ownerOut' ? '−' : '' }}{{ peso(o.amount) }}</span></li></ul>
+            <p v-if="r.owner.count > r.owner.rows.length" class="mt-1 text-soft">Ang pinakabagong {{ r.owner.rows.length }} lang ang nakalista. Paikliin ang saklaw para makita ang iba.</p>
+          </details>
+        </div>
+      </section>
       <h2 class="h2 mt-8">Breakdown</h2>
       <dl class="mt-3 grid grid-cols-1 gap-3 min-[340px]:grid-cols-2 lg:grid-cols-4"><div v-for="[l, v] in cards" :key="l" class="card min-w-0 p-4"><dt class="text-sm text-soft">{{ l }}</dt><dd class="num mt-1 text-lg font-bold wrap-anywhere">{{ v }}</dd></div></dl>
     </div>

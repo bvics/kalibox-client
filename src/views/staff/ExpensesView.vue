@@ -17,6 +17,7 @@ async function load () {
 }
 onMounted(load)
 const total = computed(() => d.value.rows.reduce((t, e) => t + e.amount, 0))
+const byOwner = computed(() => d.value.rows.reduce((t, e) => (e.paidFrom === 'Owner' ? t + e.amount : t), 0))
 const byCategory = computed(() => Object.entries(d.value.rows.reduce((o, e) => { o[e.category] = (o[e.category] || 0) + e.amount; return o }, {})).sort((a, b) => b[1] - a[1]))
 const add = () => { error.value = ''; f.value = { date: todayKey(), category: '', description: '', amount: '', paidFrom: 'Kaha' } }
 const edit = e => { error.value = ''; f.value = { ...e, amount: fromCents(e.amount) } }
@@ -38,6 +39,7 @@ async function remove (e) {
   <template v-if="d">
     <div :class="['mt-6 grid gap-4', session.isOwner && 'lg:grid-cols-2']">
       <section class="card p-5"><h2 class="text-soft">Kabuuang gastos</h2><p class="num font-display text-4xl font-bold">{{ peso(total) }}</p>
+        <p v-if="byOwner" class="num mt-1 text-sm text-soft">Kasama ang {{ peso(byOwner) }} na binayaran ng may-ari mula sa sarili niyang pera.</p>
         <dl v-if="byCategory.length" class="num mt-3 grid grid-cols-[1fr_auto] gap-y-1 text-sm"><template v-for="[k, v] in byCategory" :key="k"><dt>{{ k }}</dt><dd class="text-right">{{ peso(v) }}</dd></template></dl></section>
       <section v-if="session.isOwner" class="card p-5"><h2 class="text-soft">Netong kita</h2><p :class="['num font-display text-4xl font-bold', d.revenue < total ? 'text-rose' : 'text-mint']">{{ d.revenue < total ? '−' : '' }}{{ peso(Math.abs(d.revenue - total)) }}</p>
         <dl class="num mt-3 grid grid-cols-[1fr_auto] gap-y-1 text-sm"><dt>Kita</dt><dd class="text-right">{{ peso(d.revenue) }}</dd><dt>Gastos, kasama ang sahod</dt><dd class="text-right">−{{ peso(total) }}</dd></dl></section>
@@ -52,7 +54,7 @@ async function remove (e) {
       <label><span class="label">Category</span><select v-model="f.category" class="input" required><option value="" disabled>Pumili</option><option v-for="c in d.categories" :key="c">{{ c }}</option></select></label>
       <label><span class="label">Halaga (₱)</span><input v-model="f.amount" class="input" inputmode="decimal" required></label>
       <label><span class="label">Galing sa</span><select v-model="f.paidFrom" class="input"><option v-for="(l, k) in FROM" :key="k" :value="k">{{ l }}</option></select></label>
-      <p class="text-sm text-soft">{{ f.paidFrom === 'Kaha' ? 'Ibabawas ito sa dapat nasa kaha.' : 'Hindi ito ibabawas sa kaha, pero kasama sa gastos ng gym.' }}</p>
+      <p class="text-sm text-soft">{{ f.paidFrom === 'Kaha' ? 'Ibabawas ito sa dapat nasa kaha.' : f.paidFrom === 'Owner' ? 'Personal na pera ng may-ari ang ipinambayad. Hindi ito ibabawas sa kaha, pero kasama sa gastos ng gym.' : 'Hindi ito ibabawas sa kaha, pero kasama sa gastos ng gym.' }}</p>
       <label v-if="session.isOwner"><span class="label">Petsa</span><input v-model="f.date" type="date" class="input" :max="todayKey()" required></label>
       <p v-if="error" class="text-sm text-rose" role="alert">{{ error }}</p>
       <button class="btn btn-brand" :disabled="busy">I-save</button>

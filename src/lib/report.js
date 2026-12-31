@@ -16,10 +16,12 @@ const summary = r => [
   ['Pumasok sa GCash', n(r.gcashReceived)],
   ...(r.discounts.count ? [['Discount na ibinigay', n(r.discounts.total)]] : [])
 ]
-export const cashLines = r => [
-  ['Opening cash', r.cash.opening], ['Cash na bayad', r.cash.sales], ['Cash na load', r.cash.loads], ['Cash in', r.cash.cashIn],
-  ['Ibinalik (void)', -r.cash.refunds], ['Gastos mula sa kaha', -r.cash.expenses], ['Cash out', -r.cash.cashOut]
-].filter(([k, v]) => v || k === 'Opening cash').map(([k, v]) => [k, v || 0])
+// Hiwalay ang pera ng may-ari sa ibang cash in, cash out, at opening; pareho pa rin ang kabuuan
+export const cashLines = ({ cash: c }, all) => [
+  ['Opening cash', c.opening - (c.openingOwner || 0)], ['Opening cash mula sa may-ari', c.openingOwner], ['Cash na bayad', c.sales], ['Cash na load', c.loads],
+  ['Inilagay ng may-ari', c.ownerIn], ['Cash in', c.cashIn - (c.ownerIn || 0)], ['Ibinalik (void)', -c.refunds], ['Gastos mula sa kaha', -c.expenses],
+  ['Kinuha ng may-ari', -(c.ownerOut || 0)], ['Cash out', -(c.cashOut - (c.ownerOut || 0))]
+].filter(([k, v]) => v || k === 'Opening cash' || (all && !k.includes('may-ari'))).map(([k, v]) => [k, v || 0])
 const cashRows = r => [
   ...cashLines(r), ['Dapat nasa kaha', r.cash.expected],
   ...(r.cash.closing ? [['Aktuwal na nabilang', r.cash.closing.counted], [variance(r.cash.closing.counted - r.cash.expected)[0].split(' ')[0], r.cash.closing.counted - r.cash.expected]] : [])
@@ -120,9 +122,13 @@ export function payrollExcel (rows, from, to, gym) {
 export const PERIOD_COLS = [['revenue', 'Kita'], ['expenses', 'Gastos'], ['net', 'Neto'], ['labor', 'Sahod'], ['operations', 'Operations'], ['maintenance', 'Maintenance'], ['bills', 'Bills'], ['visits', 'Nag-gym']]
 // Hinahati sa araw na bukas; hindi binibilog ang bilang ng nag-gym
 export const average = x => ({ ...x, ...Object.fromEntries(PERIOD_COLS.map(([f]) => [f, x.openDays ? (f === 'visits' ? x[f] / x.openDays : Math.round(x[f] / x.openDays)) : 0])) })
+export const OWNER_KIND = { ownerIn: 'Inilagay sa kaha', ownerPaid: 'Gastos na binayaran niya', ownerOut: 'Kinuha sa kaha' }
+// Positive = mas malaki ang inilabas niya kaysa nakuha
+export const ownerNet = t => t.ownerIn + t.ownerPaid - t.ownerOut
+const ownerLines = t => (t.ownerIn || t.ownerPaid || t.ownerOut ? [...Object.entries(OWNER_KIND).map(([k, l]) => [`May-ari: ${l.charAt(0).toLowerCase()}${l.slice(1)}`, t[k]]), ['May-ari: inilabas bawas ang kinuha', ownerNet(t)]] : [])
 const breakdown = t => [
   ['Cash', t.Cash], ['GCash', t.GCash], ['Wallet', t.Wallet], [TYPE.Membership, t.Membership], [TYPE.Class, t.Class], [TYPE.DayRate, t.DayRate],
-  ['Wallet load (hindi pa kita)', t.loads], ['Discount na ibinigay', t.discounts], ['Kulang sa kaha', t.short], ['Sobra sa kaha', t.over]
+  ['Wallet load (hindi pa kita)', t.loads], ['Discount na ibinigay', t.discounts], ['Kulang sa kaha', t.short], ['Sobra sa kaha', t.over], ...ownerLines(t)
 ]
 const counts = t => [['Bilang ng bayad', t.payments], ['Membership na nabayaran', t.memberships], ['Nag-gym', t.visits], ['Walk-in', t.walkIns], ['Araw na bukas', t.openDays]]
 const rowName = (r, k) => (r.by === 'month' ? fmtDate(`${k}-01`, { month: 'long', year: 'numeric' }) : fmtDate(k, { weekday: 'short', month: 'short', day: 'numeric' }))
@@ -143,7 +149,10 @@ export function periodExcel (r, title, gym) {
       ...all.map(([k, x], i) => [i >= all.length - 2 ? b(k) : k, ...open(r, x), ...PERIOD_COLS.map(([f]) => cell(f, x[f]))]), [],
       [h('Breakdown'), h('Halaga')], ...breakdown(r.totals).map(([k, v]) => [k, { v: n(v), s: STYLE.price }]), [],
       [h('Bilang'), h('')], ...counts(r.totals)]
-  }]), `${fileName(r, title)}.xlsx`)
+  }, ...(r.owner?.rows.length ? [{
+    name: 'Pera ng may-ari', freeze: true, cols: [14, 28, 44, 14, 22].map(width => ({ width })),
+    rows: [['Petsa', 'Uri', 'Detalye', 'Halaga', 'Itinala ni'].map(h), ...r.owner.rows.map(o => [fmtDate(o.date), OWNER_KIND[o.kind], o.label, { v: n(o.amount), s: STYLE.price }, o.by || ''])]
+  }] : [])]), `${fileName(r, title)}.xlsx`)
 }
 
 export async function periodPdf (r, title, gym) {

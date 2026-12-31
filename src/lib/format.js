@@ -21,5 +21,5 @@ export function fmtHour (hhmm) {
 export const variance = v => (!v ? ['Tugma', 'text-mint'] : v < 0 ? [`Kulang ng ${peso(-v)}`, 'text-rose'] : [`Sobra ng ${peso(v)}`, 'text-sun'])
 // Tawag sa mga account: ang Owner ay Admin, at ang SuperAdmin ay ang developer
 export const ROLE = { SuperAdmin: 'Superadmin', Owner: 'Admin', Staff: 'Staff', Member: 'Member' }
-export const FROM = { Kaha: 'Cash sa kaha', GCash: 'GCash ng gym', Owner: 'Sariling pera ng owner' }
+export const FROM = { Kaha: 'Cash sa kaha', GCash: 'GCash ng gym', Owner: 'Pera ng may-ari' }
 export const TYPE = { Membership: 'Membership fees', Class: 'Night class', DayRate: 'Walk-in / daily rate' }

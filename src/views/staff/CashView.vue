@@ -7,6 +7,7 @@ import { peso, fmtDate, fmtTime, fmtStamp, todayKey, toCents, fromCents, varianc
 import { useSession } from '../../stores/session'
 import { useToast } from '../../stores/toast'
 import { useAlerts } from '../../stores/alerts'
+import { cashLines } from '../../lib/report'
 import Modal from '../../components/Modal.vue'
 import ReasonModal from '../../components/ReasonModal.vue'
 const session = useSession(); const toast = useToast(); const alerts = useAlerts()
@@ -16,10 +17,13 @@ const opening = ref(null); const move = ref(null); const count = ref(null); cons
 const isToday = computed(() => date.value === todayKey())
 const closed = computed(() => d.value?.day?.status === 'Closed')
 const s = computed(() => d.value.summary)
-const lines = computed(() => [
-  ['Opening cash', s.value.opening], ['Cash na bayad', s.value.sales], ['Cash na load ng wallet', s.value.loads], ['Cash in', s.value.cashIn],
-  ['Ibinalik dahil sa void', -s.value.refunds], ['Gastos mula sa kaha', -s.value.expenses], ['Cash out', -s.value.cashOut]
-])
+const lines = computed(() => cashLines({ cash: s.value }, true))
+const moveTitle = m => (m.owner ? (m.type === 'In' ? 'Inilagay ng may-ari' : 'Kinuha ng may-ari') : m.type === 'In' ? 'Cash in' : 'Cash out')
+const startMove = (type, owner) => { error.value = ''; move.value = { type, owner, amount: '', reason: '' } }
+const MOVE_NOTE = {
+  In: 'Perang idinagdag sa kaha na hindi galing sa may-ari, gaya ng papalit na barya. Hindi ito kita.', Out: 'Perang kinuha sa kaha, gaya ng deposito sa bangko. Kung may binili o binayaran, sa Gastos ito itala.',
+  ownerIn: 'Personal na pera ng may-ari na inilagay sa kaha, gaya ng panukli o puhunan. Hindi ito kita.', ownerOut: 'Perang kinuha ng may-ari sa kaha, gaya ng remit, pansarili, o bayad sa inabono niya. Hindi ito gastos ng gym.'
+}
 let seq = 0
 async function load () {
   if (!date.value) return
@@ -32,11 +36,14 @@ async function run (fn, ok) {
   try { await fn(); toast.success(ok); await load(); alerts.refresh(); return true } catch (e) { error.value = errMsg(e) } finally { busy.value = false }
 }
 
-const editOpening = () => { error.value = ''; opening.value = { edit: !!d.value.day, amount: d.value.day ? fromCents(d.value.day.opening) : fromCents(d.value.suggestedOpening) } }
+const editOpening = () => { error.value = ''; opening.value = { edit: !!d.value.day, amount: d.value.day ? fromCents(d.value.day.opening) : fromCents(d.value.suggestedOpening), owner: d.value.day?.openingOwner ? fromCents(d.value.day.openingOwner) : '' } }
 async function saveOpening () {
   const amount = toCents(opening.value.amount)
   if (amount === null) { error.value = 'Ilagay ang tamang halaga. Kung walang laman, ilagay ang 0.'; return }
-  const body = { date: date.value, opening: amount }
+  const openingOwner = String(opening.value.owner).trim() ? toCents(opening.value.owner) : 0
+  if (openingOwner === null) { error.value = 'Ilagay ang tamang halaga ng galing sa may-ari.'; return }
+  if (openingOwner > amount) { error.value = 'Hindi pwedeng mas malaki sa opening cash ang galing sa may-ari.'; return }
+  const body = { date: date.value, opening: amount, openingOwner }
   if (await run(() => (opening.value.edit ? api.put('/cash/opening', body) : api.post('/cash/open', body)), 'Na-save ang opening cash.')) opening.value = null
 }
 async function saveMove () {
@@ -109,7 +116,7 @@ function openHistory () { history.value = { from: `${todayKey().slice(0, 7)}-01`
           <h2 class="h2">Gawin</h2>
           <button class="btn btn-brand" @click="startCount(true)">Bilangin at isara ang kaha</button>
           <button v-if="isToday" class="btn" @click="startCount(false)">Bilangin lang, hindi isasara</button>
-          <div class="grid grid-cols-2 gap-3"><button class="btn" @click="error = ''; move = { type: 'In', amount: '', reason: '' }">Cash in</button><button class="btn" @click="error = ''; move = { type: 'Out', amount: '', reason: '' }">Cash out</button></div>
+          <div class="grid grid-cols-2 gap-3"><button class="btn" @click="startMove('In', false)">Cash in</button><button class="btn" @click="startMove('Out', false)">Cash out</button><button class="btn" @click="startMove('In', true)"><span>Naglagay ang <span class="whitespace-nowrap">may-ari</span></span></button><button class="btn" @click="startMove('Out', true)"><span>Kumuha ang <span class="whitespace-nowrap">may-ari</span></span></button></div>
           <RouterLink to="/expenses" class="btn">Magtala ng gastos</RouterLink>
         </section>
       </div>
@@ -121,7 +128,7 @@ function openHistory () { history.value = { from: `${todayKey().slice(0, 7)}-01`
 
     <section class="mt-8"><h2 class="h2">Iba pang galaw ng cash</h2>
       <p v-if="!d.timeline.length" class="mt-2 text-soft">Wala pa. Lalabas dito ang cash in, cash out, gastos, at void.</p>
-      <ul v-else class="card mt-3 divide-y divide-line"><li v-for="t in d.timeline" :key="t.kind + t._id" class="flex items-center justify-between gap-3 px-4 py-3 text-sm"><div class="min-w-0"><p class="font-medium wrap-anywhere">{{ t.label }}</p><p class="text-soft">{{ { In: 'Cash in', Out: 'Cash out', Expense: 'Gastos', Refund: 'Ibinalik' }[t.kind] }}, {{ fmtTime(t.at) }}<template v-if="t.by">, {{ t.by }}</template></p></div><div class="shrink-0 text-right"><p :class="['num font-semibold', t.amount > 0 && 'text-mint']">{{ t.amount > 0 ? '+' : '−' }}{{ peso(Math.abs(t.amount)) }}</p><button v-if="session.canEdit(date) && !closed && ['In', 'Out'].includes(t.kind)" class="cursor-pointer py-1 text-rose" :disabled="busy" @click="removeMove(t)">Burahin</button></div></li></ul>
+      <ul v-else class="card mt-3 divide-y divide-line"><li v-for="t in d.timeline" :key="t.kind + t._id" class="flex items-center justify-between gap-3 px-4 py-3 text-sm"><div class="min-w-0"><p class="font-medium wrap-anywhere">{{ t.label }}</p><p class="text-soft">{{ { Expense: 'Gastos', Refund: 'Ibinalik' }[t.kind] || moveTitle({ type: t.kind, owner: t.owner }) }}, {{ fmtTime(t.at) }}<template v-if="t.by">, {{ t.by }}</template></p></div><div class="shrink-0 text-right"><p :class="['num font-semibold', t.amount > 0 && 'text-mint']">{{ t.amount > 0 ? '+' : '−' }}{{ peso(Math.abs(t.amount)) }}</p><button v-if="session.canEdit(date) && !closed && ['In', 'Out'].includes(t.kind)" class="cursor-pointer py-1 text-rose" :disabled="busy" @click="removeMove(t)">Burahin</button></div></li></ul>
     </section>
     <section v-if="d.day?.log.length" class="mt-8"><h2 class="h2">Mga itinama</h2><ul class="mt-2 text-sm text-soft"><li v-for="l in d.day.log" :key="l.at" class="py-1 wrap-anywhere">{{ fmtStamp(l.at) }}, {{ l.byName }}: {{ l.text }}</li></ul></section>
   </template>
@@ -129,16 +136,18 @@ function openHistory () { history.value = { from: `${todayKey().slice(0, 7)}-01`
   <Modal v-if="opening" title="Opening cash" @close="opening = null">
     <form class="grid gap-4" @submit.prevent="saveOpening">
       <label><span class="label">Pera sa kaha bago magsimula (₱)</span><input v-model="opening.amount" class="input num !text-2xl font-bold" inputmode="decimal" required></label>
+      <label><span class="label">Magkano rito ang bagong lagay ng may-ari? (₱, opsyonal)</span><input v-model="opening.owner" class="input num" inputmode="decimal" placeholder="0"></label>
+      <p class="text-sm text-soft">Personal na pera lang ng may-ari na idinagdag ngayon. Huwag isama ang natira mula kahapon.</p>
       <p v-if="!opening.edit && d.suggestedOpening !== null" class="text-sm text-soft">Huling nabilang sa pagsasara: {{ peso(d.suggestedOpening) }}. Baguhin kung may kinuha o idinagdag.</p>
       <p v-if="error" class="text-sm text-rose" role="alert">{{ error }}</p>
       <button class="btn btn-brand" :disabled="busy">I-save</button>
     </form>
   </Modal>
-  <Modal v-if="move" :title="move.type === 'In' ? 'Cash in' : 'Cash out'" @close="move = null">
+  <Modal v-if="move" :title="moveTitle(move)" @close="move = null">
     <form class="grid gap-4" @submit.prevent="saveMove">
-      <p class="text-sm text-soft">{{ move.type === 'In' ? 'Perang idinagdag sa kaha, gaya ng panukli mula sa owner. Hindi ito kita.' : 'Perang kinuha sa kaha, gaya ng remit sa owner o deposito. Kung may binili o binayaran, sa Gastos ito itala.' }}</p>
+      <p class="text-sm text-soft">{{ MOVE_NOTE[(move.owner ? 'owner' : '') + move.type] }}</p>
       <label><span class="label">Halaga (₱)</span><input v-model="move.amount" class="input num !text-2xl font-bold" inputmode="decimal" required></label>
-      <label><span class="label">Dahilan</span><input v-model="move.reason" class="input" minlength="3" maxlength="200" required></label>
+      <label><span class="label">Dahilan{{ move.owner ? ' (opsyonal)' : '' }}</span><input v-model="move.reason" class="input" minlength="3" maxlength="200" :required="!move.owner"></label>
       <p v-if="error" class="text-sm text-rose" role="alert">{{ error }}</p>
       <button class="btn btn-brand" :disabled="busy">I-save</button>
     </form>
