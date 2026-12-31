@@ -21,7 +21,7 @@ const tiles = computed(() => {
     ...(x.money ? [['Kita ngayon', peso(x.money.today.revenue), `Gastos ngayon: ${peso(x.money.today.expenses)}`, '/reports']] : []),
     ['Dapat nasa kaha', peso(x.cash.expected), cashNote.value, '/cash'],
     ['Nag-gym ngayon', x.visits.today, `${x.visits.walkIns} walk-in`, '/desk'],
-    ['Active na member', x.members.active, `${x.members.joined} bagong sali ngayong buwan`, '/members'],
+    ['Active na member', x.members.active, `${x.members.joined} bagong sali ${x.money ? 'ngayong buwan' : 'ngayon'}`, '/members'],
     ...(x.money ? [] : [['Classes ngayon', x.classes.length, `${x.classes.reduce((t, c) => t + c.booked, 0)} naka-sign up`, '/classes']])
   ]
 })
@@ -62,7 +62,7 @@ const left = n => (n ? `${n} araw na lang` : 'Huling araw na')
         <RouterLink to="/reports?tab=mtd" class="mt-2 inline-block py-1 text-sm text-brand hover:underline">Buong report ng buwan</RouterLink>
       </section>
       <DayBars v-if="d.money" title="Kita kada araw" unit="Kita" :days="d.money.days" :format="peso" :tick="kilo" />
-      <DayBars title="Nag-gym kada araw" unit="Bilang" :days="d.visits.days" />
+      <DayBars v-if="d.visits.days" title="Nag-gym kada araw" unit="Bilang" :days="d.visits.days" />
       <section class="card min-w-0 p-5"><h2 class="h2">Mga member</h2>
         <dl class="num mt-2 grid grid-cols-[1fr_auto] gap-y-1.5 text-sm"><dt>Active</dt><dd class="text-right font-semibold">{{ d.members.active }}</dd><dt>Expired na</dt><dd class="text-right font-semibold">{{ d.members.expired }}</dd><dt>Walang annual membership</dt><dd class="text-right font-semibold">{{ d.members.none }}</dd></dl>
         <h3 class="mt-4 text-sm font-semibold">Malapit nang mag-expire: {{ d.members.expiring }}</h3>

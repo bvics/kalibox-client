@@ -17,7 +17,11 @@ import receipt from 'bootstrap-icons/icons/receipt.svg?raw'
 import badge from 'bootstrap-icons/icons/person-check-fill.svg?raw'
 import home from 'bootstrap-icons/icons/speedometer2.svg?raw'
 import list from 'bootstrap-icons/icons/list.svg?raw'
-const ICONS = { cash, receipt, badge, home, list, qr, people, calendar, wallet, bell, chart, gear, logout, x, back, warning, check, key }
+import records from 'bootstrap-icons/icons/journal-text.svg?raw'
+import printer from 'bootstrap-icons/icons/printer.svg?raw'
+import pencil from 'bootstrap-icons/icons/pencil.svg?raw'
+import trash from 'bootstrap-icons/icons/trash.svg?raw'
+const ICONS = { records, printer, pencil, trash, cash, receipt, badge, home, list, qr, people, calendar, wallet, bell, chart, gear, logout, x, back, warning, check, key }
 </script>
 <script setup>
 defineProps({ name: { type: String, required: true } })

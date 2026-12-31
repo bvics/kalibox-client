@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import { todayKey } from '../lib/format'
 import { api, getToken, setToken } from '../lib/api'
 
 export const useSession = defineStore('session', () => {
@@ -7,6 +8,9 @@ export const useSession = defineStore('session', () => {
   const settings = ref(null)
   const isOwner = computed(() => user.value?.role === 'Owner')
   const isStaff = computed(() => ['Owner', 'Staff'].includes(user.value?.role))
+
+  // Staff: ngayong araw lang ang nagagalaw. Server ang nagpapatupad.
+  const canEdit = date => isOwner.value || date === todayKey()
 
   function apply (d) {
     if (d.token) setToken(d.token)
@@ -36,5 +40,5 @@ export const useSession = defineStore('session', () => {
     loading ||= load().finally(() => { loading = null })
     return loading
   }
-  return { user, settings, boot, isOwner, isStaff, apply, logout, restore, retry: () => retry?.() }
+  return { user, settings, boot, isOwner, isStaff, canEdit, apply, logout, restore, retry: () => retry?.() }
 })

@@ -168,3 +168,17 @@ export async function periodPdf (r, title, gym) {
   })
   doc.save(`${fileName(r, title)}.pdf`)
 }
+
+/* ---------- Payment records ---------- */
+export function recordsExcel (rows, d, gym) {
+  const h = v => ({ v, s: STYLE.required }); const p = v => ({ v: n(v), s: STYLE.price }); const b = v => ({ v, s: STYLE.bold })
+  const status = r => (r.payment?.voidedAt ? `Na-void: ${r.payment.voidReason}` : r.unpaid ? 'Hindi pa bayad' : r.paidOn ? `Binayaran ${fmtDate(r.paidOn)}` : r.payment ? 'Bayad' : 'Libre')
+  const live = r => r.payment && !r.payment.voidedAt
+  save(writeXlsx([{
+    name: 'Payment Records', cols: [14, 11, 26, 12, 30, 16, 28, 10, 18, 13, 13, 13, 18].map(width => ({ width })),
+    rows: [[{ v: gym.gymName, s: STYLE.title }], [contactLine(gym)], [`Payment records: ${fmtDate(d.from)}${d.to !== d.from ? ` hanggang ${fmtDate(d.to)}` : ''}`], [],
+      ['Petsa', 'Oras', 'Pangalan', 'Member no.', 'Para saan', 'Valid hanggang', 'Status', 'Paraan', 'Reference', 'Discount', 'Bayad', 'Hindi pa bayad', 'Staff'].map(h),
+      ...rows.map(r => [fmtDate(r.date), fmtTime(r.at), r.name, r.memberNo || '', r.what, r.validUntil ? fmtDate(r.validUntil) : '', status(r), r.payment?.method || '', r.payment?.reference || '', p(r.payment?.discount || 0), p(live(r) ? r.payment.amount : 0), p(r.unpaid), r.payment?.staffName || '']),
+      [b('Kabuuan'), '', '', '', '', '', '', '', '', '', p(rows.filter(live).reduce((t, r) => t + r.payment.amount, 0)), p(rows.reduce((t, r) => t + r.unpaid, 0))]]
+  }]), `Payment-Records-${d.from}${d.to !== d.from ? `-${d.to}` : ''}.xlsx`)
+}

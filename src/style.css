@@ -84,6 +84,22 @@ body { @apply font-sans text-fg antialiased; }
 .period tfoot :is(th, td), .period tfoot th:first-child { @apply bg-[#e7f1ff] font-bold; }
 @media (max-width: 480px) { .period tfoot th:first-child { @apply max-w-28 whitespace-normal; } }
 
+/* Payment records: table sa malaking screen, card kada record sa phone at tablet */
+@media screen and (max-width: 63.99rem) {
+  .stack thead { @apply sr-only; }
+  .stack, .stack tbody { display: block; }
+  .stack tr { @apply grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 border-t border-line p-4 first:border-t-0; }
+  .stack td { @apply border-0 p-0; }
+  .stack td:nth-child(1) { @apply order-2 text-right; }
+  .stack td:nth-child(2) { @apply order-1 min-w-0; }
+  .stack td:nth-child(3) { @apply order-3 min-w-0; }
+  .stack td:nth-child(6) { @apply order-4; }
+  .stack td:nth-child(4) { @apply order-5 min-w-0; }
+  .stack td:nth-child(5) { @apply order-6 text-right; }
+  .stack td:nth-child(7) { @apply order-7 col-span-2 mt-2; }
+  .stack td:nth-child(7) > div:empty { display: none; }
+}
+
 .auth-enter-active { transition: opacity .5s ease-out, transform .5s ease-out; }
 .auth-leave-active { transition: opacity .2s ease-in; }
 .auth-enter-from { opacity: 0; transform: translateY(16px); }
@@ -103,7 +119,10 @@ body { @apply font-sans text-fg antialiased; }
   .period th, .period td { position: static !important; padding: 2pt 4pt; }
   /* Isang beses lang ang Kabuuan, sa dulo; kung hindi, uulitin ito sa bawat pahina */
   .period tfoot { display: table-row-group; }
-  .period tr { break-inside: avoid; }
+  .period tr, .stack tr { break-inside: avoid; }
+  .stack, .stack :is(td, span) { font-size: 9pt; }
+  .stack th, .stack td { padding: 3pt 5pt; }
+  .print-wide .card:has(.stack) { break-inside: auto; overflow: visible; }
   .print-wide .card:has(.period) { break-inside: auto; overflow: visible; }
   .print-wide dl { grid-template-columns: repeat(4, 1fr); }
   .print-wide .card { padding-block: 4pt; box-shadow: none; }

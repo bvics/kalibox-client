@@ -44,7 +44,7 @@ async function remove (e) {
     </div>
     <p v-if="!d.rows.length" class="mt-6 text-soft">Wala pang gastos. Itala rito ang mga bill, maintenance, at iba pang binayaran.</p>
     <ul v-else class="card mt-6 divide-y divide-line"><li v-for="e in d.rows" :key="e._id" class="flex items-center justify-between gap-3 px-4 py-3"><div class="min-w-0"><p class="font-semibold wrap-anywhere">{{ e.description }}</p><p class="text-sm text-soft">{{ fmtDate(e.date) }}, {{ e.category }}, {{ FROM[e.paidFrom] }}, {{ e.staffName }}</p></div>
-      <div class="shrink-0 text-right"><p class="num font-semibold">{{ peso(e.amount) }}</p><p v-if="session.isOwner && !e.payroll" class="flex gap-3 text-sm"><button class="cursor-pointer py-1 text-brand" @click="edit(e)">I-edit</button><button class="cursor-pointer py-1 text-rose" @click="remove(e)">Burahin</button></p><RouterLink v-else-if="session.isOwner" to="/attendance?tab=payroll" class="inline-block py-1 text-sm text-brand">Payroll</RouterLink></div></li></ul>
+      <div class="shrink-0 text-right"><p class="num font-semibold">{{ peso(e.amount) }}</p><p v-if="session.canEdit(e.date) && !e.payroll" class="flex gap-3 text-sm"><button class="cursor-pointer py-1 text-brand" @click="edit(e)">I-edit</button><button class="cursor-pointer py-1 text-rose" @click="remove(e)">Burahin</button></p><RouterLink v-else-if="session.isOwner" to="/attendance?tab=payroll" class="inline-block py-1 text-sm text-brand">Payroll</RouterLink></div></li></ul>
   </template>
   <Modal v-if="f" :title="f._id ? 'I-edit ang gastos' : 'Bagong gastos'" @close="f = null">
     <form class="grid gap-4" @submit.prevent="save">

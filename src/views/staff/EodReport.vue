@@ -11,15 +11,16 @@ import { useToast } from '../../stores/toast'
 const session = useSession(); const toast = useToast()
 const date = ref(todayKey()); const r = ref(null); const busy = ref(false)
 let seq = 0
-async function load () { if (!date.value) return; const n = ++seq; try { const { data } = await api.get('/reports/eod', { params: { date: date.value } }); if (n === seq) r.value = data } catch (e) { toast.error(errMsg(e)) } }
+// Hindi nagpapadala ng petsa ang staff: laging ngayong araw, kahit naiwang bukas ang page
+async function load () { if (!date.value) return; const n = ++seq; try { const { data } = await api.get('/reports/eod', { params: session.isOwner ? { date: date.value } : {} }); if (n === seq) { r.value = data; if (!session.isOwner) date.value = data.date } } catch (e) { toast.error(errMsg(e)) } }
 onMounted(load); watch(date, load)
 async function out (fn) { busy.value = true; try { await fn(r.value, session.settings) } catch (e) { console.error(e); toast.error('Hindi nagawa ang file. Subukan ulit.') } finally { busy.value = false } }
 const print = () => window.print()
 </script>
 <template>
   <div class="flex flex-wrap items-end justify-between gap-3">
-    <div><h1 class="h1"><BIcon name="chart" class="mr-2 align-[-.15em]" />End-of-Day report</h1><p class="mt-2 hidden print:block">{{ session.settings.gymName }}, {{ fmtDate(date) }}<br>{{ contactLine(session.settings) }}</p></div>
-    <div class="no-print flex flex-wrap gap-2"><input v-model="date" type="date" class="input !w-auto" aria-label="Petsa ng report" :max="todayKey()"><button class="btn" :disabled="!r || busy" @click="out(exportExcel)">Excel</button><button class="btn" :disabled="!r || busy" @click="out(exportPdf)">PDF</button><button class="btn" :disabled="!r" @click="print">I-print</button></div>
+    <div><h1 class="h1"><BIcon name="chart" class="mr-2 align-[-.15em]" />End-of-Day report</h1><p v-if="!session.isOwner" class="no-print mt-1 text-sm text-soft">Ngayong araw, {{ fmtDate(date) }}</p><p class="mt-2 hidden print:block">{{ session.settings.gymName }}, {{ fmtDate(date) }}<br>{{ contactLine(session.settings) }}</p></div>
+    <div class="no-print flex flex-wrap gap-2"><input v-if="session.isOwner" v-model="date" type="date" class="input !w-auto" aria-label="Petsa ng report" :max="todayKey()"><button class="btn" :disabled="!r || busy" @click="out(exportExcel)">Excel</button><button class="btn" :disabled="!r || busy" @click="out(exportPdf)">PDF</button><button class="btn" :disabled="!r" @click="print">I-print</button></div>
   </div>
   <template v-if="r">
     <p class="mt-8 text-soft">Kabuuang kita</p>
@@ -48,6 +49,7 @@ const print = () => window.print()
       </section>
     </div>
     <section v-if="r.unpaid.length" class="mt-6 rounded-xl border border-rose bg-panel p-5"><h2 class="h2">Hindi pa bayad</h2><ul class="num mt-2"><li v-for="(u, i) in r.unpaid" :key="i" class="flex justify-between gap-3 py-1"><span>{{ u.name }}, {{ u.what }}</span><span>{{ peso(u.amount) }}</span></li></ul></section>
-    <section v-if="r.payments.length" class="mt-8"><h2 class="h2">Lahat ng bayad</h2><div class="card mt-3 overflow-x-auto" tabindex="0" role="region" aria-label="Talaan"><table class="table num"><thead><tr><th>Oras</th><th>Pangalan</th><th>Detalye</th><th>Bayad</th><th class="!text-right">Halaga</th></tr></thead><tbody><tr v-for="p in r.payments" :key="p._id"><td class="whitespace-nowrap text-soft">{{ fmtTime(p.at) }}</td><td>{{ p.name }}<PaymentActions v-if="session.isOwner" :p="p" class="no-print !flex" @done="load" /></td><td class="min-w-44">{{ p.description }}<PaymentNotes :p="p" /></td><td>{{ p.method }}</td><td class="text-right">{{ peso(p.amount) }}</td></tr></tbody></table></div></section>
+    <section v-if="r.voids.length" class="mt-8"><h2 class="h2">Mga na-void</h2><ul class="card mt-3 divide-y divide-line text-sm"><li v-for="v in r.voids" :key="v._id" class="flex justify-between gap-3 px-4 py-3"><span class="min-w-0 wrap-anywhere">{{ v.name }}, {{ v.description }}<span class="block text-soft">{{ v.method }}, na-void ni {{ v.byName }}</span></span><span class="num shrink-0 font-semibold">{{ peso(v.amount) }}</span></li></ul></section>
+    <section v-if="r.payments.length" class="mt-8"><h2 class="h2">Lahat ng bayad</h2><div class="card mt-3 overflow-x-auto" tabindex="0" role="region" aria-label="Talaan"><table class="table num"><thead><tr><th>Oras</th><th>Pangalan</th><th>Detalye</th><th>Bayad</th><th class="!text-right">Halaga</th></tr></thead><tbody><tr v-for="p in r.payments" :key="p._id"><td class="whitespace-nowrap text-soft">{{ fmtTime(p.at) }}</td><td>{{ p.name }}<PaymentActions v-if="session.canEdit(r.date)" :p="p" class="no-print !flex" @done="load" /></td><td class="min-w-44">{{ p.description }}<PaymentNotes :p="p" /></td><td>{{ p.method }}</td><td class="text-right">{{ peso(p.amount) }}</td></tr></tbody></table></div></section>
   </template>
 </template>
