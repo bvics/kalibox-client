@@ -33,5 +33,5 @@ async function copy () {
       <button v-if="save" type="button" class="btn btn-sm mt-2" @click="copy">Kopyahin ang number</button>
     </div>
   </div>
-  <p v-else class="text-sm text-sun">Wala pang GCash ang gym sa app. {{ session.isStaff ? 'Ilalagay ito ng owner sa Settings.' : 'Magtanong muna sa front desk.' }}</p>
+  <p v-else class="text-sm text-sun">Wala pang GCash ang gym sa app. {{ session.isStaff ? 'Ilalagay ito ng admin sa Settings.' : 'Magtanong muna sa front desk.' }}</p>
 </template>

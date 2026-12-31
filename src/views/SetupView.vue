@@ -24,7 +24,7 @@ async function save () {
   const v = f.value
   try {
     const { data } = await api.post('/auth/setup', { ...v, membershipFee: toCents(v.membershipFee), regularDayRate: toCents(v.regularDayRate), memberDayRate: toCents(v.memberDayRate) })
-    useSession().apply(data); router.push('/desk')
+    useSession().apply(data); router.push('/')
   } catch (e) { error.value = errMsg(e) } finally { busy.value = false }
 }
 </script>
@@ -35,7 +35,7 @@ async function save () {
     <form class="mt-6 grid gap-4" @submit.prevent="save">
       <label><span class="label">Pangalan ng gym</span><input v-model="f.gymName" class="input" maxlength="80" required></label>
       <RateFields v-model="f" class="items-end" />
-      <h2 class="h2 mt-2">Owner account</h2>
+      <h2 class="h2 mt-2">Admin account</h2>
       <div class="grid gap-4 sm:grid-cols-2">
         <label class="sm:col-span-2"><span class="label">Pangalan</span><input v-model="f.name" class="input" autocomplete="name" required></label>
         <label><span class="label">Username</span><input v-model="f.login" class="input" autocomplete="username" autocapitalize="none" required></label>

@@ -37,7 +37,7 @@ async function save () {
   <EmployeesTab v-else-if="tab === 'employees'" />
   <template v-else>
     <div class="mt-6 flex flex-wrap items-center gap-2"><input v-if="session.isOwner" v-model="date" type="date" class="input !w-auto" aria-label="Petsa" :max="todayKey()"><p v-else class="text-soft">Ngayong araw</p><button v-if="rows?.some(r => !r.status)" class="btn" @click="allPresent">Present lahat ng walang marka</button></div>
-    <p v-if="rows && !rows.length" class="mt-6 text-soft">Wala pang empleyado. {{ session.isOwner ? 'Idagdag sila sa "Mga empleyado".' : 'Ipadagdag sa owner.' }}</p>
+    <p v-if="rows && !rows.length" class="mt-6 text-soft">Wala pang empleyado. {{ session.isOwner ? 'Idagdag sila sa "Mga empleyado".' : 'Ipadagdag sa admin.' }}</p>
     <ul v-if="rows?.length" class="card mt-4 divide-y divide-line">
       <li v-for="r in rows" :key="r._id" class="grid items-center gap-3 px-4 py-3 sm:grid-cols-[1fr_11rem_14rem]">
         <div class="min-w-0"><p class="font-semibold wrap-anywhere">{{ r.name }}</p><p class="text-sm text-soft">{{ r.position }}<template v-if="r.saved?.locked"> (bayad na sa payroll)</template></p></div>

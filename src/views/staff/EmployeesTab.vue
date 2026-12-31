@@ -18,7 +18,7 @@ function save () {
 const remove = () => { if (confirm(`Burahin si ${f.value.name}?`)) run(() => api.delete(`/employees/${f.value._id}`), 'Nabura.') }
 </script>
 <template>
-  <div class="mt-6 flex flex-wrap items-center justify-between gap-3"><p class="max-w-prose text-soft">Hindi kailangan ng login para maging empleyado. Owner lang ang nakakakita ng daily rate.</p><button class="btn btn-brand" @click="open()">Magdagdag ng empleyado</button></div>
+  <div class="mt-6 flex flex-wrap items-center justify-between gap-3"><p class="max-w-prose text-soft">Hindi kailangan ng login para maging empleyado. Admin lang ang nakakakita ng daily rate.</p><button class="btn btn-brand" @click="open()">Magdagdag ng empleyado</button></div>
   <p v-if="list && !list.length" class="mt-6 text-soft">Wala pang empleyado.</p>
   <ul v-if="list?.length" class="card mt-4 divide-y divide-line"><li v-for="e in list" :key="e._id" class="flex items-center justify-between gap-3 px-4 py-3"><div class="min-w-0"><p class="font-semibold wrap-anywhere">{{ e.name }} <span v-if="!e.isActive" class="text-sm text-rose">(deactivated)</span></p><p class="text-sm text-soft">{{ [e.position, e.contactNumber].filter(Boolean).join(', ') }}</p></div><div class="flex shrink-0 items-center gap-3"><span class="num text-right">{{ peso(e.dailyRate) }}<span class="block text-sm text-soft">kada araw</span></span><button class="btn btn-sm" @click="open(e)">I-edit</button></div></li></ul>
   <Modal v-if="f" :title="f._id ? 'I-edit ang empleyado' : 'Bagong empleyado'" @close="f = null">

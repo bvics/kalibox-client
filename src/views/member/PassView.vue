@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import QRCode from 'qrcode'
 import { api, errMsg } from '../../lib/api'
-import { peso, fmtDate } from '../../lib/format'
+import { peso, fmtDate, fmtDay, fmtHour } from '../../lib/format'
 import { useSession } from '../../stores/session'
 import GymContact from '../../components/GymContact.vue'
 const session = useSession()
@@ -20,7 +20,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', again))
   <p v-if="error" class="mb-4 text-rose" role="alert">{{ error }}</p>
   <div v-if="d" class="mx-auto max-w-md">
     <article :class="['overflow-hidden rounded-2xl', tone]">
-      <div class="p-5"><h1 class="font-display text-4xl leading-none font-bold break-words">{{ d.member.name }}</h1><p class="mt-1">{{ d.member.memberNo }}</p></div>
+      <div class="p-5"><h1 class="text-2xl leading-tight font-bold break-words">{{ d.member.name }}</h1><p class="mt-1">{{ d.member.memberNo }}</p></div>
       <div class="mx-5 rounded-xl bg-white p-5" role="img" aria-label="QR code ng gym pass mo" v-html="svg" />
       <p class="p-5 text-lg font-semibold">
         <template v-if="m.status === 'Active'">Active hanggang {{ fmtDate(m.validUntil) }}</template>
@@ -31,7 +31,9 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', again))
     </article>
     <p class="mt-3 text-center text-sm text-soft">Ipakita ito sa front desk. Huwag ipasa sa iba.</p>
     <RouterLink v-if="d.unpaid.length" to="/wallet" class="mt-4 block rounded-xl border border-rose bg-panel p-4 text-sm"><strong class="text-rose">Hindi pa bayad:</strong> {{ d.unpaid.map(u => `${u.gymClass.title} (${peso(u.fee)})`).join(', ') }}</RouterLink>
-    <div class="mt-4 grid grid-cols-2 gap-4"><RouterLink to="/wallet" class="card p-4"><span class="text-sm text-soft">Wallet</span><span class="num block font-display text-3xl font-bold">{{ peso(d.member.walletBalance) }}</span></RouterLink><div class="card p-4"><span class="text-sm text-soft">Punta ngayong buwan</span><span class="num block font-display text-3xl font-bold">{{ d.visits }}</span></div></div>
+    <div class="mt-4 grid grid-cols-2 gap-4"><RouterLink to="/wallet" class="card p-4"><span class="text-sm text-soft">Wallet</span><span class="num block text-xl font-bold wrap-anywhere">{{ peso(d.member.walletBalance) }}</span></RouterLink><div class="card p-4"><span class="text-sm text-soft">Punta ngayong buwan</span><span class="num block text-xl font-bold wrap-anywhere">{{ d.visits }}</span></div></div>
+    <RouterLink to="/schedule" class="card mt-4 block p-4"><span class="text-sm text-soft">Susunod mong class</span><template v-if="d.next"><span class="block text-lg font-bold wrap-anywhere">{{ d.next.title }}</span><span class="block text-sm">{{ fmtDay(d.next.date) }}, {{ fmtHour(d.next.startTime) }}<template v-if="d.next.coach">, {{ d.next.coach }}</template></span></template><span v-else class="block text-brand">Wala pa. Tingnan ang schedule.</span></RouterLink>
+    <p v-if="d.recent.length" class="mt-4 text-sm text-soft">Mga huling punta: {{ d.recent.map(x => fmtDate(x, { month: 'short', day: 'numeric' })).join(', ') }}</p>
     <GymContact class="mt-6" :gym="session.settings" />
   </div>
 </template>

@@ -7,11 +7,12 @@ const router = createRouter({
   history: createWebHistory(),
   scrollBehavior: () => ({ top: 0 }),
   routes: [
-    { path: '/', redirect: () => (useSession().isStaff ? '/desk' : '/pass') },
+    { path: '/', redirect: () => { const s = useSession(); return s.isOwner ? '/dashboard' : s.isStaff ? '/desk' : '/pass' } },
     { path: '/login', component: () => import('../views/LoginView.vue'), meta: { open: true } },
     { path: '/register', component: () => import('../views/RegisterView.vue'), meta: { open: true } },
     { path: '/setup', component: () => import('../views/SetupView.vue'), meta: { open: true } },
     { path: '/password', component: () => import('../views/PasswordView.vue') },
+    { path: '/dashboard', component: () => import('../views/staff/DashboardView.vue'), meta: staff },
     { path: '/desk', component: () => import('../views/staff/DeskView.vue'), meta: staff },
     { path: '/members', component: () => import('../views/staff/MembersView.vue'), meta: staff },
     { path: '/members/registrations', component: () => import('../views/staff/RegistrationsView.vue'), meta: staff },
@@ -38,6 +39,6 @@ router.beforeEach(async to => {
   if (!s.user) return '/login'
   if (s.user.mustChangePassword && to.path !== '/password') return '/password'
   if (to.meta.role === 'staff' && !s.isStaff) return '/pass'
-  if (to.meta.role === 'member' && s.isStaff) return '/desk'
+  if (to.meta.role === 'member' && s.isStaff) return '/'
 })
 export default router

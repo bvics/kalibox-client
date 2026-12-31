@@ -2,11 +2,11 @@
 // Laman ng sidebar: pareho sa desktop at sa drawer ng phone
 import { useRoute } from 'vue-router'
 import { useSession } from '../stores/session'
+import { ROLE } from '../lib/format'
 import BIcon from './BIcon.vue'
 defineProps({ groups: { type: Array, required: true }, closable: Boolean })
 defineEmits(['close', 'logout'])
 const session = useSession(); const route = useRoute()
-const ROLE = { Owner: 'Owner', Staff: 'Staff', Member: 'Member' }
 // Kasama ang mga nasa loob: naka-highlight pa rin ang Members kapag nasa profile
 const here = to => route.path === to || route.path.startsWith(`${to}/`)
 </script>

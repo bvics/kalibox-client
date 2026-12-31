@@ -8,7 +8,7 @@ import { disablePush } from './lib/push'
 import Toasts from './components/Toasts.vue'
 import BIcon from './components/BIcon.vue'
 import SideMenu from './components/SideMenu.vue'
-import { todayKey } from './lib/format'
+import { ROLE, todayKey } from './lib/format'
 
 const session = useSession()
 const alerts = useAlerts()
@@ -23,10 +23,10 @@ watchEffect(() => {
 })
 const groups = computed(() => (session.isStaff
   ? [
-      ['Front desk', [['/desk', 'qr', 'Check-in'], ['/members', 'people', 'Members', alerts.data.pendingRegistrations], ['/classes', 'calendar', 'Classes'], ['/topups', 'wallet', 'Load', alerts.data.pendingTopUps], ['/alerts', 'bell', 'Alerts', alerts.data.unread]]],
+      ['Front desk', [['/dashboard', 'home', 'Dashboard'], ['/desk', 'qr', 'Check-in'], ['/members', 'people', 'Members', alerts.data.pendingRegistrations], ['/classes', 'calendar', 'Classes'], ['/topups', 'wallet', 'Load', alerts.data.pendingTopUps], ['/alerts', 'bell', 'Alerts', alerts.data.unread]]],
       ['Pera at staff', [['/cash', 'cash', 'Kaha'], ['/expenses', 'receipt', 'Gastos'], ['/attendance', 'badge', session.isOwner ? 'Attendance at payroll' : 'Attendance'], ['/reports', 'chart', 'Report'], ['/settings', 'gear', 'Settings']]]
     ]
-  : [['Member', [['/pass', 'qr', 'Pass'], ['/schedule', 'calendar', 'Classes'], ['/wallet', 'wallet', 'Wallet']]]]))
+  : [['Member', [['/pass', 'home', 'Dashboard'], ['/schedule', 'calendar', 'Classes'], ['/wallet', 'wallet', 'Wallet']]]]))
 const waiting = computed(() => groups.value.flatMap(g => g[1]).reduce((t, n) => t + (n[3] || 0), 0))
 watch(() => ready.value && session.isStaff, on => (on ? alerts.start() : alerts.stop()), { immediate: true })
 // Drawer sa phone at tablet. Native dialog: kusang may focus trap at Esc
@@ -65,7 +65,7 @@ function openPopup () { const l = alerts.popup.link; alerts.popup = null; router
       <header class="on-brand no-print sticky top-0 z-40 flex items-center gap-2.5 bg-brand px-3 pt-[max(.5rem,env(safe-area-inset-top))] pb-2 text-white shadow-sm lg:hidden">
         <button type="button" class="btn-light relative size-10 shrink-0 text-xl" :aria-label="waiting ? `Buksan ang menu, ${waiting} naghihintay` : 'Buksan ang menu'" @click="menu = true"><BIcon name="list" /><span v-if="waiting" class="num absolute -top-1.5 -right-1.5 rounded-full bg-sun px-1.5 text-[11px] font-bold text-ink">{{ waiting }}</span></button>
         <div class="min-w-0 flex-1 leading-tight"><p class="truncate font-bold">{{ session.settings?.gymName }}</p><p class="truncate text-xs">Management System</p></div>
-        <span class="hidden max-w-48 truncate rounded bg-white px-2 py-0.5 text-xs font-bold text-brand min-[360px]:block">{{ session.user.role }}</span>
+        <span class="hidden max-w-48 truncate rounded bg-white px-2 py-0.5 text-xs font-bold text-brand min-[360px]:block">{{ ROLE[session.user.role] }}</span>
         <button type="button" class="btn-light size-10 shrink-0" aria-label="Mag-logout" @click="logout"><BIcon name="logout" /></button>
       </header>
       <div class="no-print hidden items-center justify-between gap-4 bg-panel px-8 py-3 shadow-sm lg:flex"><p class="truncate font-bold text-brand">{{ session.settings?.gymName }}</p><p class="shrink-0 text-sm text-soft">{{ dateText() }}</p></div>

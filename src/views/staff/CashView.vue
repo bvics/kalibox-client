@@ -1,6 +1,7 @@
 <script setup>
 import BIcon from '../../components/BIcon.vue'
 import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { api, errMsg } from '../../lib/api'
 import { peso, fmtDate, fmtTime, fmtStamp, todayKey, toCents, fromCents, variance } from '../../lib/format'
 import { useSession } from '../../stores/session'
@@ -9,7 +10,8 @@ import { useAlerts } from '../../stores/alerts'
 import Modal from '../../components/Modal.vue'
 import ReasonModal from '../../components/ReasonModal.vue'
 const session = useSession(); const toast = useToast(); const alerts = useAlerts()
-const date = ref(todayKey()); const d = ref(null); const busy = ref(false); const error = ref('')
+const route = useRoute()
+const date = ref(session.isOwner && /^\d{4}-\d\d-\d\d$/.test(route.query.date) ? route.query.date : todayKey()); const d = ref(null); const busy = ref(false); const error = ref('')
 const opening = ref(null); const move = ref(null); const count = ref(null); const reopening = ref(false); const history = ref(null)
 const isToday = computed(() => date.value === todayKey())
 const closed = computed(() => d.value?.day?.status === 'Closed')
@@ -93,7 +95,7 @@ function openHistory () { history.value = { from: `${todayKey().slice(0, 7)}-01`
         <p v-if="d.day.closing.denominations?.length" class="num mt-3 text-sm text-soft">{{ d.day.closing.denominations.map(x => `${peso(x.value)} × ${x.count}`).join(', ') }}</p>
         <p v-if="d.day.closing.remarks" class="mt-3 wrap-anywhere">Paliwanag: {{ d.day.closing.remarks }}</p>
         <p class="mt-3 text-sm text-soft">Isinara ni {{ d.day.closing.byName }}, {{ fmtStamp(d.day.closing.at) }}</p>
-        <p v-if="d.changedVariance !== null" class="mt-3 rounded-lg bg-sun p-3 text-sm text-ink">May pumasok o lumabas na cash pagkatapos isara. Ngayon ay dapat {{ peso(s.expected) }} ang nasa kaha ({{ variance(d.changedVariance)[0].toLowerCase() }}). Ipabukas ulit sa owner at bilangin muli.</p>
+        <p v-if="d.changedVariance !== null" class="mt-3 rounded-lg bg-sun p-3 text-sm text-ink">May pumasok o lumabas na cash pagkatapos isara. Ngayon ay dapat {{ peso(s.expected) }} ang nasa kaha ({{ variance(d.changedVariance)[0].toLowerCase() }}). Ipabukas ulit sa admin at bilangin muli.</p>
       </section>
 
       <div class="mt-6 grid gap-6 lg:grid-cols-2">
