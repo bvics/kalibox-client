@@ -2,7 +2,7 @@
 import BIcon from '../../components/BIcon.vue'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { api, errMsg } from '../../lib/api'
-import { peso, fmtDate, fmtTime } from '../../lib/format'
+import { peso, fmtDate, fmtTime, payMethod } from '../../lib/format'
 import { beep } from '../../lib/sound'
 import { useSession } from '../../stores/session'
 import { useAlerts } from '../../stores/alerts'
@@ -89,7 +89,7 @@ async function paid () {
           <p class="text-sm text-soft">{{ result.already ? 'Naka-check in na kanina ngayong araw' : 'Naitala ang attendance' }}. Wallet: <span class="num text-fg">{{ peso(result.member.walletBalance) }}</span></p>
           <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
             <p><span class="num font-display text-3xl font-bold">{{ peso(result.checkin.rate) }}</span> <span class="text-sm text-soft">{{ m.active ? 'member rate' : 'regular rate' }}</span></p>
-            <p v-if="result.checkin.payment" class="font-semibold text-mint">Bayad na ({{ result.checkin.payment.method }})</p>
+            <p v-if="result.checkin.payment" class="font-semibold text-mint">Bayad na ({{ payMethod(result.checkin.payment) }})</p>
             <button v-else-if="result.checkin.rate" class="btn btn-mint" @click="payRate">Singilin</button>
           </div>
           <ul v-if="result.unpaid.length || result.oldRates.length" class="mt-4 rounded-lg border border-rose p-3 text-sm">
@@ -108,7 +108,7 @@ async function paid () {
       <ul v-else class="card mt-3 divide-y divide-line">
         <li v-for="c in today" :key="c._id" class="flex items-center justify-between gap-3 px-4 py-3">
           <div class="min-w-0"><p class="truncate font-semibold">{{ c.name }}</p><p class="text-sm text-soft">{{ fmtTime(c.createdAt) }} <StatusBadge class="ml-1" :status="c.status" /></p></div>
-          <span v-if="c.payment" class="num shrink-0 text-sm text-mint">{{ peso(c.payment.amount) }} {{ c.payment.method }}</span>
+          <span v-if="c.payment" class="num shrink-0 text-right text-sm text-mint">{{ peso(c.payment.amount) }} <template v-if="c.payment.method !== 'Split'">{{ c.payment.method }}</template><span v-else class="block text-soft">{{ payMethod(c.payment) }}</span></span>
           <button v-else-if="c.rate" class="btn btn-sm num shrink-0" @click="payRow(c)">Singilin {{ peso(c.rate) }}</button>
         </li>
       </ul>

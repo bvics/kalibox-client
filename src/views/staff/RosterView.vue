@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { api, errMsg } from '../../lib/api'
-import { peso, fmtDay, fmtHour, todayKey, fromCents, toCents } from '../../lib/format'
+import { peso, fmtDay, fmtHour, todayKey, fromCents, toCents, payMethod } from '../../lib/format'
 import { useToast } from '../../stores/toast'
 import { useAlerts } from '../../stores/alerts'
 import Modal from '../../components/Modal.vue'
@@ -47,12 +47,12 @@ async function save () {
     <ul v-else class="card mt-6 divide-y divide-line">
       <li v-for="r in d.roster" :key="r._id" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-3">
         <div class="min-w-0 flex-1 basis-48"><RouterLink :to="`/members/${r.member._id}`" class="block truncate font-semibold hover:underline">{{ r.member.name }}</RouterLink><p class="text-sm text-soft"><span class="num">{{ peso(r.fee) }}</span> <StatusBadge class="ml-1" :status="r.membership.status" /></p></div>
-        <p v-if="r.payment" class="flex items-center gap-2 text-sm font-semibold text-mint"><BIcon name="check" />Dumalo, bayad ({{ r.payment.method }})</p>
+        <p v-if="r.payment" class="flex items-center gap-2 text-sm font-semibold text-mint"><BIcon name="check" />Dumalo, bayad ({{ payMethod(r.payment) }})</p>
         <p v-else-if="r.attended && !r.fee" class="flex items-center gap-2 text-sm font-semibold text-mint"><BIcon name="check" />Dumalo, libre</p>
         <div v-else-if="canMark" class="flex flex-wrap gap-2">
           <span v-if="r.attended" class="self-center text-sm font-semibold text-rose">Hindi pa bayad</span>
           <button v-if="r.fee" class="btn btn-sm btn-mint" :disabled="busy === r._id" @click="quick(r, 'Cash')">{{ r.attended ? 'Bayad, cash' : 'Dumalo + cash' }}</button>
-          <button v-if="r.fee" class="btn btn-sm" @click="pay = { title: `${c.title}: ${r.member.name}`, amount: r.fee, url: `/classes/signups/${r._id}/attend`, balance: r.member.walletBalance }">GCash / Wallet / Discount</button>
+          <button v-if="r.fee" class="btn btn-sm" @click="pay = { title: `${c.title}: ${r.member.name}`, amount: r.fee, url: `/classes/signups/${r._id}/attend`, balance: r.member.walletBalance }">GCash / Hati / Wallet / Discount</button>
           <button v-if="!r.attended" class="btn btn-sm" :disabled="busy === r._id" @click="attendOnly(r)">{{ r.fee ? 'Dumalo, bayad mamaya' : 'Dumalo' }}</button>
           <button v-else class="btn btn-sm" :disabled="busy === r._id" @click="undo(r)">Hindi dumalo</button>
           <button v-if="!r.attended" class="btn btn-sm" aria-label="Tanggalin" @click="remove(r)"><BIcon name="x" /></button>

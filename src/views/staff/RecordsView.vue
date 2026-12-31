@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { api, errMsg } from '../../lib/api'
-import { peso, fmtDate, fmtTime, todayKey } from '../../lib/format'
+import { peso, fmtDate, fmtTime, todayKey, payMethod } from '../../lib/format'
 import { contactLine, recordsExcel } from '../../lib/report'
 import { printReceipt, SIZES } from '../../lib/receipt'
 import { useSession } from '../../stores/session'
@@ -64,7 +64,7 @@ const printList = () => window.print()
             <td><RouterLink v-if="r.member" :to="`/members/${r.member}`" class="font-semibold wrap-anywhere hover:underline">{{ r.name }}</RouterLink><span v-else class="font-semibold wrap-anywhere">{{ r.name }}</span><span v-if="r.memberNo" class="block text-sm text-soft">{{ r.memberNo }}</span></td>
             <td><span :class="r.payment?.voidedAt ? 'line-through' : r.kind === 'Membership' && 'font-semibold text-brand'">{{ r.what }}</span><PaymentNotes v-if="r.payment" :p="r.payment" /><span v-if="r.payment?.voidedAt" class="block text-sm wrap-anywhere text-rose">Na-void ni {{ r.payment.voidedByName }}: {{ r.payment.voidReason }}</span></td>
             <td class="text-sm"><template v-if="r.member"><span v-if="!r.validUntil" class="text-soft">Walang membership</span><span v-else-if="r.validUntil < r.date" class="text-rose">Nag-expire {{ fmtDate(r.validUntil) }}</span><span v-else class="text-mint">Hanggang {{ fmtDate(r.validUntil) }}</span></template><span v-else class="text-soft">Hindi member</span></td>
-            <td><span v-if="r.unpaid" class="font-semibold text-rose">Hindi pa bayad</span><span v-else-if="r.paidOn" class="text-soft">Binayaran {{ fmtDate(r.paidOn, { month: 'short', day: 'numeric' }) }}</span><template v-else>{{ r.payment ? r.payment.method : 'Libre' }}<span v-if="r.payment?.reference" class="block text-sm wrap-anywhere text-soft">{{ r.payment.reference }}</span></template></td>
+            <td><span v-if="r.unpaid" class="font-semibold text-rose">Hindi pa bayad</span><span v-else-if="r.paidOn" class="text-soft">Binayaran {{ fmtDate(r.paidOn, { month: 'short', day: 'numeric' }) }}</span><template v-else>{{ r.payment ? payMethod(r.payment) : 'Libre' }}<span v-if="r.payment?.reference" class="block text-sm wrap-anywhere text-soft">{{ r.payment.reference }}</span></template></td>
             <td :class="['text-right font-semibold', r.payment?.voidedAt && 'text-soft line-through', r.unpaid && 'text-rose']">{{ peso(r.unpaid || r.payment?.amount || 0) }}</td>
             <td class="no-print"><div class="flex justify-end gap-2">
               <button v-if="r.unpaid" class="btn btn-sm btn-mint" @click="charge(r)">Singilin</button>

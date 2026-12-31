@@ -13,7 +13,7 @@ export function receiptHtml (r, gym, size) {
     line('Petsa', `${fmtDate(p.date)} ${fmtTime(p.createdAt)}`), line('Resibo no.', receiptNo(p)), line('Pangalan', r.name), r.memberNo && line('Member no.', r.memberNo),
     '<tr><td colspan="2"><hr></td></tr>',
     line(r.what, peso(p.amount + (p.discount || 0))), p.discount && line(`Discount (${p.discountReason})`, `−${peso(p.discount)}`), line('Binayaran', peso(p.amount), true),
-    line('Paraan', p.method), p.reference && line('Reference', p.reference),
+    ...(p.method === 'Split' ? [line('Cash', peso(p.cashPart)), line('GCash', peso(p.amount - p.cashPart))] : [line('Paraan', p.method)]), p.reference && line('Reference', p.reference),
     '<tr><td colspan="2"><hr></td></tr>',
     r.member && r.validUntil && line('Membership hanggang', fmtDate(r.validUntil)), line('Tumanggap', p.staffName)
   ].filter(Boolean).join('')

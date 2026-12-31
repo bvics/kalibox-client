@@ -2,7 +2,7 @@
 import BIcon from '../../components/BIcon.vue'
 import { onMounted, ref, watch } from 'vue'
 import { api, errMsg } from '../../lib/api'
-import { peso, fmtDate, fmtTime, todayKey, TYPE, FROM, variance } from '../../lib/format'
+import { peso, fmtDate, fmtTime, todayKey, TYPE, FROM, variance, payMethod } from '../../lib/format'
 import { cashLines, contactLine, exportExcel, exportPdf } from '../../lib/report'
 import PaymentActions from '../../components/PaymentActions.vue'
 import PaymentNotes from '../../components/PaymentNotes.vue'
@@ -49,7 +49,7 @@ const print = () => window.print()
       </section>
     </div>
     <section v-if="r.unpaid.length" class="mt-6 rounded-xl border border-rose bg-panel p-5"><h2 class="h2">Hindi pa bayad</h2><ul class="num mt-2"><li v-for="(u, i) in r.unpaid" :key="i" class="flex justify-between gap-3 py-1"><span>{{ u.name }}, {{ u.what }}</span><span>{{ peso(u.amount) }}</span></li></ul></section>
-    <section v-if="r.voids.length" class="mt-8"><h2 class="h2">Mga na-void</h2><ul class="card mt-3 divide-y divide-line text-sm"><li v-for="v in r.voids" :key="v._id" class="flex justify-between gap-3 px-4 py-3"><span class="min-w-0 wrap-anywhere">{{ v.name }}, {{ v.description }}<span class="block text-soft">{{ v.method }}, na-void ni {{ v.byName }}</span></span><span class="num shrink-0 font-semibold">{{ peso(v.amount) }}</span></li></ul></section>
-    <section v-if="r.payments.length" class="mt-8"><h2 class="h2">Lahat ng bayad</h2><div class="card mt-3 overflow-x-auto" tabindex="0" role="region" aria-label="Talaan"><table class="table num"><thead><tr><th>Oras</th><th>Pangalan</th><th>Detalye</th><th>Bayad</th><th class="!text-right">Halaga</th></tr></thead><tbody><tr v-for="p in r.payments" :key="p._id"><td class="whitespace-nowrap text-soft">{{ fmtTime(p.at) }}</td><td>{{ p.name }}<PaymentActions v-if="session.canEdit(r.date)" :p="p" class="no-print !flex" @done="load" /></td><td class="min-w-44">{{ p.description }}<PaymentNotes :p="p" /></td><td>{{ p.method }}</td><td class="text-right">{{ peso(p.amount) }}</td></tr></tbody></table></div></section>
+    <section v-if="r.voids.length" class="mt-8"><h2 class="h2">Mga na-void</h2><ul class="card mt-3 divide-y divide-line text-sm"><li v-for="v in r.voids" :key="v._id" class="flex justify-between gap-3 px-4 py-3"><span class="min-w-0 wrap-anywhere">{{ v.name }}, {{ v.description }}<span class="block text-soft">{{ payMethod(v) }}, na-void ni {{ v.byName }}</span></span><span class="num shrink-0 font-semibold">{{ peso(v.amount) }}</span></li></ul></section>
+    <section v-if="r.payments.length" class="mt-8"><h2 class="h2">Lahat ng bayad</h2><div class="card mt-3 overflow-x-auto" tabindex="0" role="region" aria-label="Talaan"><table class="table num"><thead><tr><th>Oras</th><th>Pangalan</th><th>Detalye</th><th>Bayad</th><th class="!text-right">Halaga</th></tr></thead><tbody><tr v-for="p in r.payments" :key="p._id"><td class="whitespace-nowrap text-soft">{{ fmtTime(p.at) }}</td><td>{{ p.name }}<PaymentActions v-if="session.canEdit(r.date)" :p="p" class="no-print !flex" @done="load" /></td><td class="min-w-44">{{ p.description }}<PaymentNotes :p="p" /></td><td>{{ payMethod(p) }}</td><td class="text-right">{{ peso(p.amount) }}</td></tr></tbody></table></div></section>
   </template>
 </template>

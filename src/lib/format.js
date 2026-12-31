@@ -23,3 +23,5 @@ export const variance = v => (!v ? ['Tugma', 'text-mint'] : v < 0 ? [`Kulang ng 
 export const ROLE = { SuperAdmin: 'Superadmin', Owner: 'Admin', Staff: 'Staff', Member: 'Member' }
 export const FROM = { Kaha: 'Cash sa kaha', GCash: 'GCash ng gym', Owner: 'Pera ng may-ari' }
 export const TYPE = { Membership: 'Membership fees', Class: 'Night class', DayRate: 'Walk-in / daily rate' }
+// Paraan ng bayad; sa hating bayad, magkano ang cash at GCash
+export const payMethod = (p, money = peso) => (p.method === 'Split' ? `Cash ${money(p.cashPart)} + GCash ${money(p.amount - p.cashPart)}` : p.method)

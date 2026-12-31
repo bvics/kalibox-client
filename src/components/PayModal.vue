@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import Modal from './Modal.vue'
 import GcashInfo from './GcashInfo.vue'
+import SplitFields from './SplitFields.vue'
 import { peso } from '../lib/format'
 import { api, errMsg, newRequestId } from '../lib/api'
 import { toCents } from '../lib/format'
@@ -29,13 +30,16 @@ const off = computed(() => {
 })
 const offError = computed(() => (Number.isNaN(off.value) ? 'Ilagay ang tamang discount.' : off.value > props.amount ? 'Mas malaki ang discount kaysa sa presyo.' : off.value * 100 > props.amount * max.value ? `Hanggang ${max.value}% lang ang discount na kaya mong ibigay.` : ''))
 const net = computed(() => (offError.value ? props.amount : props.amount - off.value))
-const methods = computed(() => (props.balance === null ? ['Cash', 'GCash'] : ['Cash', 'GCash', 'Wallet']))
+const methods = computed(() => (['Cash', 'GCash', ...(props.amount > 1 ? ['Split'] : []), ...(props.balance === null ? [] : ['Wallet'])]))
+const LABEL = { Split: 'Hati' }
+const cash = ref(''); const parts = ref(null)
+const splitError = computed(() => method.value === 'Split' && !parts.value?.parts)
 const short = computed(() => method.value === 'Wallet' && props.balance < net.value)
 async function pay () {
-  if (busy.value || short.value || offError.value) return
+  if (busy.value || short.value || offError.value || splitError.value) return
   busy.value = true; error.value = ''
   try {
-    const { data } = await api.post(props.url, { ...props.body, method: method.value, reference: reference.value, requestId, ...(off.value && { discount: off.value, discountReason: disc.value.reason }) })
+    const { data } = await api.post(props.url, { ...props.body, method: method.value, ...(method.value === 'Split' && parts.value.parts), reference: reference.value, requestId, ...(off.value && { discount: off.value, discountReason: disc.value.reason }) })
     emit('paid', data)
   } catch (e) { error.value = errMsg(e) } finally { busy.value = false }
 }
@@ -58,17 +62,18 @@ async function pay () {
         <p v-else-if="max < 100" class="mt-2 text-sm text-soft">Hanggang {{ max }}% ({{ peso(Math.floor(amount * max / 100)) }}).</p>
         <button type="button" class="mt-1 cursor-pointer py-1 text-sm text-brand hover:underline" @click="disc = null">Alisin ang discount</button>
       </div>
-      <fieldset class="mt-5 grid gap-2" :class="methods.length === 3 ? 'grid-cols-3' : 'grid-cols-2'">
+      <fieldset class="mt-5 grid gap-2" :class="{ 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-2 sm:grid-cols-4' }[methods.length]">
         <legend class="label">Paraan ng bayad</legend>
         <label v-for="m in methods" :key="m" :class="['btn has-focus-visible:outline-2 has-focus-visible:outline-ink', method === m && 'border-brand bg-brand text-white hover:bg-brand']">
-          <input v-model="method" type="radio" name="method" :value="m" class="sr-only">{{ m }}
+          <input v-model="method" type="radio" name="method" :value="m" class="sr-only">{{ LABEL[m] || m }}
         </label>
       </fieldset>
-      <GcashInfo v-if="method === 'GCash'" class="mt-4" />
-      <label v-if="method === 'GCash'" class="mt-4 block"><span class="label">GCash reference (opsyonal)</span><input v-model="reference" class="input" inputmode="numeric" maxlength="40"></label>
+      <SplitFields v-if="method === 'Split'" ref="parts" v-model="cash" :amount="net" />
+      <GcashInfo v-if="['GCash', 'Split'].includes(method)" class="mt-4" />
+      <label v-if="['GCash', 'Split'].includes(method)" class="mt-4 block"><span class="label">GCash reference (opsyonal)</span><input v-model="reference" class="input" inputmode="numeric" maxlength="40"></label>
       <p v-if="method === 'Wallet'" :class="['mt-4 text-sm', short ? 'text-rose' : 'text-soft']">Laman ng wallet: {{ peso(balance) }}{{ short ? '. Kulang ito.' : '' }}</p>
       <p v-if="error" class="mt-4 text-sm text-rose" role="alert">{{ error }}</p>
-      <button class="btn btn-mint mt-5 w-full" :disabled="busy || short || !!offError">{{ busy ? 'Itinatala…' : 'Tanggapin ang bayad' }}</button>
+      <button class="btn btn-mint mt-5 w-full" :disabled="busy || short || !!offError || splitError">{{ busy ? 'Itinatala…' : 'Tanggapin ang bayad' }}</button>
     </form>
   </Modal>
 </template>

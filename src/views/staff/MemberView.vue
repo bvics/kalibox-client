@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api, errMsg, newRequestId } from '../../lib/api'
-import { peso, fmtDate, fmtStamp, toCents } from '../../lib/format'
+import { peso, fmtDate, fmtStamp, toCents, payMethod } from '../../lib/format'
 import { useSession } from '../../stores/session'
 import { useToast } from '../../stores/toast'
 import Modal from '../../components/Modal.vue'
@@ -58,7 +58,7 @@ const reset = () => { if (confirm('I-reset ang password ng member?')) run(async 
 
     <div class="mt-8 grid gap-6 lg:grid-cols-2">
       <section class="min-w-0"><h2 class="h2">{{ session.isOwner ? 'Mga bayad' : 'Mga bayad ngayong araw' }}</h2><p v-if="!d.payments.length" class="mt-2 text-soft">Wala pa.</p>
-        <ul class="card mt-3 divide-y divide-line empty:hidden"><li v-for="p in d.payments" :key="p._id" class="flex items-center justify-between gap-3 px-4 py-3 text-sm"><div class="min-w-0"><p :class="['font-medium', p.voidedAt && 'text-soft line-through']">{{ p.description }}</p><p class="text-soft">{{ fmtStamp(p.createdAt) }}, {{ p.method }}, {{ p.staffName }}</p><PaymentNotes :p="p" /><p v-if="p.voidedAt" class="text-rose">Void: {{ p.voidReason }}</p></div><div class="shrink-0 text-right"><p class="num font-semibold">{{ peso(p.amount) }}</p><PaymentActions v-if="session.canEdit(p.date) && !p.voidedAt" :p="p" @done="load" /></div></li></ul>
+        <ul class="card mt-3 divide-y divide-line empty:hidden"><li v-for="p in d.payments" :key="p._id" class="flex items-center justify-between gap-3 px-4 py-3 text-sm"><div class="min-w-0"><p :class="['font-medium', p.voidedAt && 'text-soft line-through']">{{ p.description }}</p><p class="text-soft">{{ fmtStamp(p.createdAt) }}, {{ payMethod(p) }}, {{ p.staffName }}</p><PaymentNotes :p="p" /><p v-if="p.voidedAt" class="text-rose">Void: {{ p.voidReason }}</p></div><div class="shrink-0 text-right"><p class="num font-semibold">{{ peso(p.amount) }}</p><PaymentActions v-if="session.canEdit(p.date) && !p.voidedAt" :p="p" @done="load" /></div></li></ul>
       </section>
       <section class="min-w-0"><h2 class="h2">{{ session.isOwner ? 'Galaw ng wallet' : 'Galaw ng wallet ngayong araw' }}</h2><p v-if="!d.wallet.length" class="mt-2 text-soft">Wala pa.</p>
         <ul class="card mt-3 divide-y divide-line empty:hidden"><li v-for="t in d.wallet" :key="t._id" class="flex items-center justify-between gap-3 px-4 py-3 text-sm"><div class="min-w-0"><p :class="['font-medium', t.voidedAt && 'text-soft line-through']">{{ t.description }}</p><p class="wrap-anywhere text-soft">{{ fmtStamp(t.createdAt) }}, {{ t.staffName }}<template v-if="t.reference">, ref {{ t.reference }}</template></p></div><div class="shrink-0 text-right"><p :class="['num font-semibold', t.amount > 0 && 'text-mint']">{{ t.amount > 0 ? '+' : '−' }}{{ peso(Math.abs(t.amount)) }}</p><p class="num text-soft">{{ peso(t.balanceAfter) }}</p><button v-if="session.canEdit(t.date) && t.type === 'TopUp' && !t.voidedAt" class="cursor-pointer py-1 text-rose" @click="voiding = { title: 'I-void ang load', url: `/members/topups/${t._id}/void`, note: `Babawasan ng ${peso(t.amount)} ang wallet. Ibalik ang pera sa member kung natanggap.` }">Void</button></div></li></ul>

@@ -1,4 +1,4 @@
-import { fmtDate, fmtTime, TYPE, FROM, variance } from './format'
+import { fmtDate, fmtTime, TYPE, FROM, variance, payMethod } from './format'
 import { writeXlsx, STYLE } from './xlsx'
 
 const save = (blob, name) => {
@@ -56,7 +56,7 @@ export function exportExcel (r, gym) {
       freeze: true,
       cols: [{ width: 12 }, { width: 26 }, { width: 22 }, { width: 34 }, { width: 10 }, { width: 14 }, { width: 18 }, { width: 12 }, { width: 24 }],
       rows: [['Oras', 'Pangalan', 'Uri', 'Detalye', 'Bayad', 'Halaga', 'Staff', 'Discount', 'Dahilan ng discount'].map(h),
-        ...r.payments.map(x => [fmtTime(x.at), x.name, TYPE[x.type], x.description, x.method, p(n(x.amount)), x.staffName, ...(x.discount ? [p(n(x.discount)), x.discountReason] : [])])]
+        ...r.payments.map(x => [fmtTime(x.at), x.name, TYPE[x.type], x.description, payMethod(x), p(n(x.amount)), x.staffName, ...(x.discount ? [p(n(x.discount)), x.discountReason] : [])])]
     }
   ]), `EOD-${r.date}.xlsx`)
 }
@@ -80,7 +80,7 @@ export async function exportPdf (r, gym) {
   table(['Attendance', 'Bilang'], attendance(r), [1])
   if (r.attendance.classes.length) table(['Class', 'Naka-sign up', 'Dumalo'], r.attendance.classes.map(c => [c.title, c.signedUp, c.attended]), [1, 2])
   if (r.unpaid.length) table(['Hindi pa bayad', 'Para sa', 'Halaga'], r.unpaid.map(u => [u.name, u.what, m(n(u.amount))]), [2])
-  if (r.payments.length) table(['Oras', 'Pangalan', 'Uri', 'Bayad', 'Halaga', 'Staff'], r.payments.map(x => [fmtTime(x.at), x.name, `${TYPE[x.type]}${x.discount ? `\nDiscount ${m(n(x.discount))}: ${x.discountReason}` : ''}`, x.method, m(n(x.amount)), x.staffName]), [4])
+  if (r.payments.length) table(['Oras', 'Pangalan', 'Uri', 'Bayad', 'Halaga', 'Staff'], r.payments.map(x => [fmtTime(x.at), x.name, `${TYPE[x.type]}${x.discount ? `\nDiscount ${m(n(x.discount))}: ${x.discountReason}` : ''}`, payMethod(x, c => m(n(c))), m(n(x.amount)), x.staffName]), [4])
   doc.save(`EOD-${r.date}.pdf`)
 }
 
@@ -187,7 +187,7 @@ export function recordsExcel (rows, d, gym) {
     name: 'Payment Records', cols: [14, 11, 26, 12, 30, 16, 28, 10, 18, 13, 13, 13, 18].map(width => ({ width })),
     rows: [[{ v: gym.gymName, s: STYLE.title }], [contactLine(gym)], [`Payment records: ${fmtDate(d.from)}${d.to !== d.from ? ` hanggang ${fmtDate(d.to)}` : ''}`], [],
       ['Petsa', 'Oras', 'Pangalan', 'Member no.', 'Para saan', 'Valid hanggang', 'Status', 'Paraan', 'Reference', 'Discount', 'Bayad', 'Hindi pa bayad', 'Staff'].map(h),
-      ...rows.map(r => [fmtDate(r.date), fmtTime(r.at), r.name, r.memberNo || '', r.what, r.validUntil ? fmtDate(r.validUntil) : '', status(r), r.payment?.method || '', r.payment?.reference || '', p(r.payment?.discount || 0), p(live(r) ? r.payment.amount : 0), p(r.unpaid), r.payment?.staffName || '']),
+      ...rows.map(r => [fmtDate(r.date), fmtTime(r.at), r.name, r.memberNo || '', r.what, r.validUntil ? fmtDate(r.validUntil) : '', status(r), r.payment ? payMethod(r.payment) : '', r.payment?.reference || '', p(r.payment?.discount || 0), p(live(r) ? r.payment.amount : 0), p(r.unpaid), r.payment?.staffName || '']),
       [b('Kabuuan'), '', '', '', '', '', '', '', '', '', p(rows.filter(live).reduce((t, r) => t + r.payment.amount, 0)), p(rows.reduce((t, r) => t + r.unpaid, 0))]]
   }]), `Payment-Records-${d.from}${d.to !== d.from ? `-${d.to}` : ''}.xlsx`)
 }
