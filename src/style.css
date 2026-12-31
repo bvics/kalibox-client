@@ -10,6 +10,7 @@
   --color-raised: #e9ecef;   /* hover */
   --color-field: #ffffff;    /* input */
   --color-line: #dee2e6;
+  --color-total: #e7f1ff;    /* row ng kabuuan */
   --color-fg: #212529;       /* pangunahing text */
   --color-soft: #596067;     /* pangalawang text */
   --color-brand: #0d6efd;     /* pangunahing kulay */
@@ -30,6 +31,28 @@ html.dark-page { @apply bg-ink; }
 body { @apply font-sans text-fg antialiased; }
 :focus-visible { outline: 2px solid var(--text-color-brand); outline-offset: 2px; }
 .on-brand :focus-visible { outline-color: #fff; outline-offset: -2px; }
+
+/* Dark theme: main window lang ang nag-iiba; asul pa rin ang sidebar, navbar at accent.
+   Sa screen lang, para puti pa rin ang papel kapag nag-print */
+@media screen {
+  html.dark {
+    color-scheme: dark;
+    --color-paper: #12161c;
+    --color-panel: #1b2128;
+    --color-raised: #2a323c;
+    --color-field: #12161c;
+    --color-line: #36404b;
+    --color-total: #1c3050;
+    --color-fg: #e9ecef;
+    --color-soft: #a7b1bc;
+    /* Mas maliwanag kapag text: hindi mabasa ang #0d6efd sa madilim */
+    --text-color-brand: #7db1ff;
+    --text-color-mint: #3ddc84;
+    --text-color-sun: #ffcf33;
+    --text-color-rose: #ff8aa3;
+  }
+  html.dark .h1 { color: var(--text-color-brand); }
+}
 
 /* Login, registration at setup: madilim dahil sa background na picture */
 .auth-page {
@@ -82,7 +105,7 @@ body { @apply font-sans text-fg antialiased; }
 .period tbody th, .period tfoot th { @apply border-t border-line; }
 .period thead th { @apply sticky top-0 z-10 bg-raised; }
 .period thead th:first-child { @apply z-20 bg-raised; }
-.period tfoot :is(th, td), .period tfoot th:first-child { @apply bg-[#e7f1ff] font-bold; }
+.period tfoot :is(th, td), .period tfoot th:first-child { @apply bg-total font-bold; }
 @media (max-width: 480px) { .period tfoot th:first-child { @apply max-w-28 whitespace-normal; } }
 
 /* Payment records: table sa malaking screen, card kada record sa phone at tablet */

@@ -24,13 +24,19 @@ h1{font-size:1.35em;margin:0}header,footer{text-align:center}header p,footer p{m
 </style></head><body><header><h1>${esc(gym.gymName)}</h1><p>${esc(contactLine(gym))}</p><p><b>${p.voidedAt ? 'NA-VOID' : 'ACKNOWLEDGEMENT RECEIPT'}</b></p></header><table>${lines}</table><footer><p>Salamat po!</p><p>Hindi ito official receipt (OR).</p></footer></body></html>`
 }
 
+// Ipapaskil sa front desk
+export const deskQrHtml = (img, gym) => `<!doctype html><html lang="fil"><head><meta charset="utf-8"><title>QR ng front desk</title><style>
+@page{size:A4;margin:15mm}body{margin:0;font:20px/1.5 Arial,sans-serif;color:#000;background:#fff;text-align:center}h1{font-size:44px;margin:0}h2{font-size:32px;margin:8px 0 24px}img{width:130mm;height:130mm}ol{display:inline-block;text-align:left;margin:20px 0 0}
+</style></head><body><h1>${esc(gym.gymName)}</h1><h2>Mag-check in dito</h2><img src="${esc(img)}" alt="QR ng front desk"><br><ol><li>Buksan ang app at mag-login.</li><li>Pindutin ang <b>I-scan para mag-check in</b>.</li><li>Itapat ang camera sa QR na ito.</li></ol></body></html>`
+
 // Hiwalay na iframe para hindi madamay ang page
-export function printReceipt (r, gym, size) {
+export const printReceipt = (r, gym, size) => printHtml(receiptHtml(r, gym, size), 'Resibo')
+export function printHtml (html, title) {
   document.getElementById('receipt-frame')?.remove()
   const f = document.createElement('iframe')
-  f.id = 'receipt-frame'; f.title = 'Resibo'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true')
+  f.id = 'receipt-frame'; f.title = title; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true')
   f.style.cssText = 'position:fixed;left:-9999px;top:0;width:820px;height:1160px;border:0'
   f.onload = () => { f.contentWindow.focus(); f.contentWindow.print() }
-  f.srcdoc = receiptHtml(r, gym, size)
+  f.srcdoc = html
   document.body.append(f)
 }

@@ -6,6 +6,7 @@ import { useAlerts } from './stores/alerts'
 import { endView } from './lib/api'
 import { updateReady, applyUpdate } from './lib/pwa'
 import { disablePush } from './lib/push'
+import { dark, loadTheme } from './lib/theme'
 import Toasts from './components/Toasts.vue'
 import BIcon from './components/BIcon.vue'
 import SideMenu from './components/SideMenu.vue'
@@ -16,11 +17,13 @@ const alerts = useAlerts()
 const route = useRoute()
 const router = useRouter()
 const ready = computed(() => session.user && !session.user.mustChangePassword && !route.meta.open)
-// Madilim ang login at registration, maliwanag ang loob; sumusunod ang kulay ng browser
+watch(() => session.user?._id, id => id && loadTheme(id), { immediate: true })
+// Laging madilim ang login at registration; sa loob, ang theme na pinili. Sumusunod ang kulay ng browser
 watchEffect(() => {
-  const dark = !ready.value && !session.boot
-  document.documentElement.classList.toggle('dark-page', dark)
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#06090d' : '#0d6efd')
+  const auth = !ready.value && !session.boot
+  document.documentElement.classList.toggle('dark-page', auth)
+  document.documentElement.classList.toggle('dark', !auth && dark.value)
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', auth ? '#06090d' : '#0d6efd')
 })
 const groups = computed(() => (session.isSuper
   ? [['Superadmin', [['/super/accounts', 'people', 'Mga account'], ['/super/usage', 'chart', 'Usage'], ['/super/log', 'records', 'Log']]]]
@@ -69,7 +72,7 @@ function openPopup () { const l = alerts.popup.link; alerts.popup = null; router
       <header class="on-brand no-print sticky top-0 z-40 flex items-center gap-2.5 bg-brand px-3 pt-[max(.5rem,env(safe-area-inset-top))] pb-2 text-white shadow-sm lg:hidden">
         <button type="button" class="btn-light relative size-10 shrink-0 text-xl" :aria-label="waiting ? `Buksan ang menu, ${waiting} naghihintay` : 'Buksan ang menu'" @click="menu = true"><BIcon name="list" /><span v-if="waiting" class="num absolute -top-1.5 -right-1.5 rounded-full bg-sun px-1.5 text-[11px] font-bold text-ink">{{ waiting }}</span></button>
         <div class="min-w-0 flex-1 leading-tight"><p class="truncate font-bold">{{ session.settings?.gymName }}</p><p class="truncate text-xs">Management System</p></div>
-        <span class="hidden max-w-48 truncate rounded bg-white px-2 py-0.5 text-xs font-bold text-brand min-[360px]:block">{{ ROLE[session.user.role] }}</span>
+        <span class="hidden max-w-48 truncate rounded bg-white px-2 py-0.5 text-xs font-bold text-brand-dark min-[360px]:block">{{ ROLE[session.user.role] }}</span>
         <button type="button" class="btn-light size-10 shrink-0" :aria-label="session.viewer ? 'Tapusin ang view' : 'Mag-logout'" @click="logout"><BIcon name="logout" /></button>
       </header>
       <div class="no-print hidden items-center justify-between gap-4 bg-panel px-8 py-3 shadow-sm lg:flex"><p class="truncate font-bold text-brand">{{ session.settings?.gymName }}</p><p class="shrink-0 text-sm text-soft">{{ dateText() }}</p></div>

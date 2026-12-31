@@ -39,7 +39,7 @@ async function save () {
       <p class="mb-4 text-sm text-soft">{{ p.name }}: {{ p.description }}, {{ peso(p.amount) }}. Kung mali ang halaga, i-void ito at singilin ulit.</p>
       <label v-if="!p.member" class="mb-4 block"><span class="label">Pangalan</span><input v-model="f.name" class="input" maxlength="80" placeholder="Walk-in"></label>
       <fieldset :class="['grid gap-2', methods.length === 3 ? 'grid-cols-3' : 'grid-cols-2']"><legend class="label">Tamang paraan ng bayad</legend>
-        <label v-for="m in methods" :key="m" :class="['btn has-focus-visible:outline-2 has-focus-visible:outline-ink', f.method === m && 'border-brand bg-brand text-white hover:bg-brand']"><input v-model="f.method" type="radio" name="correct-method" :value="m" class="sr-only">{{ m === 'Split' ? 'Hati' : m }}</label>
+        <label v-for="m in methods" :key="m" :class="['btn has-focus-visible:outline-2 has-focus-visible:outline-fg', f.method === m && 'border-brand bg-brand text-white hover:bg-brand']"><input v-model="f.method" type="radio" name="correct-method" :value="m" class="sr-only">{{ m === 'Split' ? 'Hati' : m }}</label>
       </fieldset>
       <SplitFields v-if="f.method === 'Split'" ref="parts" v-model="cash" :amount="p.amount" />
       <label v-if="f.method !== 'Cash'" class="mt-4 block"><span class="label">GCash reference (opsyonal)</span><input v-model="f.reference" class="input" inputmode="numeric" maxlength="40"></label>

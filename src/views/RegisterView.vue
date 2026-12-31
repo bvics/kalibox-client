@@ -3,11 +3,12 @@ import PasswordInput from '../components/PasswordInput.vue'
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, errMsg } from '../lib/api'
+import PhotoInput from '../components/PhotoInput.vue'
 import AuthShell from '../components/AuthShell.vue'
 const router = useRouter()
 // Galing sa login: nakakonekta na sa server, kaya lalabas agad ang card
 const ready = ref(history.state?.back === '/login'); const failed = ref('')
-const f = ref({ name: '', phone: '', password: '', again: '' }); const error = ref(''); const busy = ref(false); const sent = ref(false)
+const f = ref({ name: '', phone: '', password: '', again: '', photo: '' }); const error = ref(''); const busy = ref(false); const sent = ref(false)
 async function connect () {
   failed.value = ''
   try {
@@ -18,8 +19,9 @@ async function connect () {
 onMounted(() => { if (!ready.value) connect() })
 async function save () {
   if (f.value.password !== f.value.again) { error.value = 'Hindi magkapareho ang password.'; return }
+  if (!f.value.photo) { error.value = 'Kumuha muna ng picture mo.'; return }
   busy.value = true; error.value = ''
-  try { await api.post('/registrations', { name: f.value.name, phone: f.value.phone, password: f.value.password }); sent.value = true } catch (e) { error.value = errMsg(e) } finally { busy.value = false }
+  try { await api.post('/registrations', { name: f.value.name, phone: f.value.phone, password: f.value.password, photo: f.value.photo }); sent.value = true } catch (e) { error.value = errMsg(e) } finally { busy.value = false }
 }
 </script>
 <template>
@@ -31,7 +33,8 @@ async function save () {
     </div>
     <form v-else @submit.prevent="save">
       <h1 class="font-display text-3xl leading-none font-bold">Mag-register</h1>
-      <label class="mt-5 block"><span class="label">Buong pangalan</span><input v-model="f.name" class="input" autocomplete="name" maxlength="80" required></label>
+      <div class="mt-5"><p class="label">Picture mo (kita ang buong mukha)</p><PhotoInput v-model="f.photo" /><p class="mt-2 text-sm text-soft">Staff at admin lang ang makakakita nito, para makilala ka sa front desk.</p></div>
+      <label class="mt-4 block"><span class="label">Buong pangalan</span><input v-model="f.name" class="input" autocomplete="name" maxlength="80" required></label>
       <label class="mt-3 block"><span class="label">Mobile number (ito ang pang-login mo)</span><input v-model="f.phone" class="input" type="tel" autocomplete="username" placeholder="09XXXXXXXXX" required></label>
       <PasswordInput v-model="f.password" label="Password (8 pataas)" class="mt-3" autocomplete="new-password" minlength="8" />
       <PasswordInput v-model="f.again" label="Ulitin ang password" class="mt-3" autocomplete="new-password" />

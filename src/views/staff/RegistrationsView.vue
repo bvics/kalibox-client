@@ -7,6 +7,7 @@ import { fmtStamp } from '../../lib/format'
 import { useSession } from '../../stores/session'
 import { useToast } from '../../stores/toast'
 import { useAlerts } from '../../stores/alerts'
+import MemberPhoto from '../../components/MemberPhoto.vue'
 import ReasonModal from '../../components/ReasonModal.vue'
 const router = useRouter(); const session = useSession(); const toast = useToast(); const alerts = useAlerts()
 const tab = ref('pending'); const list = ref(null); const busy = ref(''); const rejecting = ref(null)
@@ -27,11 +28,12 @@ async function approve (r) {
 <template>
   <RouterLink to="/members" class="text-sm text-soft hover:text-fg">Bumalik sa members</RouterLink>
   <div class="mt-2 flex flex-wrap items-center justify-between gap-3"><h1 class="h1"><BIcon name="people" class="mr-2 align-[-.15em]" />Mga nag-register</h1><button class="btn" @click="tab = tab === 'pending' ? 'done' : 'pending'">{{ tab === 'pending' ? session.isOwner ? 'Mga tinanggihan' : 'Mga tinanggihan ngayon' : 'Mga naghihintay' }}</button></div>
-  <p class="mt-2 max-w-prose text-soft">{{ tab === 'pending' ? 'I-check muna kung kilala o kaharap mo ang tao at kung kanya ang mobile number bago i-approve.' : 'Kusang nabubura pagkalipas ng 30 araw. Pwede silang mag-register ulit.' }}</p>
+  <p class="mt-2 max-w-prose text-soft">{{ tab === 'pending' ? 'I-check muna kung kaharap mo ang taong nasa picture at kung kanya ang mobile number bago i-approve.' : 'Kusang nabubura pagkalipas ng 30 araw. Pwede silang mag-register ulit.' }}</p>
   <p v-if="list && !list.length" class="mt-6 text-soft">{{ tab === 'pending' ? 'Walang naghihintay na registration.' : 'Wala pa.' }}</p>
   <ul v-if="list?.length" class="card mt-6 divide-y divide-line">
     <li v-for="r in list" :key="r._id" class="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
-      <div class="min-w-0"><p class="font-semibold wrap-anywhere">{{ r.name }}</p><p class="text-sm text-soft"><span class="num text-fg select-all">{{ r.login }}</span>, {{ fmtStamp(r.createdAt) }}</p></div>
+      <MemberPhoto v-if="r.status === 'Pending'" :path="`/registrations/${r._id}/photo`" :v="r.photoAt ? Date.parse(r.photoAt) : 0" :name="r.name" class="size-24 rounded-xl" />
+      <div class="min-w-0 flex-1 basis-40"><p class="font-semibold wrap-anywhere">{{ r.name }}</p><p class="text-sm text-soft"><span class="num text-fg select-all">{{ r.login }}</span>, {{ fmtStamp(r.createdAt) }}</p></div>
       <div v-if="r.status === 'Pending'" class="flex gap-2"><button class="btn" @click="rejecting = r">Tanggihan</button><button class="btn btn-mint" :disabled="busy === r._id" @click="approve(r)">I-approve</button></div>
       <p v-else class="text-sm wrap-anywhere text-rose">Tinanggihan: {{ r.reason }}<span class="block text-soft">{{ r.reviewedByName }}</span></p>
     </li>

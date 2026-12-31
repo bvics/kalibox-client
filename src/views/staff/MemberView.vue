@@ -5,6 +5,8 @@ import { api, errMsg, newRequestId } from '../../lib/api'
 import { peso, fmtDate, fmtStamp, toCents, payMethod } from '../../lib/format'
 import { useSession } from '../../stores/session'
 import { useToast } from '../../stores/toast'
+import MemberPhoto from '../../components/MemberPhoto.vue'
+import PhotoInput from '../../components/PhotoInput.vue'
 import Modal from '../../components/Modal.vue'
 import GcashInfo from '../../components/GcashInfo.vue'
 import PayModal from '../../components/PayModal.vue'
@@ -23,7 +25,7 @@ watch(() => route.params.id, id => { if (id) { d.value = null; load() } })
 const base = () => `/members/${d.value.member._id}`
 async function run (fn, ok) {
   busy.value = true; formError.value = ''
-  try { await fn(); if (ok) toast.success(ok); await load() } catch (e) { formError.value = errMsg(e); if (!edit.value && !topup.value) toast.error(formError.value) } finally { busy.value = false }
+  try { await fn(); if (ok) toast.success(ok); await load() } catch (e) { formError.value = errMsg(e); if (!edit.value && !topup.value && photo.value === null) toast.error(formError.value) } finally { busy.value = false }
 }
 const renew = () => { pay.value = { title: 'Annual membership', amount: session.settings.membershipFee, url: `${base()}/membership`, balance: d.value.member.walletBalance, note: d.value.member.membership.active ? 'Idudugtong ang 1 taon sa kasalukuyang expiration.' : '1 taon mula ngayon.' } }
 // Mga class at daily rate na naiwang hindi bayad, kahit sa nakaraang araw
@@ -37,6 +39,8 @@ function doTopup () {
   if (!amount) { formError.value = 'Ilagay ang tamang halaga.'; return }
   run(async () => { await api.post(`${base()}/topup`, { ...topup.value, amount }); topup.value = null }, 'Naidagdag ang load.')
 }
+const photo = ref(null)
+const savePhoto = () => run(async () => { await api.put(`${base()}/photo`, { photo: photo.value }); photo.value = null }, 'Na-save ang picture.')
 const saveEdit = () => run(async () => { await api.patch(base(), edit.value); edit.value = null }, 'Na-save.')
 const toggle = () => { if (confirm(d.value.member.isActive ? 'I-deactivate ang member? Hindi na siya makaka-login o makaka-check in.' : 'I-activate ulit ang member?')) run(() => api.patch(base(), { isActive: !d.value.member.isActive }), 'Na-save.') }
 const newQr = () => { if (confirm('Gumawa ng bagong QR? Hindi na gagana ang luma.')) run(() => api.post(`${base()}/new-qr`), 'Napalitan ang QR. Makikita ito ng member sa app niya.') }
@@ -47,8 +51,8 @@ const reset = () => { if (confirm('I-reset ang password ng member?')) run(async 
   <p v-if="error" class="mt-4 text-rose" role="alert">{{ error }}</p>
   <template v-if="d">
     <div class="mt-2 flex flex-wrap items-end justify-between gap-3">
-      <div class="min-w-0"><h1 class="h1 break-words">{{ d.member.name }}</h1><p class="mt-2 text-soft">{{ d.member.memberNo }}, {{ d.member.phone }} <span v-if="!d.member.isActive" class="text-rose">(deactivated)</span></p><p v-if="d.member.notes" class="mt-1 text-sm">{{ d.member.notes }}</p></div>
-      <div class="flex flex-wrap gap-2"><button class="btn btn-sm" @click="formError = ''; edit = { name: d.member.name, phone: d.member.phone, notes: d.member.notes }">I-edit</button><button class="btn btn-sm" @click="newQr">Bagong QR</button><button class="btn btn-sm" @click="reset">Reset password</button><button class="btn btn-sm" @click="toggle">{{ d.member.isActive ? 'I-deactivate' : 'I-activate' }}</button></div>
+      <div class="flex min-w-0 items-center gap-4"><MemberPhoto :path="`/members/${d.member._id}/photo`" :v="d.member.photo" :name="d.member.name" class="size-24 rounded-xl sm:size-28" /><div class="min-w-0"><h1 class="h1 break-words">{{ d.member.name }}</h1><p class="mt-2 text-soft">{{ d.member.memberNo }}, {{ d.member.phone }} <span v-if="!d.member.isActive" class="text-rose">(deactivated)</span></p><p v-if="d.member.notes" class="mt-1 text-sm">{{ d.member.notes }}</p></div></div>
+      <div class="flex flex-wrap gap-2"><button class="btn btn-sm" @click="formError = ''; edit = { name: d.member.name, phone: d.member.phone, notes: d.member.notes }">I-edit</button><button class="btn btn-sm" @click="formError = ''; photo = ''">{{ d.member.photo ? 'Palitan ang picture' : 'Lagyan ng picture' }}</button><button class="btn btn-sm" @click="newQr">Bagong QR</button><button class="btn btn-sm" @click="reset">Reset password</button><button class="btn btn-sm" @click="toggle">{{ d.member.isActive ? 'I-deactivate' : 'I-activate' }}</button></div>
     </div>
     <div class="mt-6 grid gap-4 md:grid-cols-2">
       <section class="card flex flex-col items-start p-5"><h2 class="text-soft">Membership</h2><StatusBadge class="mt-2 !font-display !text-3xl !font-bold" :status="d.member.membership.status" /><p v-if="d.member.membership.validUntil" class="mt-1 text-sm text-soft">{{ d.member.membership.active ? 'Hanggang' : 'Nag-expire noong' }} {{ fmtDate(d.member.membership.validUntil) }}</p><button v-if="d.member.isActive" class="btn btn-brand mt-4" @click="renew">{{ d.member.membership.status === 'None' ? 'Gawing member' : 'I-renew' }} ({{ peso(session.settings.membershipFee) }})</button></section>
@@ -74,6 +78,13 @@ const reset = () => { if (confirm('I-reset ang password ng member?')) run(async 
       <label v-if="topup.method === 'GCash'"><span class="label">GCash reference number</span><input v-model="topup.reference" class="input" maxlength="40" required></label>
       <p v-if="formError" class="text-sm text-rose" role="alert">{{ formError }}</p>
       <button class="btn btn-mint" :disabled="busy">Idagdag ang load</button>
+    </form>
+  </Modal>
+  <Modal v-if="photo !== null" :title="`Picture ni ${d.member.name}`" @close="photo = null">
+    <form class="grid gap-4" @submit.prevent="savePhoto">
+      <PhotoInput v-model="photo" upload :front="false" />
+      <p v-if="formError" class="text-sm text-rose" role="alert">{{ formError }}</p>
+      <button class="btn btn-brand" :disabled="busy || !photo">I-save ang picture</button>
     </form>
   </Modal>
   <Modal v-if="edit" title="I-edit ang member" @close="edit = null">

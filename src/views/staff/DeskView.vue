@@ -1,12 +1,14 @@
 <script setup>
 import BIcon from '../../components/BIcon.vue'
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { api, errMsg } from '../../lib/api'
 import { peso, fmtDate, fmtTime, payMethod } from '../../lib/format'
 import { beep } from '../../lib/sound'
 import { useSession } from '../../stores/session'
 import { useAlerts } from '../../stores/alerts'
 import { useToast } from '../../stores/toast'
+import DeskQr from '../../components/DeskQr.vue'
+import MemberPhoto from '../../components/MemberPhoto.vue'
 import QrScanner from '../../components/QrScanner.vue'
 import PayModal from '../../components/PayModal.vue'
 import StatusBadge from '../../components/StatusBadge.vue'
@@ -18,18 +20,38 @@ const s = computed(() => session.settings)
 const m = computed(() => result.value?.member.membership)
 const tone = computed(() => ({ Active: 'bg-mint text-ink', Expiring: 'bg-sun text-ink', Expired: 'panic', None: 'bg-raised' })[m.value?.status])
 const load = async () => { today.value = (await api.get('/checkins')).data }
-onMounted(() => load().catch(e => toast.error(errMsg(e))))
+const deskQr = ref(false)
+// Ang huling nag-check in ang nakapakita hanggang may sumunod, kahit umalis sa page o sa ibang device nag-scan
+let after = 0; let timer; let gone = false; let ready = false
+function show (data, sound) {
+  alerts.handled(data.member._id)
+  after = Math.max(after, Date.parse(data.checkin.lastScanAt) || 0)
+  result.value = data
+  if (sound) { beep({ Expired: 'panic', Expiring: 'warn' }[data.member.membership.status]); nextTick(() => card.value?.scrollIntoView({ block: 'nearest' })) }
+}
+async function poll () {
+  // Huwag palitan ang nasa screen habang naniningil
+  if (!document.hidden && !pay.value && !busy.value) {
+    try {
+      const { data } = await api.get('/checkins/latest', { params: { after } })
+      if (!gone && !pay.value && !busy.value && data && Date.parse(data.checkin.lastScanAt) > after) { show(data, ready); load().catch(() => {}) }
+      ready = true // tahimik ang datnan pagbukas ng page
+    } catch { /* susubok ulit */ }
+  }
+  if (!gone) timer = setTimeout(poll, 4000)
+}
+onMounted(() => { load().catch(e => toast.error(errMsg(e))); poll() })
+onBeforeUnmount(() => { gone = true; clearTimeout(timer) })
+async function open (id) { try { show((await api.get(`/checkins/${id}/card`)).data); nextTick(() => card.value?.scrollIntoView({ block: 'nearest' })) } catch (e) { toast.error(errMsg(e)) } }
 
-async function scan (body, silent) {
+async function scan (body) {
   if (busy.value) return
   busy.value = true
   try {
     if (body.memberId) alerts.handled(body.memberId)
     const { data } = await api.post('/checkins/scan', body)
-    alerts.handled(data.member._id)
-    result.value = data; matches.value = []; code.value = ''
-    nextTick(() => card.value?.scrollIntoView({ block: 'nearest' }))
-    if (!silent) beep({ Expired: 'panic', Expiring: 'warn' }[data.member.membership.status])
+    matches.value = []; code.value = ''
+    show(data, true)
     load()
   } catch (e) { beep('warn'); toast.error(errMsg(e)) } finally { busy.value = false }
 }
@@ -53,13 +75,13 @@ async function paid () {
   const walkin = pay.value.walkin
   pay.value = null; walkName.value = walkin ? '' : walkName.value
   toast.success('Naitala ang bayad.')
-  if (result.value && !walkin) await scan({ memberId: result.value.member._id }, true)
-  else load()
+  if (result.value && !walkin) await open(result.value.checkin._id)
+  load().catch(() => {})
   alerts.refresh()
 }
 </script>
 <template>
-  <h1 class="h1"><BIcon name="qr" class="mr-2 align-[-.15em]" />Front desk</h1>
+  <div class="flex flex-wrap items-center justify-between gap-3"><h1 class="h1"><BIcon name="qr" class="mr-2 align-[-.15em]" />Front desk</h1><button class="btn" @click="deskQr = true">QR ng front desk</button></div>
   <RouterLink v-if="alerts.data.cash === 'None' || alerts.data.cash === 'Closed'" to="/cash" class="mt-4 flex min-h-11 items-center justify-between gap-3 rounded-xl bg-sun px-4 py-2 font-semibold text-ink">
     <span>{{ alerts.data.cash === 'None' ? 'Hindi pa bukas ang kaha ngayong araw' : 'Sarado na ang kaha ngayong araw' }}</span><span class="underline">{{ alerts.data.cash === 'None' ? 'Ilagay ang opening cash' : 'Tingnan' }}</span>
   </RouterLink>
@@ -76,7 +98,9 @@ async function paid () {
       </ul>
 
       <section v-if="result" ref="card" class="card scroll-my-24 mt-4 overflow-hidden" aria-live="assertive">
-        <div :class="['p-5', tone]">
+        <div :class="['flex flex-col gap-5 p-5 min-[480px]:flex-row min-[480px]:items-center', tone]">
+          <MemberPhoto :path="`/members/${result.member._id}/photo`" :v="result.member.photo" :name="result.member.name" class="size-40 rounded-xl sm:size-52" />
+          <div class="min-w-0">
           <p class="font-display text-3xl leading-tight font-bold break-words sm:text-4xl">{{ result.member.name }}</p>
           <p class="mt-2 text-lg font-semibold">
             <template v-if="m.status === 'Expired'">EXPIRED noong {{ fmtDate(m.validUntil) }}. Paalalahanan na mag-renew.</template>
@@ -84,6 +108,9 @@ async function paid () {
             <template v-else-if="m.status === 'Active'">Active hanggang {{ fmtDate(m.validUntil) }}</template>
             <template v-else>Walang annual membership</template>
           </p>
+          <p class="mt-1">{{ result.member.memberNo }}, {{ fmtTime(result.checkin.lastScanAt || result.checkin.createdAt) }}</p>
+          <RouterLink v-if="!result.member.photo" :to="`/members/${result.member._id}`" class="mt-2 inline-block py-1 font-semibold underline">Wala pang picture. Kunan sa profile</RouterLink>
+          </div>
         </div>
         <div class="p-5">
           <p class="text-sm text-soft">{{ result.already ? 'Naka-check in na kanina ngayong araw' : 'Naitala ang attendance' }}. Wallet: <span class="num text-fg">{{ peso(result.member.walletBalance) }}</span></p>
@@ -107,7 +134,7 @@ async function paid () {
       <p v-if="!today.length" class="mt-2 text-soft">Wala pa. Lalabas dito ang bawat scan at walk-in.</p>
       <ul v-else class="card mt-3 divide-y divide-line">
         <li v-for="c in today" :key="c._id" class="flex items-center justify-between gap-3 px-4 py-3">
-          <div class="min-w-0"><p class="truncate font-semibold">{{ c.name }}</p><p class="text-sm text-soft">{{ fmtTime(c.createdAt) }} <StatusBadge class="ml-1" :status="c.status" /></p></div>
+          <div class="min-w-0"><button v-if="c.kind === 'Member'" class="block min-h-8 max-w-full cursor-pointer truncate text-left font-semibold hover:underline" :aria-label="`Ipakita si ${c.name}`" @click="open(c._id)">{{ c.name }}</button><p v-else class="truncate font-semibold">{{ c.name }}</p><p class="text-sm text-soft">{{ fmtTime(c.createdAt) }} <StatusBadge class="ml-1" :status="c.status" /></p></div>
           <span v-if="c.payment" class="num shrink-0 text-right text-sm text-mint">{{ peso(c.payment.amount) }} <template v-if="c.payment.method !== 'Split'">{{ c.payment.method }}</template><span v-else class="block text-soft">{{ payMethod(c.payment) }}</span></span>
           <button v-else-if="c.rate" class="btn btn-sm num shrink-0" @click="payRow(c)">Singilin {{ peso(c.rate) }}</button>
         </li>
@@ -121,5 +148,6 @@ async function paid () {
       </form>
     </aside>
   </div>
+  <DeskQr v-if="deskQr" @close="deskQr = false" />
   <PayModal v-if="pay" v-bind="pay" @close="pay = null" @paid="paid" />
 </template>
