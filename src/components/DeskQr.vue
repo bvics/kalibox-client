@@ -14,6 +14,7 @@ async function run (method) {
   try { img.value = await qrImage((await api[method]('/checkins/desk-qr')).data.qr) } catch (e) { error.value = errMsg(e) } finally { busy.value = false }
 }
 onMounted(() => run('get'))
+function print () { try { printHtml(deskQrHtml(img.value, session.settings), 'QR ng front desk') } catch (e) { toast.error(e.message) } }
 async function renew () {
   if (!confirm('Gumawa ng bagong QR? Hindi na gagana ang nakapaskil ngayon, kaya kailangan itong palitan ng bagong print.')) return
   await run('post'); if (!error.value) toast.success('Napalitan ang QR. I-print at ipaskil ang bago.')
@@ -25,7 +26,7 @@ async function renew () {
     <p v-if="error" class="mt-3 text-sm text-rose" role="alert">{{ error }}</p>
     <img v-if="img" :src="img" alt="QR ng front desk" width="640" height="640" class="mx-auto mt-4 size-64 max-w-full">
     <div class="mt-4 flex flex-wrap gap-2">
-      <button class="btn btn-brand flex-1" :disabled="!img || busy" @click="printHtml(deskQrHtml(img, session.settings), 'QR ng front desk')">I-print</button>
+      <button class="btn btn-brand flex-1" :disabled="!img || busy" @click="print">I-print</button>
       <button v-if="session.isOwner" class="btn flex-1" :disabled="busy" @click="renew">Gumawa ng bago</button>
     </div>
   </Modal>

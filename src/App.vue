@@ -32,7 +32,7 @@ const groups = computed(() => (session.isSuper
   : session.isStaff
   ? [
       ['Front desk', [['/dashboard', 'home', 'Dashboard'], ['/desk', 'qr', 'Check-in', alerts.data.devices?.length], ['/records', 'records', 'Payment records'], ['/members', 'people', 'Members', alerts.data.pendingRegistrations], ['/classes', 'calendar', 'Classes'], ['/topups', 'wallet', 'Load', alerts.data.pendingTopUps], ['/alerts', 'bell', 'Alerts', alerts.data.unread]]],
-      ['Pera at staff', [['/cash', 'cash', 'Kaha'], ['/expenses', 'receipt', 'Gastos'], ['/attendance', 'badge', session.isOwner ? 'Attendance at payroll' : 'Attendance'], ['/reports', 'chart', 'Report'], ...(session.isOwner ? [['/audit', 'history', 'Audit trail']] : []), ['/settings', 'gear', 'Settings'], ['/guide', 'help', 'Gabay']]]
+      ['Pera at staff', [['/cash', 'cash', 'Kaha'], ['/expenses', 'receipt', 'Gastos'], ['/attendance', 'badge', session.isOwner ? 'Attendance at payroll' : 'Attendance'], ['/reports', 'chart', 'Report'], ...(session.isOwner ? [['/audit', 'history', 'Audit trail']] : []), ['/printer', 'printer', 'Printer'], ['/settings', 'gear', 'Settings'], ['/guide', 'help', 'Gabay']]]
     ]
   : [['Member', [['/pass', 'home', 'Dashboard'], ['/schedule', 'calendar', 'Classes'], ['/wallet', 'wallet', 'Wallet'], ['/guide', 'help', 'Gabay']]]]))
 // "Paano ito?": diretso sa paksa ng page na nakabukas

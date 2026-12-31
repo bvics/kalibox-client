@@ -40,7 +40,7 @@ const HELP = {
   Member: { '/pass': 'mag-check-in-sa-gym', '/schedule': 'sumali-sa-class', '/wallet': 'magpa-load-ng-wallet', '/password': 'palitan-ang-password-at-kulay-ng-app' },
   Staff: {
     '/dashboard': 'araw-araw-na-gagawin', '/desk': 'mag-check-in-ng-member', '/records': 'payment-records', '/members': 'gumawa-ng-account-ng-member', '/members/registrations': 'i-approve-ang-mga-nag-register', '/members/:id': 'profile-ng-member',
-    '/classes': 'classes', '/classes/:id': 'classes', '/topups': 'load-ng-wallet', '/cash': 'buksan-ang-kaha', '/expenses': 'gastos-at-galaw-ng-cash', '/attendance': 'attendance-ng-empleyado', '/reports': 'report-ng-araw'
+    '/classes': 'classes', '/classes/:id': 'classes', '/topups': 'load-ng-wallet', '/cash': 'buksan-ang-kaha', '/expenses': 'gastos-at-galaw-ng-cash', '/attendance': 'attendance-ng-empleyado', '/reports': 'report-ng-araw', '/printer': 'printer-ng-resibo'
   },
   Owner: { '/dashboard': 'dashboard', '/reports': 'mga-report', '/audit': 'audit-trail', '/settings': 'unang-setup', '/attendance?payroll': 'payroll', '/attendance?employees': 'mga-empleyado' }
 }

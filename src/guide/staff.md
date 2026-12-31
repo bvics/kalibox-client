@@ -153,13 +153,39 @@ Nandito ang bawat check-in, membership, at class ngayong araw, bayad man o hindi
 
 Sa kanan ng bawat row:
 
-- **Printer:** resibo. May 58mm, 80mm, at buong papel o PDF.
+- **Printer:** i-print o i-reprint ang resibo. Pwede rin sa buong papel o PDF.
 - **Lapis (I-edit):** kung mali ang paraan ng bayad, reference, o pangalan ng walk-in.
 - **Basurahan (I-void):** kung mali ang halaga o hindi tumuloy. Ibalik ang pera, saka maningil ulit kung kailangan.
 
 ![I-edit ang bayad](images/gabay-bayad-edit.webp)
 
 Kailangan ng dahilan sa bawat edit at void. Nakikita ng admin kung sino ang gumawa.
+
+## Printer ng resibo
+
+![Setup ng printer](images/gabay-printer.webp)
+
+Buksan ang **Printer** sa menu, sa mismong device na magpi-print. Isang beses lang ito kada device.
+
+**Android cellphone o tablet (Bluetooth o USB):**
+
+1. Pindutin ang **Buksan ang Play Store** at i-install ang **RawBT**. Libre ito.
+2. I-on ang printer at i-pair sa Bluetooth settings ng cellphone. Karaniwang PIN: 0000 o 1234. Kung USB, isaksak gamit ang OTG adapter.
+3. Buksan ang RawBT at piliin ang printer mo.
+4. Bumalik sa app, piliin ang lapad ng papel, at pindutin ang **Test print**.
+5. May lumabas? Pindutin ang **Oo, ayos na**.
+
+**Computer, USB:** i-install ang driver ng printer at gawin itong default printer, saka mag-**Test print**. Sa print window, gawing **None** ang margins.
+
+**Computer, Bluetooth:** sa Chrome o Edge lang. I-pair ang printer sa computer, pindutin ang **Piliin ang printer**, saka mag-**Test print**.
+
+Hindi gumagana sa iPhone at iPad ang karaniwang Bluetooth thermal printer.
+
+**Kusang resibo:** i-check ang **I-print ang resibo pagkabayad** sa bintana ng bayad. Tatandaan ito ng device.
+
+**Reprint:** sa **Payment records**, pindutin ang icon ng printer, saka **I-print**.
+
+**Walang lumabas o magulo?** Pindutin ang **Wala o magulo** pagkatapos ng test print para sa mga dapat subukan. Naitala pa rin ang bayad kahit hindi nakapag-print.
 
 ## Gastos at galaw ng cash
 

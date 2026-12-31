@@ -12,6 +12,7 @@ Para sa may-ari ng KALIBOX. Lahat ng nasa Gabay ng Staff ay kaya rin ng admin. N
 4. Sa **Pinakamalaking discount ng staff**, ilagay ang limit na %. Kapag **0**, admin lang ang makakapagbigay ng discount.
 5. Pindutin ang **I-save**.
 6. Sa **Check-in**, pindutin ang **QR ng front desk**, i-print, at ipaskil.
+7. Kung may thermal printer, buksan ang **Printer** sa device na magpi-print at sundan ang mga hakbang.
 
 Ang bagong presyo ay para lang sa mga susunod na check-in. Hindi nito binabago ang mga nakaraang bayad.
 

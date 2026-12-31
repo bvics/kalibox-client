@@ -5,6 +5,8 @@ import GcashInfo from './GcashInfo.vue'
 import SplitFields from './SplitFields.vue'
 import { peso } from '../lib/format'
 import { api, errMsg, newRequestId } from '../lib/api'
+import { printer, printPayment, setPrinter } from '../lib/printer'
+import { useToast } from '../stores/toast'
 import { toCents } from '../lib/format'
 import { useSession } from '../stores/session'
 /*
@@ -17,7 +19,7 @@ const method = ref('Cash')
 const reference = ref('')
 const busy = ref(false)
 const error = ref('')
-const requestId = newRequestId()
+const requestId = newRequestId(); const toast = useToast()
 /* Discount: walang limit ang admin; ang staff ay hanggang sa % na nasa Settings. Server ang nagpapatupad. */
 const session = useSession()
 const max = computed(() => (session.isOwner ? 100 : session.settings.staffDiscountMax || 0))
@@ -41,6 +43,8 @@ async function pay () {
   try {
     const { data } = await api.post(props.url, { ...props.body, method: method.value, ...(method.value === 'Split' && parts.value.parts), reference: reference.value, requestId, ...(off.value && { discount: off.value, discountReason: disc.value.reason }) })
     emit('paid', data)
+    // Naitala na ang bayad kahit hindi makapag-print
+    if (printer.value.ready && printer.value.auto) printPayment(requestId, session.settings).catch(e => toast.error(`${e.response ? errMsg(e) : e.message} Naitala na ang bayad; i-print ang resibo sa Payment records.`))
   } catch (e) { error.value = errMsg(e) } finally { busy.value = false }
 }
 </script>
@@ -72,6 +76,7 @@ async function pay () {
       <GcashInfo v-if="['GCash', 'Split'].includes(method)" class="mt-4" />
       <label v-if="['GCash', 'Split'].includes(method)" class="mt-4 block"><span class="label">GCash reference (opsyonal)</span><input v-model="reference" class="input" inputmode="numeric" maxlength="40"></label>
       <p v-if="method === 'Wallet'" :class="['mt-4 text-sm', short ? 'text-rose' : 'text-soft']">Laman ng wallet: {{ peso(balance) }}{{ short ? '. Kulang ito.' : '' }}</p>
+      <label v-if="printer.ready" class="mt-4 flex min-h-9 cursor-pointer items-center gap-2.5 text-sm"><input type="checkbox" class="size-5 accent-brand" :checked="printer.auto" @change="setPrinter({ auto: $event.target.checked })">I-print ang resibo pagkabayad</label>
       <p v-if="error" class="mt-4 text-sm text-rose" role="alert">{{ error }}</p>
       <button class="btn btn-mint mt-5 w-full" :disabled="busy || short || !!offError || splitError">{{ busy ? 'Itinatala…' : 'Tanggapin ang bayad' }}</button>
     </form>

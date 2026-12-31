@@ -84,6 +84,6 @@ Pang-gym lang ang load at hindi naipapalit sa cash.
 
 ![Menu ng member](images/gabay-member-menu.webp)
 
-Buksan ang menu. Nasa ibaba ang **Password**, **Dark theme** o **Light theme**, at **Mag-logout**.
+Buksan ang menu. Nasa ibaba ang **Password**, **Light theme** o **Dark theme**, at **Mag-logout**.
 
 Mag-logout kung hindi sa iyo ang cellphone na ginamit mo.

@@ -4,6 +4,7 @@ import { api, errMsg } from '../../lib/api'
 import { peso, fmtDate, fmtTime, todayKey, payMethod } from '../../lib/format'
 import { contactLine, recordsExcel } from '../../lib/report'
 import { printReceipt, SIZES } from '../../lib/receipt'
+import { printer, printOn } from '../../lib/printer'
 import { useSession } from '../../stores/session'
 import { useAlerts } from '../../stores/alerts'
 import { useToast } from '../../stores/toast'
@@ -38,7 +39,10 @@ const tiles = computed(() => { const t = d.value.totals; return [['Kabuuang baya
 const charge = r => { pay.value = { title: `${r.what}: ${r.name}`, amount: r.unpaid, url: r.payUrl, balance: r.member ? r.walletBalance : null } }
 const KEY = 'kalibox_receipt'
 const last = ref(localStorage.getItem(KEY) || '80')
-function print (size) { last.value = size; localStorage.setItem(KEY, size); printReceipt(printing.value, session.settings, size); printing.value = null }
+function print (size) { last.value = size; localStorage.setItem(KEY, size); send(() => printReceipt(printing.value, session.settings, size)) }
+const quick = () => send(() => printOn(printing.value, session.settings))
+// Tawagin agad: hinaharang ng phone ang print na hindi galing sa pindot
+async function send (fn) { const job = (async () => fn())(); printing.value = null; try { await job } catch (e) { toast.error(e.message) } }
 const printList = () => window.print()
 </script>
 <template>
@@ -78,7 +82,9 @@ const printList = () => window.print()
   </div>
   <PayModal v-if="pay" v-bind="pay" @close="pay = null" @paid="pay = null; toast.success('Naitala ang bayad.'); refresh()" />
   <Modal v-if="printing" title="I-print ang resibo" @close="printing = null">
-    <p class="text-sm text-soft">{{ printing.name }}: {{ printing.what }}, {{ peso(printing.payment.amount) }}. Piliin ang papel.</p>
-    <div class="mt-4 grid gap-2"><button v-for="(l, k) in SIZES" :key="k" :class="['btn', last === k && 'btn-brand']" @click="print(k)">{{ l }}</button></div>
+    <p class="text-sm text-soft">{{ printing.name }}: {{ printing.what }}, {{ peso(printing.payment.amount) }}. {{ printer.ready ? '' : 'Piliin ang papel.' }}</p>
+    <button v-if="printer.ready" class="btn btn-brand mt-4 min-h-12 w-full" autofocus @click="quick"><BIcon name="printer" />I-print ({{ printer.width }}mm)</button>
+    <div class="mt-4 grid gap-2"><template v-for="(l, k) in SIZES" :key="k"><button v-if="!printer.ready || k === 'A4'" :class="['btn', !printer.ready && last === k && 'btn-brand']" @click="print(k)">{{ l }}</button></template></div>
+    <RouterLink to="/printer" class="mt-3 inline-block py-1 text-sm text-brand underline">{{ printer.ready ? 'Palitan ang setup ng printer' : 'May thermal printer? I-setup para isang pindot na lang' }}</RouterLink>
   </Modal>
 </template>
