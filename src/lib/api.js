@@ -5,8 +5,18 @@ const root = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '').rep
 export const api = axios.create({ baseURL: `${root}/api`, timeout: 70000 })
 
 const KEY = 'kalibox_token'
-export const getToken = () => localStorage.getItem(KEY)
-export const setToken = t => (t ? localStorage.setItem(KEY, t) : localStorage.removeItem(KEY))
+// Pag-view ng superadmin bilang ibang account: sa tab na ito lang, at hindi nagagalaw ang sarili niyang login
+const VIEW = 'kalibox_view'
+export const getToken = () => sessionStorage.getItem(VIEW) || localStorage.getItem(KEY)
+export function setToken (t) {
+  const viewing = sessionStorage.getItem(VIEW)
+  sessionStorage.removeItem(VIEW)
+  if (t) localStorage.setItem(KEY, t)
+  else if (!viewing) localStorage.removeItem(KEY)
+}
+// Buong reload para walang matirang data ng kabilang account
+export function startView (t) { sessionStorage.setItem(VIEW, t); location.assign('/') }
+export function endView () { sessionStorage.removeItem(VIEW); location.assign('/super/accounts') }
 
 let onUnauthorized = null
 export const setUnauthorizedHandler = fn => { onUnauthorized = fn }

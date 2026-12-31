@@ -6,6 +6,8 @@ import { api, getToken, setToken } from '../lib/api'
 export const useSession = defineStore('session', () => {
   const user = ref(null)
   const settings = ref(null)
+  const viewer = ref('') // pangalan ng superadmin kapag nagvi-view
+  const isSuper = computed(() => user.value?.role === 'SuperAdmin')
   const isOwner = computed(() => user.value?.role === 'Owner')
   const isStaff = computed(() => ['Owner', 'Staff'].includes(user.value?.role))
 
@@ -16,6 +18,7 @@ export const useSession = defineStore('session', () => {
     if (d.token) setToken(d.token)
     user.value = d.user
     settings.value = d.settings
+    viewer.value = d.viewer || ''
     document.title = d.settings?.gymName || 'KALIBOX'
   }
   function logout () { setToken(null); user.value = null }
@@ -28,7 +31,7 @@ export const useSession = defineStore('session', () => {
     while (getToken()) {
       boot.value = 'loading'
       try { apply((await api.get('/auth/me')).data); break } catch (e) {
-        if (e.response?.status === 401) { setToken(null); break }
+        if (e.response?.status === 401) { setToken(null); continue } // kung natapos ang view, babalik sa superadmin
         boot.value = 'failed'
         await new Promise(resolve => { retry = resolve })
       }
@@ -40,5 +43,5 @@ export const useSession = defineStore('session', () => {
     loading ||= load().finally(() => { loading = null })
     return loading
   }
-  return { user, settings, boot, isOwner, isStaff, canEdit, apply, logout, restore, retry: () => retry?.() }
+  return { user, settings, viewer, boot, isSuper, isOwner, isStaff, canEdit, apply, logout, restore, retry: () => retry?.() }
 })

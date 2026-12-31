@@ -3,11 +3,12 @@ import { useSession } from '../stores/session'
 
 const staff = { role: 'staff' }
 const member = { role: 'member' }
+const sup = { role: 'super' }
 const router = createRouter({
   history: createWebHistory(),
   scrollBehavior: () => ({ top: 0 }),
   routes: [
-    { path: '/', redirect: () => { const s = useSession(); return s.isOwner ? '/dashboard' : s.isStaff ? '/desk' : '/pass' } },
+    { path: '/', redirect: () => { const s = useSession(); return s.isSuper ? '/super/accounts' : s.isOwner ? '/dashboard' : s.isStaff ? '/desk' : '/pass' } },
     { path: '/login', component: () => import('../views/LoginView.vue'), meta: { open: true } },
     { path: '/register', component: () => import('../views/RegisterView.vue'), meta: { open: true } },
     { path: '/setup', component: () => import('../views/SetupView.vue'), meta: { open: true } },
@@ -30,6 +31,9 @@ const router = createRouter({
     { path: '/pass', component: () => import('../views/member/PassView.vue'), meta: member },
     { path: '/schedule', component: () => import('../views/member/ScheduleView.vue'), meta: member },
     { path: '/wallet', component: () => import('../views/member/WalletView.vue'), meta: member },
+    { path: '/super/accounts', component: () => import('../views/super/AccountsView.vue'), meta: sup },
+    { path: '/super/usage', component: () => import('../views/super/UsageView.vue'), meta: sup },
+    { path: '/super/log', component: () => import('../views/super/LogView.vue'), meta: sup },
     { path: '/:x(.*)*', redirect: '/' }
   ]
 })
@@ -39,7 +43,7 @@ router.beforeEach(async to => {
   if (to.meta.open) return s.user && to.path !== '/setup' ? '/' : true
   if (!s.user) return '/login'
   if (s.user.mustChangePassword && to.path !== '/password') return '/password'
-  if (to.meta.role === 'staff' && !s.isStaff) return '/pass'
-  if (to.meta.role === 'member' && s.isStaff) return '/'
+  const mine = s.isSuper ? 'super' : s.isStaff ? 'staff' : 'member'
+  if (to.meta.role && to.meta.role !== mine) return '/'
 })
 export default router

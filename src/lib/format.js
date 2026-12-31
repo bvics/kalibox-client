@@ -19,7 +19,7 @@ export function fmtHour (hhmm) {
   return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
 }
 export const variance = v => (!v ? ['Tugma', 'text-mint'] : v < 0 ? [`Kulang ng ${peso(-v)}`, 'text-rose'] : [`Sobra ng ${peso(v)}`, 'text-sun'])
-// Tawag sa mga account: ang Owner ay Admin
-export const ROLE = { Owner: 'Admin', Staff: 'Staff', Member: 'Member' }
+// Tawag sa mga account: ang Owner ay Admin, at ang SuperAdmin ay ang developer
+export const ROLE = { SuperAdmin: 'Superadmin', Owner: 'Admin', Staff: 'Staff', Member: 'Member' }
 export const FROM = { Kaha: 'Cash sa kaha', GCash: 'GCash ng gym', Owner: 'Sariling pera ng owner' }
 export const TYPE = { Membership: 'Membership fees', Class: 'Night class', DayRate: 'Walk-in / daily rate' }

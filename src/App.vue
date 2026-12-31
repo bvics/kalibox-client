@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, watchEffect
 import { useRoute, useRouter } from 'vue-router'
 import { useSession } from './stores/session'
 import { useAlerts } from './stores/alerts'
+import { endView } from './lib/api'
 import { updateReady, applyUpdate } from './lib/pwa'
 import { disablePush } from './lib/push'
 import Toasts from './components/Toasts.vue'
@@ -21,7 +22,9 @@ watchEffect(() => {
   document.documentElement.classList.toggle('dark-page', dark)
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#06090d' : '#0d6efd')
 })
-const groups = computed(() => (session.isStaff
+const groups = computed(() => (session.isSuper
+  ? [['Superadmin', [['/super/accounts', 'people', 'Mga account'], ['/super/usage', 'chart', 'Usage'], ['/super/log', 'records', 'Log']]]]
+  : session.isStaff
   ? [
       ['Front desk', [['/dashboard', 'home', 'Dashboard'], ['/desk', 'qr', 'Check-in'], ['/records', 'records', 'Payment records'], ['/members', 'people', 'Members', alerts.data.pendingRegistrations], ['/classes', 'calendar', 'Classes'], ['/topups', 'wallet', 'Load', alerts.data.pendingTopUps], ['/alerts', 'bell', 'Alerts', alerts.data.unread]]],
       ['Pera at staff', [['/cash', 'cash', 'Kaha'], ['/expenses', 'receipt', 'Gastos'], ['/attendance', 'badge', session.isOwner ? 'Attendance at payroll' : 'Attendance'], ['/reports', 'chart', 'Report'], ['/settings', 'gear', 'Settings']]]
@@ -40,6 +43,7 @@ onBeforeUnmount(router.beforeEach(() => { menu.value = false }))
 const dateText = () => new Date(`${todayKey()}T00:00:00Z`).toLocaleDateString('en-PH', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
 async function logout () {
   menu.value = false
+  if (session.viewer) return endView()
   // Huwag nang magpadala ng alerts sa device na naka-logout
   if (session.isStaff) await disablePush().catch(() => {})
   session.logout()
@@ -66,7 +70,7 @@ function openPopup () { const l = alerts.popup.link; alerts.popup = null; router
         <button type="button" class="btn-light relative size-10 shrink-0 text-xl" :aria-label="waiting ? `Buksan ang menu, ${waiting} naghihintay` : 'Buksan ang menu'" @click="menu = true"><BIcon name="list" /><span v-if="waiting" class="num absolute -top-1.5 -right-1.5 rounded-full bg-sun px-1.5 text-[11px] font-bold text-ink">{{ waiting }}</span></button>
         <div class="min-w-0 flex-1 leading-tight"><p class="truncate font-bold">{{ session.settings?.gymName }}</p><p class="truncate text-xs">Management System</p></div>
         <span class="hidden max-w-48 truncate rounded bg-white px-2 py-0.5 text-xs font-bold text-brand min-[360px]:block">{{ ROLE[session.user.role] }}</span>
-        <button type="button" class="btn-light size-10 shrink-0" aria-label="Mag-logout" @click="logout"><BIcon name="logout" /></button>
+        <button type="button" class="btn-light size-10 shrink-0" :aria-label="session.viewer ? 'Tapusin ang view' : 'Mag-logout'" @click="logout"><BIcon name="logout" /></button>
       </header>
       <div class="no-print hidden items-center justify-between gap-4 bg-panel px-8 py-3 shadow-sm lg:flex"><p class="truncate font-bold text-brand">{{ session.settings?.gymName }}</p><p class="shrink-0 text-sm text-soft">{{ dateText() }}</p></div>
       <main class="mx-auto max-w-6xl px-4 pt-4 pb-12 lg:px-8 lg:pt-6"><p class="no-print mb-3 text-sm text-soft lg:hidden">{{ dateText() }}</p><RouterView /></main>
@@ -78,4 +82,11 @@ function openPopup () { const l = alerts.popup.link; alerts.popup = null; router
     <p v-else role="status" class="text-soft">Binubuksan… Kung matagal na hindi nagamit, hanggang isang minuto ito.</p>
   </main>
   <RouterView v-else />
+
+  <div v-if="ready && session.viewer" class="no-print h-24 sm:h-14">
+    <div class="fixed inset-x-0 bottom-0 z-40 flex flex-wrap items-center justify-center gap-x-4 bg-sun px-4 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))] text-sm text-ink lg:left-58" role="region" aria-label="Pag-view ng superadmin">
+      <p class="min-w-0 wrap-anywhere">Tinitingnan mo bilang <strong>{{ session.user.name }}</strong> ({{ ROLE[session.user.role] }}). View lang.</p>
+      <button type="button" class="min-h-9 cursor-pointer font-semibold underline" @click="endView">Bumalik sa superadmin</button>
+    </div>
+  </div>
 </template>

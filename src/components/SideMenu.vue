@@ -29,8 +29,8 @@ const here = to => route.path === to || route.path.startsWith(`${to}/`)
       </template>
     </nav>
     <div class="border-t border-white/25 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-      <RouterLink to="/password" class="mb-2 flex min-h-9 items-center justify-center gap-2 text-sm hover:underline" @click="$emit('close')"><BIcon name="key" />Palitan ang password</RouterLink>
-      <button type="button" class="btn-light min-h-10 w-full text-sm" @click="$emit('logout')"><BIcon name="logout" />Mag-logout</button>
+      <RouterLink v-if="!session.viewer" to="/password" class="mb-2 flex min-h-9 items-center justify-center gap-2 text-sm hover:underline" @click="$emit('close')"><BIcon name="key" />Palitan ang password</RouterLink>
+      <button type="button" class="btn-light min-h-10 w-full text-sm" @click="$emit('logout')"><BIcon name="logout" />{{ session.viewer ? 'Tapusin ang view' : 'Mag-logout' }}</button>
     </div>
   </div>
 </template>
