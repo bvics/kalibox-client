@@ -9,6 +9,7 @@ import { disablePush } from './lib/push'
 import { dark, loadTheme } from './lib/theme'
 import Toasts from './components/Toasts.vue'
 import BIcon from './components/BIcon.vue'
+import GymPicture from './components/GymPicture.vue'
 import SideMenu from './components/SideMenu.vue'
 import { ROLE, todayKey } from './lib/format'
 import { helpLink } from './lib/guide'
@@ -30,7 +31,7 @@ const groups = computed(() => (session.isSuper
   ? [['Superadmin', [['/super/accounts', 'people', 'Mga account'], ['/super/usage', 'chart', 'Usage'], ['/super/log', 'records', 'Log'], ['/super/clear', 'trash', 'Linisin ang data']]]]
   : session.isStaff
   ? [
-      ['Front desk', [['/dashboard', 'home', 'Dashboard'], ['/desk', 'qr', 'Check-in'], ['/records', 'records', 'Payment records'], ['/members', 'people', 'Members', alerts.data.pendingRegistrations], ['/classes', 'calendar', 'Classes'], ['/topups', 'wallet', 'Load', alerts.data.pendingTopUps], ['/alerts', 'bell', 'Alerts', alerts.data.unread]]],
+      ['Front desk', [['/dashboard', 'home', 'Dashboard'], ['/desk', 'qr', 'Check-in', alerts.data.devices?.length], ['/records', 'records', 'Payment records'], ['/members', 'people', 'Members', alerts.data.pendingRegistrations], ['/classes', 'calendar', 'Classes'], ['/topups', 'wallet', 'Load', alerts.data.pendingTopUps], ['/alerts', 'bell', 'Alerts', alerts.data.unread]]],
       ['Pera at staff', [['/cash', 'cash', 'Kaha'], ['/expenses', 'receipt', 'Gastos'], ['/attendance', 'badge', session.isOwner ? 'Attendance at payroll' : 'Attendance'], ['/reports', 'chart', 'Report'], ...(session.isOwner ? [['/audit', 'history', 'Audit trail']] : []), ['/settings', 'gear', 'Settings'], ['/guide', 'help', 'Gabay']]]
     ]
   : [['Member', [['/pass', 'home', 'Dashboard'], ['/schedule', 'calendar', 'Classes'], ['/wallet', 'wallet', 'Wallet'], ['/guide', 'help', 'Gabay']]]]))
@@ -69,6 +70,8 @@ function openPopup () { const l = alerts.popup.link; alerts.popup = null; router
     <button class="grid size-10 cursor-pointer place-items-center" aria-label="Isara" @click="alerts.popup = null"><BIcon name="x" /></button>
   </div>
 
+  <!-- Dark theme: picture ng gym sa likod. Sapat ang patong para mabasa ang text kahit sa pinakamaliwanag na bahagi -->
+  <div v-if="ready && dark" class="gym-backdrop no-print pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh" aria-hidden="true"><GymPicture /><div class="absolute inset-0 bg-paper/85"></div></div>
   <div v-if="ready" class="lg:flex">
     <aside class="no-print hidden w-58 shrink-0 self-start lg:sticky lg:top-0 lg:block lg:h-dvh"><SideMenu :groups="groups" @logout="logout" /></aside>
     <div class="min-w-0 flex-1">

@@ -7,6 +7,7 @@ import { beep } from '../../lib/sound'
 import { useSession } from '../../stores/session'
 import { useAlerts } from '../../stores/alerts'
 import { useToast } from '../../stores/toast'
+import DeviceRequests from '../../components/DeviceRequests.vue'
 import DeskQr from '../../components/DeskQr.vue'
 import MemberPhoto from '../../components/MemberPhoto.vue'
 import QrScanner from '../../components/QrScanner.vue'
@@ -101,6 +102,7 @@ async function paid () {
         <li v-for="x in matches" :key="x._id"><button class="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 px-4 py-2 text-left hover:bg-raised" @click="scan({ memberId: x._id })"><span class="min-w-0"><span class="block break-words font-semibold">{{ x.name }}</span><span class="text-sm text-soft">{{ x.memberNo }}, {{ x.phone }}</span></span><StatusBadge :status="x.membership.status" /></button></li>
       </ul>
 
+      <DeviceRequests @in="d => { show(d, true); load().catch(() => {}) }" />
       <section v-if="result" ref="card" class="card scroll-my-24 mt-4 overflow-hidden" aria-live="assertive">
         <div :class="['flex flex-col gap-5 p-5 min-[480px]:flex-row min-[480px]:items-center', tone]">
           <MemberPhoto :path="`/members/${result.member._id}/photo`" :v="result.member.photo" :name="result.member.name" class="size-40 rounded-xl sm:size-52" />
@@ -113,6 +115,7 @@ async function paid () {
             <template v-else>Walang annual membership</template>
           </p>
           <p class="mt-1">{{ result.member.memberNo }}, {{ fmtTime(result.checkin.lastScanAt || result.checkin.createdAt) }}</p>
+          <p v-if="result.newDevice" class="mt-2 font-semibold">Bagong register na cellphone ({{ result.newDevice }}). Tiyaking siya ang nasa picture.</p>
           <RouterLink v-if="!result.member.photo" :to="`/members/${result.member._id}`" class="mt-2 inline-block py-1 font-semibold underline">Wala pang picture. Kunan sa profile</RouterLink>
           </div>
         </div>

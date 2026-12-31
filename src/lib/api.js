@@ -18,12 +18,24 @@ export function setToken (t) {
 export function startView (t) { sessionStorage.setItem(VIEW, t); location.assign('/') }
 export function endView () { sessionStorage.removeItem(VIEW); location.assign('/super/accounts') }
 
+// Pagkakakilanlan ng cellphone na ito. Hindi binubura sa logout: isang cellphone lang ang naka-register kada member
+const DEVICE = 'kalibox_device'
+export function deviceId () {
+  let id = localStorage.getItem(DEVICE)
+  if (!/^[a-f0-9]{32}$/.test(id || '')) {
+    id = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')
+    localStorage.setItem(DEVICE, id)
+  }
+  return id
+}
+
 let onUnauthorized = null
 export const setUnauthorizedHandler = fn => { onUnauthorized = fn }
 
 api.interceptors.request.use(c => {
   const t = getToken()
   if (t) c.headers.Authorization = `Bearer ${t}`
+  if (t || c.url === '/registrations') c.headers['X-Device'] = deviceId()
   return c
 })
 api.interceptors.response.use(r => {

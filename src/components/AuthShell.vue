@@ -3,9 +3,7 @@
 | Background, card, at footer ng login, setup, at unang pagpalit ng password.
 | Habang hindi pa `ready`: spinner lang, para makita ang buong background.
 */
-import landscape from '../assets/bg-landscape.webp'
-import landscapeLg from '../assets/bg-landscape-lg.webp'
-import portrait from '../assets/bg-portrait.webp'
+import GymPicture from './GymPicture.vue'
 defineProps({
   ready: { type: Boolean, default: true },
   message: { type: String, default: 'Kumokonekta sa server…' },
@@ -17,10 +15,7 @@ defineEmits(['shown', 'retry'])
 <template>
   <div class="auth-page relative isolate flex min-h-dvh flex-col">
     <div class="fixed inset-x-0 top-0 -z-10 h-lvh bg-ink">
-      <picture>
-        <source media="(orientation: landscape)" :srcset="`${landscape} 1920w, ${landscapeLg} 2688w`" sizes="100vw">
-        <img :src="portrait" alt="" class="size-full object-cover object-[50%_30%]" @load="$emit('shown')" @error="$emit('shown')">
-      </picture>
+      <GymPicture @shown="$emit('shown')" />
       <div class="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-ink to-transparent"></div>
     </div>
     <main class="flex flex-1 flex-col items-center justify-end px-4 pt-6 landscape:items-end landscape:justify-center landscape:px-[max(1rem,5vw)]">

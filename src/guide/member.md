@@ -31,9 +31,21 @@ Nakalimutan ang password? Pumunta sa front desk para bigyan ka ng bagong tempora
 3. Itapat ang camera sa QR na nakapaskil sa front desk.
 4. Lalabas ang picture at pangalan mo sa screen ng staff. Magbayad ng daily rate kung mayroon.
 
-Kung ayaw gumana ng camera, ipakita ang sarili mong QR sa staff. Huwag ipasa sa iba ang QR mo. Kung kumalat ito, magpagawa ng bago sa front desk.
+Kung ayaw gumana ng camera, ipakita ang sarili mong QR sa staff. Nagbabago ang QR, kaya hindi gagana ang screenshot.
 
 Isang check-in lang kada araw ang bilang, kahit ilang beses kang mag-scan.
+
+## Isang cellphone lang ang pang-check in
+
+Ang cellphone na ginamit mo sa pag-register, o sa unang check-in, ang naka-register sa account mo. Doon ka lang makakapag-check in, at doon lang lumalabas ang QR mo. Sa iisang browser o app ka rin mag-check in; bukod ang bilang ng iba.
+
+Nagpalit ng cellphone?
+
+1. Mag-login sa bagong cellphone.
+2. Pagdating sa gym, i-scan ang QR sa front desk. Lalabas ang **Ibang cellphone ang gamit mo**.
+3. Lumapit sa staff. Kapag na-verify ka, ililipat nila ang account mo sa bagong cellphone.
+
+Huwag ipahiram ang login mo. Makikita ng staff ang picture mo kapag may ibang gumamit nito.
 
 ## Tingnan ang membership mo
 

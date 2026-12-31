@@ -45,7 +45,23 @@ Mananatili sa screen ang huling nag-check in hanggang may sumunod. Pindutin ang 
 
 Kapag expired, regular rate ang sisingilin. Paalalahanan silang mag-renew. Lalabas din dito ang mga luma nilang hindi pa bayad.
 
+**"Bagong register na cellphone":** ngayon lang na-register ang cellphone sa account na ito. Tiyaking siya talaga ang nasa picture.
+
 **QR ng front desk:** pindutin ang button sa itaas para i-print ang QR na ipapaskil.
+
+## Ibang cellphone ang gamit ng member
+
+![Ibang cellphone](images/gabay-device.webp)
+
+Isang cellphone lang ang naka-register kada member. Kapag nag-scan siya gamit ang iba, hindi siya mache-check in. May lalabas na pulang card sa **Check-in**.
+
+Ikumpara ang picture sa taong kaharap mo, saka pumili:
+
+- **Oo, ilipat sa cellphone na ito:** nagpalit siya ng cellphone. Ito na ang gagamitin niya, at hindi na makakapag-check in ang luma.
+- **Oo, ngayon lang:** siya nga, pero hiram o pansamantala ang cellphone.
+- **Hindi, tanggihan:** hindi siya ang nasa picture.
+
+Tingnan din kung nakasulat na cellphone ito ng ibang member, o kung naka-check in na siya kanina. Senyales iyon na ipinahiram ang account. Nakatala sa audit trail ang bawat pasya.
 
 ## Walk-in
 
@@ -95,7 +111,8 @@ Dati nang member at may natitira pang membership? Huwag pindutin ang **Gawing me
 
 - **I-edit:** pangalan, mobile number, at notes. Staff at admin lang ang nakakakita ng notes.
 - **Palitan ang picture:** kumuha o pumili ng bago.
-- **Bagong QR:** gamitin kapag kumalat ang QR ng member. Hindi na gagana ang luma.
+- **Cellphone:** kung ano ang naka-register at mula kailan.
+- **Bagong QR:** papalitan agad ang QR ng member. Hindi na gagana ang luma.
 - **Reset password:** gagawa ng bagong temporary password na ibibigay mo sa member.
 - **I-deactivate:** hindi na siya makaka-login o makaka-check in. Pwedeng i-activate ulit.
 
@@ -187,6 +204,6 @@ Nasa **Report** ang buod ng araw: kita, load, gastos, kaha, at attendance. Pwede
 
 - **Matagal magbukas ang app:** maghintay ng hanggang isang minuto. Natutulog ang server kapag matagal na walang gumagamit.
 - **"Sarado na ang kaha":** ipabukas ulit sa admin.
-- **"Hindi kilala ang QR":** pinalitan na ang QR. Ipabukas sa member ang app niya para sa bago, o hanapin ang pangalan niya.
+- **"Luma na ang QR" o "Hindi kilala ang QR":** screenshot o pinalitan na ang QR. Ipabukas sa member ang app sa sarili niyang cellphone.
 - **May lumabas na "May bagong bersyon ang app":** pindutin ang **I-update**.
 - **Nakalimutan ang password mo:** ipa-reset sa admin.
