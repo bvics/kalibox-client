@@ -1,5 +1,5 @@
 <script setup>
-// Iisang picture ng gym: login, at likod ng mga page sa dark theme (kaya isang beses lang dina-download)
+// Iisang picture ng gym: login, at likod ng mga page (kaya isang beses lang dina-download)
 import landscape from '../assets/bg-landscape.webp'
 import landscapeLg from '../assets/bg-landscape-lg.webp'
 import portrait from '../assets/bg-portrait.webp'

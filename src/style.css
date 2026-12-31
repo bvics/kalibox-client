@@ -54,6 +54,9 @@ body { @apply font-sans text-fg antialiased; }
   html.dark .h1 { color: var(--text-color-brand); }
 }
 
+/* Light theme: pinaliwanag ang madilim na picture para hindi magmukhang abo ang page */
+.gym-light img { filter: brightness(3.2); }
+
 /* Login, registration at setup: madilim dahil sa background na picture */
 .auth-page {
   color-scheme: dark;

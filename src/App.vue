@@ -70,8 +70,8 @@ function openPopup () { const l = alerts.popup.link; alerts.popup = null; router
     <button class="grid size-10 cursor-pointer place-items-center" aria-label="Isara" @click="alerts.popup = null"><BIcon name="x" /></button>
   </div>
 
-  <!-- Dark theme: picture ng gym sa likod. Sapat ang patong para mabasa ang text kahit sa pinakamaliwanag na bahagi -->
-  <div v-if="ready && dark" class="gym-backdrop no-print pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh" aria-hidden="true"><GymPicture /><div class="absolute inset-0 bg-paper/85"></div></div>
+  <!-- Picture ng gym sa likod. Sapat ang patong para mabasa ang text kahit sa pinakamaliwanag na bahagi -->
+  <div v-if="ready" class="gym-backdrop no-print pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh" aria-hidden="true"><GymPicture :class="!dark && 'gym-light'" /><div :class="['absolute inset-0', dark ? 'bg-paper/85' : 'bg-paper/92']"></div></div>
   <div v-if="ready" class="lg:flex">
     <aside class="no-print hidden w-58 shrink-0 self-start lg:sticky lg:top-0 lg:block lg:h-dvh"><SideMenu :groups="groups" @logout="logout" /></aside>
     <div class="min-w-0 flex-1">
