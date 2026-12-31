@@ -43,7 +43,7 @@ const cards = computed(() => {
   return [
     ['Bilang ng bayad', t.payments], ['Cash', peso(t.Cash)], ['GCash', peso(t.GCash)], ['Wallet', peso(t.Wallet)],
     [`${TYPE.Membership} (${t.memberships})`, peso(t.Membership)], [TYPE.Class, peso(t.Class)], [TYPE.DayRate, peso(t.DayRate)], ['Wallet load, hindi pa kita', peso(t.loads)],
-    ['Nag-gym', t.visits.toLocaleString()], ['Walk-in', t.walkIns.toLocaleString()], ['Kulang sa kaha', peso(t.short)], ['Sobra sa kaha', peso(t.over)]
+    ['Nag-gym', t.visits.toLocaleString()], ['Walk-in', t.walkIns.toLocaleString()], ['Discount na ibinigay', peso(t.discounts)], ['Kulang sa kaha', peso(t.short)], ['Sobra sa kaha', peso(t.over)]
   ]
 })
 const bars = computed(() => r.value.rows.map(x => ({ date: props.yearly ? `${x.key}-01` : x.key, value: x.revenue })))

@@ -52,7 +52,7 @@ async function save () {
         <div v-else-if="canMark" class="flex flex-wrap gap-2">
           <span v-if="r.attended" class="self-center text-sm font-semibold text-rose">Hindi pa bayad</span>
           <button v-if="r.fee" class="btn btn-sm btn-mint" :disabled="busy === r._id" @click="quick(r, 'Cash')">{{ r.attended ? 'Bayad, cash' : 'Dumalo + cash' }}</button>
-          <button v-if="r.fee" class="btn btn-sm" @click="pay = { title: `${c.title}: ${r.member.name}`, amount: r.fee, url: `/classes/signups/${r._id}/attend`, balance: r.member.walletBalance }">GCash / Wallet</button>
+          <button v-if="r.fee" class="btn btn-sm" @click="pay = { title: `${c.title}: ${r.member.name}`, amount: r.fee, url: `/classes/signups/${r._id}/attend`, balance: r.member.walletBalance }">GCash / Wallet / Discount</button>
           <button v-if="!r.attended" class="btn btn-sm" :disabled="busy === r._id" @click="attendOnly(r)">{{ r.fee ? 'Dumalo, bayad mamaya' : 'Dumalo' }}</button>
           <button v-else class="btn btn-sm" :disabled="busy === r._id" @click="undo(r)">Hindi dumalo</button>
           <button v-if="!r.attended" class="btn btn-sm" aria-label="Tanggalin" @click="remove(r)"><BIcon name="x" /></button>

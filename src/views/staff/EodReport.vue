@@ -4,6 +4,8 @@ import { onMounted, ref, watch } from 'vue'
 import { api, errMsg } from '../../lib/api'
 import { peso, fmtDate, fmtTime, todayKey, TYPE, FROM, variance } from '../../lib/format'
 import { cashLines, contactLine, exportExcel, exportPdf } from '../../lib/report'
+import PaymentActions from '../../components/PaymentActions.vue'
+import PaymentNotes from '../../components/PaymentNotes.vue'
 import { useSession } from '../../stores/session'
 import { useToast } from '../../stores/toast'
 const session = useSession(); const toast = useToast()
@@ -25,7 +27,7 @@ const print = () => window.print()
     <div class="card mt-6 overflow-x-auto" tabindex="0" role="region" aria-label="Talaan"><table class="table num"><thead><tr><th>Kita</th><th class="!text-right">Cash</th><th class="!text-right">GCash</th><th class="!text-right">Wallet</th><th class="!text-right">Total</th></tr></thead><tbody><tr v-for="x in r.revenue" :key="x.type"><td class="min-w-40">{{ TYPE[x.type] }} <span class="text-soft">({{ x.count }})</span></td><td class="text-right">{{ peso(x.Cash) }}</td><td class="text-right">{{ peso(x.GCash) }}</td><td class="text-right">{{ peso(x.Wallet) }}</td><td class="text-right font-semibold">{{ peso(x.total) }}</td></tr></tbody></table></div>
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
       <section class="card p-5"><h2 class="h2">Pera na natanggap</h2>
-        <dl class="num mt-3 grid grid-cols-[1fr_auto] gap-y-2"><dt>Cash na bayad</dt><dd class="text-right font-semibold">{{ peso(r.cash.sales) }}</dd><dt>Cash na load</dt><dd class="text-right font-semibold">{{ peso(r.cash.loads) }}</dd><dt>Pumasok sa GCash</dt><dd class="text-right font-semibold">{{ peso(r.gcashReceived) }}</dd><dt class="text-soft">Kasama rito ang wallet load ({{ r.topUps.count }})</dt><dd class="text-right text-soft">{{ peso(r.topUps.total) }}</dd><dt v-if="r.voided.count" class="text-soft">Mga na-void ({{ r.voided.count }})</dt><dd v-if="r.voided.count" class="text-right text-soft">{{ peso(r.voided.total) }}</dd></dl>
+        <dl class="num mt-3 grid grid-cols-[1fr_auto] gap-y-2"><dt>Cash na bayad</dt><dd class="text-right font-semibold">{{ peso(r.cash.sales) }}</dd><dt>Cash na load</dt><dd class="text-right font-semibold">{{ peso(r.cash.loads) }}</dd><dt>Pumasok sa GCash</dt><dd class="text-right font-semibold">{{ peso(r.gcashReceived) }}</dd><dt class="text-soft">Kasama rito ang wallet load ({{ r.topUps.count }})</dt><dd class="text-right text-soft">{{ peso(r.topUps.total) }}</dd><dt v-if="r.discounts.count" class="text-soft">Discount na ibinigay ({{ r.discounts.count }})</dt><dd v-if="r.discounts.count" class="text-right text-soft">{{ peso(r.discounts.total) }}</dd><dt v-if="r.voided.count" class="text-soft">Mga na-void ({{ r.voided.count }})</dt><dd v-if="r.voided.count" class="text-right text-soft">{{ peso(r.voided.total) }}</dd></dl>
         <p class="mt-3 text-sm text-soft">Hindi pa kita ang wallet load. Nagiging kita ito kapag ginamit ng member. Laman ngayon ng lahat ng wallet: {{ peso(r.walletHeld) }}.</p>
       </section>
       <section class="card p-5"><h2 class="h2">Attendance</h2>
@@ -46,6 +48,6 @@ const print = () => window.print()
       </section>
     </div>
     <section v-if="r.unpaid.length" class="mt-6 rounded-xl border border-rose bg-panel p-5"><h2 class="h2">Hindi pa bayad</h2><ul class="num mt-2"><li v-for="(u, i) in r.unpaid" :key="i" class="flex justify-between gap-3 py-1"><span>{{ u.name }}, {{ u.what }}</span><span>{{ peso(u.amount) }}</span></li></ul></section>
-    <section v-if="r.payments.length" class="mt-8"><h2 class="h2">Lahat ng bayad</h2><div class="card mt-3 overflow-x-auto" tabindex="0" role="region" aria-label="Talaan"><table class="table num"><thead><tr><th>Oras</th><th>Pangalan</th><th>Detalye</th><th>Bayad</th><th class="!text-right">Halaga</th></tr></thead><tbody><tr v-for="p in r.payments" :key="p._id"><td class="whitespace-nowrap text-soft">{{ fmtTime(p.at) }}</td><td>{{ p.name }}</td><td class="min-w-44">{{ p.description }}</td><td>{{ p.method }}</td><td class="text-right">{{ peso(p.amount) }}</td></tr></tbody></table></div></section>
+    <section v-if="r.payments.length" class="mt-8"><h2 class="h2">Lahat ng bayad</h2><div class="card mt-3 overflow-x-auto" tabindex="0" role="region" aria-label="Talaan"><table class="table num"><thead><tr><th>Oras</th><th>Pangalan</th><th>Detalye</th><th>Bayad</th><th class="!text-right">Halaga</th></tr></thead><tbody><tr v-for="p in r.payments" :key="p._id"><td class="whitespace-nowrap text-soft">{{ fmtTime(p.at) }}</td><td>{{ p.name }}<PaymentActions v-if="session.isOwner" :p="p" class="no-print !flex" @done="load" /></td><td class="min-w-44">{{ p.description }}<PaymentNotes :p="p" /></td><td>{{ p.method }}</td><td class="text-right">{{ peso(p.amount) }}</td></tr></tbody></table></div></section>
   </template>
 </template>

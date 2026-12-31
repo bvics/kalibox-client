@@ -13,7 +13,8 @@ const n = c => c / 100
 const summary = r => [
   ['Kabuuang kita', n(r.totalRevenue)],
   ['Wallet load na natanggap (hindi kita)', n(r.topUps.total)],
-  ['Pumasok sa GCash', n(r.gcashReceived)]
+  ['Pumasok sa GCash', n(r.gcashReceived)],
+  ...(r.discounts.count ? [['Discount na ibinigay', n(r.discounts.total)]] : [])
 ]
 export const cashLines = r => [
   ['Opening cash', r.cash.opening], ['Cash na bayad', r.cash.sales], ['Cash na load', r.cash.loads], ['Cash in', r.cash.cashIn],
@@ -51,9 +52,9 @@ export function exportExcel (r, gym) {
     {
       name: 'Mga Bayad',
       freeze: true,
-      cols: [{ width: 12 }, { width: 26 }, { width: 22 }, { width: 34 }, { width: 10 }, { width: 14 }, { width: 18 }],
-      rows: [['Oras', 'Pangalan', 'Uri', 'Detalye', 'Bayad', 'Halaga', 'Staff'].map(h),
-        ...r.payments.map(x => [fmtTime(x.at), x.name, TYPE[x.type], x.description, x.method, p(n(x.amount)), x.staffName])]
+      cols: [{ width: 12 }, { width: 26 }, { width: 22 }, { width: 34 }, { width: 10 }, { width: 14 }, { width: 18 }, { width: 12 }, { width: 24 }],
+      rows: [['Oras', 'Pangalan', 'Uri', 'Detalye', 'Bayad', 'Halaga', 'Staff', 'Discount', 'Dahilan ng discount'].map(h),
+        ...r.payments.map(x => [fmtTime(x.at), x.name, TYPE[x.type], x.description, x.method, p(n(x.amount)), x.staffName, ...(x.discount ? [p(n(x.discount)), x.discountReason] : [])])]
     }
   ]), `EOD-${r.date}.xlsx`)
 }
@@ -77,7 +78,7 @@ export async function exportPdf (r, gym) {
   table(['Attendance', 'Bilang'], attendance(r), [1])
   if (r.attendance.classes.length) table(['Class', 'Naka-sign up', 'Dumalo'], r.attendance.classes.map(c => [c.title, c.signedUp, c.attended]), [1, 2])
   if (r.unpaid.length) table(['Hindi pa bayad', 'Para sa', 'Halaga'], r.unpaid.map(u => [u.name, u.what, m(n(u.amount))]), [2])
-  if (r.payments.length) table(['Oras', 'Pangalan', 'Uri', 'Bayad', 'Halaga', 'Staff'], r.payments.map(x => [fmtTime(x.at), x.name, TYPE[x.type], x.method, m(n(x.amount)), x.staffName]), [4])
+  if (r.payments.length) table(['Oras', 'Pangalan', 'Uri', 'Bayad', 'Halaga', 'Staff'], r.payments.map(x => [fmtTime(x.at), x.name, `${TYPE[x.type]}${x.discount ? `\nDiscount ${m(n(x.discount))}: ${x.discountReason}` : ''}`, x.method, m(n(x.amount)), x.staffName]), [4])
   doc.save(`EOD-${r.date}.pdf`)
 }
 
@@ -121,7 +122,7 @@ export const PERIOD_COLS = [['revenue', 'Kita'], ['expenses', 'Gastos'], ['net',
 export const average = x => ({ ...x, ...Object.fromEntries(PERIOD_COLS.map(([f]) => [f, x.openDays ? (f === 'visits' ? x[f] / x.openDays : Math.round(x[f] / x.openDays)) : 0])) })
 const breakdown = t => [
   ['Cash', t.Cash], ['GCash', t.GCash], ['Wallet', t.Wallet], [TYPE.Membership, t.Membership], [TYPE.Class, t.Class], [TYPE.DayRate, t.DayRate],
-  ['Wallet load (hindi pa kita)', t.loads], ['Kulang sa kaha', t.short], ['Sobra sa kaha', t.over]
+  ['Wallet load (hindi pa kita)', t.loads], ['Discount na ibinigay', t.discounts], ['Kulang sa kaha', t.short], ['Sobra sa kaha', t.over]
 ]
 const counts = t => [['Bilang ng bayad', t.payments], ['Membership na nabayaran', t.memberships], ['Nag-gym', t.visits], ['Walk-in', t.walkIns], ['Araw na bukas', t.openDays]]
 const rowName = (r, k) => (r.by === 'month' ? fmtDate(`${k}-01`, { month: 'long', year: 'numeric' }) : fmtDate(k, { weekday: 'short', month: 'short', day: 'numeric' }))

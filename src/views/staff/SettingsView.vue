@@ -11,13 +11,13 @@ import RateFields from '../../components/RateFields.vue'
 import TempPassword from '../../components/TempPassword.vue'
 const session = useSession(); const toast = useToast()
 const s = session.settings
-const f = ref({ ...s, membershipFee: fromCents(s.membershipFee), regularDayRate: fromCents(s.regularDayRate), memberDayRate: fromCents(s.memberDayRate) })
+const f = ref({ ...s, staffDiscountMax: s.staffDiscountMax ?? 0, membershipFee: fromCents(s.membershipFee), regularDayRate: fromCents(s.regularDayRate), memberDayRate: fromCents(s.memberDayRate) })
 const push = ref(''); const staff = ref([]); const n = ref({ name: '', login: '', password: '' }); const temp = ref(null); const busy = ref(false)
 const PUSH = { on: 'Naka-on sa device na ito.', off: 'Naka-off sa device na ito.', denied: 'Naka-block ang notifications. Payagan ito sa settings ng browser.', unsupported: 'Hindi suportado rito. Sa iPhone, i-Add to Home Screen muna ang app at doon buksan.', 'no-sw': 'Gumagana lang ito sa naka-deploy na app.' }
 const loadStaff = async () => { if (session.isOwner) staff.value = (await api.get('/staff')).data }
 onMounted(async () => { push.value = await pushState(); loadStaff().catch(e => toast.error(errMsg(e))) })
 async function run (fn, ok) { busy.value = true; try { await fn(); if (ok) toast.success(ok) } catch (e) { toast.error(e.response || e.isAxiosError ? errMsg(e) : e.message) } finally { busy.value = false } }
-const save = () => run(async () => { const v = f.value; session.settings = (await api.put('/settings', { ...v, expiringDays: Number(v.expiringDays), membershipFee: toCents(v.membershipFee), regularDayRate: toCents(v.regularDayRate), memberDayRate: toCents(v.memberDayRate) })).data }, 'Na-save ang settings.')
+const save = () => run(async () => { const v = f.value; session.settings = (await api.put('/settings', { ...v, expiringDays: Number(v.expiringDays), staffDiscountMax: Number(v.staffDiscountMax), membershipFee: toCents(v.membershipFee), regularDayRate: toCents(v.regularDayRate), memberDayRate: toCents(v.memberDayRate) })).data }, 'Na-save ang settings.')
 const togglePush = () => run(async () => { try { await (push.value === 'on' ? disablePush() : enablePush()) } finally { push.value = await pushState() } })
 const addStaff = () => run(async () => { await api.post('/staff', n.value); n.value = { name: '', login: '', password: '' }; await loadStaff() }, 'Naidagdag ang staff.')
 const qrImg = ref(''); const qrError = ref('')
@@ -44,7 +44,11 @@ const reset = u => { if (confirm(`I-reset ang password ni ${u.name}?`)) run(asyn
         <label><span class="label">Contact number</span><input v-model="f.contactNumber" class="input" inputmode="tel" maxlength="30"></label>
       </div>
       <RateFields v-model="f" />
-      <label class="sm:max-w-60"><span class="label">Paalala bago mag-expire (araw)</span><input v-model="f.expiringDays" type="number" min="1" max="90" class="input" required></label>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label><span class="label">Paalala bago mag-expire (araw)</span><input v-model="f.expiringDays" type="number" min="1" max="90" class="input" required></label>
+        <label><span class="label">Pinakamalaking discount ng staff (%)</span><input v-model="f.staffDiscountMax" type="number" min="0" max="100" class="input" aria-describedby="disc-help" required></label>
+      </div>
+      <p id="disc-help" class="text-sm text-soft">Kapag 0, admin lang ang makakapagbigay ng discount. Walang limit ang admin.</p>
       <p class="text-sm text-soft">Ang bagong presyo ay para lang sa mga susunod na check-in.</p>
       <h2 class="h2 mt-4">GCash na pagbabayaran</h2>
       <p class="text-sm text-soft">Ipinapakita sa members kapag nagpapa-load, at sa front desk kapag GCash ang bayad.</p>
