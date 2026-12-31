@@ -50,7 +50,7 @@ async function remove (e) {
   </template>
   <Modal v-if="f" :title="f._id ? 'I-edit ang gastos' : 'Bagong gastos'" @close="f = null">
     <form class="grid gap-4" @submit.prevent="save">
-      <label><span class="label">Para saan</span><input v-model="f.description" class="input" maxlength="120" placeholder="Hal. Bayad sa kuryente, Setyembre" required></label>
+      <label><span class="label">Para saan</span><input v-model="f.description" class="input" maxlength="120" placeholder="Hal. Kuryente, Setyembre" required></label>
       <label><span class="label">Category</span><select v-model="f.category" class="input" required><option value="" disabled>Pumili</option><option v-for="c in d.categories" :key="c">{{ c }}</option></select></label>
       <label><span class="label">Halaga (₱)</span><input v-model="f.amount" class="input" inputmode="decimal" required></label>
       <label><span class="label">Galing sa</span><select v-model="f.paidFrom" class="input"><option v-for="(l, k) in FROM" :key="k" :value="k">{{ l }}</option></select></label>

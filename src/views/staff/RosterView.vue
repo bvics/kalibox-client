@@ -10,16 +10,20 @@ import PayModal from '../../components/PayModal.vue'
 import StatusBadge from '../../components/StatusBadge.vue'
 import BIcon from '../../components/BIcon.vue'
 const route = useRoute(); const toast = useToast()
-const d = ref(null); const error = ref(''); const busy = ref(''); const pay = ref(null); const q = ref(''); const found = ref([]); const f = ref(null); const formError = ref('')
+const d = ref(null); const error = ref(''); const busy = ref(new Set()); const pay = ref(null); const q = ref(''); const found = ref([]); const f = ref(null); const formError = ref('')
 const c = computed(() => d.value?.gymClass)
 const canMark = computed(() => c.value && c.value.status === 'Scheduled' && c.value.date <= todayKey())
 const url = `/classes/${route.params.id}`
 async function load () { try { d.value = (await api.get(url)).data } catch (e) { error.value = errMsg(e) } }
 onMounted(load)
-async function act (key, fn, ok) {
-  if (busy.value) return
-  busy.value = key
-  try { await fn(); if (ok) toast.success(ok); await load(); useAlerts().refresh() } catch (e) { toast.error(errMsg(e)) } finally { busy.value = '' }
+// Nakapila ang mga pindot: walang nawawala kahit sunod-sunod na minamarkahan ang iba't ibang member
+let queue = Promise.resolve()
+function act (key, fn, ok) {
+  if (busy.value.has(key)) return
+  busy.value.add(key)
+  queue = queue.then(async () => {
+    try { await fn(); if (ok) toast.success(ok); await load(); useAlerts().refresh() } catch (e) { toast.error(errMsg(e)) } finally { busy.value.delete(key) }
+  })
 }
 const quick = (r, method) => act(r._id, () => api.post(`/classes/signups/${r._id}/attend`, { method }), method ? `Bayad si ${r.member.name}.` : '')
 const attendOnly = r => quick(r)
@@ -46,15 +50,15 @@ async function save () {
     <p v-if="!d.roster.length" class="mt-6 text-soft">Wala pang naka-sign up.</p>
     <ul v-else class="card mt-6 divide-y divide-line">
       <li v-for="r in d.roster" :key="r._id" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-3">
-        <div class="min-w-0 flex-1 basis-48"><RouterLink :to="`/members/${r.member._id}`" class="block truncate font-semibold hover:underline">{{ r.member.name }}</RouterLink><p class="text-sm text-soft"><span class="num">{{ peso(r.fee) }}</span> <StatusBadge class="ml-1" :status="r.membership.status" /></p></div>
+        <div class="min-w-0 flex-1 basis-48"><RouterLink :to="`/members/${r.member._id}`" class="block break-words font-semibold hover:underline">{{ r.member.name }}</RouterLink><p class="text-sm text-soft"><span class="num">{{ peso(r.fee) }}</span> <StatusBadge class="ml-1" :status="r.membership.status" /></p></div>
         <p v-if="r.payment" class="flex items-center gap-2 text-sm font-semibold text-mint"><BIcon name="check" />Dumalo, bayad ({{ payMethod(r.payment) }})</p>
         <p v-else-if="r.attended && !r.fee" class="flex items-center gap-2 text-sm font-semibold text-mint"><BIcon name="check" />Dumalo, libre</p>
         <div v-else-if="canMark" class="flex flex-wrap gap-2">
           <span v-if="r.attended" class="self-center text-sm font-semibold text-rose">Hindi pa bayad</span>
-          <button v-if="r.fee" class="btn btn-sm btn-mint" :disabled="busy === r._id" @click="quick(r, 'Cash')">{{ r.attended ? 'Bayad, cash' : 'Dumalo + cash' }}</button>
+          <button v-if="r.fee" class="btn btn-sm btn-mint" :disabled="busy.has(r._id)" @click="quick(r, 'Cash')">{{ r.attended ? 'Bayad, cash' : 'Dumalo + cash' }}</button>
           <button v-if="r.fee" class="btn btn-sm" @click="pay = { title: `${c.title}: ${r.member.name}`, amount: r.fee, url: `/classes/signups/${r._id}/attend`, balance: r.member.walletBalance }">GCash / Hati / Wallet / Discount</button>
-          <button v-if="!r.attended" class="btn btn-sm" :disabled="busy === r._id" @click="attendOnly(r)">{{ r.fee ? 'Dumalo, bayad mamaya' : 'Dumalo' }}</button>
-          <button v-else class="btn btn-sm" :disabled="busy === r._id" @click="undo(r)">Hindi dumalo</button>
+          <button v-if="!r.attended" class="btn btn-sm" :disabled="busy.has(r._id)" @click="attendOnly(r)">{{ r.fee ? 'Dumalo, bayad mamaya' : 'Dumalo' }}</button>
+          <button v-else class="btn btn-sm" :disabled="busy.has(r._id)" @click="undo(r)">Hindi dumalo</button>
           <button v-if="!r.attended" class="btn btn-sm" aria-label="Tanggalin" @click="remove(r)"><BIcon name="x" /></button>
         </div>
         <button v-else class="btn btn-sm" @click="remove(r)">Tanggalin</button>

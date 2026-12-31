@@ -69,7 +69,7 @@ const print = () => window.print()
       <div class="mt-5 grid gap-3 sm:grid-cols-3">
         <div v-for="[l, v, c] in [['Kita', r.totals.revenue, ''], ['Gastos', r.totals.expenses, ''], ['Neto', r.totals.net, r.totals.net < 0 ? 'text-rose' : 'text-mint']]" :key="l" class="card p-4"><p class="text-sm text-soft">{{ l }}</p><p :class="['num mt-1 text-2xl font-bold wrap-anywhere', c]">{{ signed(v) }}</p></div>
       </div>
-      <div class="card mt-4 max-h-[75vh] overflow-auto print:max-h-none" tabindex="0" role="region" :aria-label="`Talaan ng ${title}`">
+      <div class="card mt-4 overflow-x-auto" tabindex="0" role="region" :aria-label="`Talaan ng ${title}`">
         <table class="num table period">
           <thead><tr><th>{{ yearly ? 'Buwan' : 'Petsa' }}</th><th v-if="yearly" class="!text-right">Araw na bukas</th><th v-for="[f, l] in PERIOD_COLS" :key="f" class="!text-right">{{ l }}</th></tr></thead>
           <tbody><tr v-for="x in rows" :key="x.key" :class="!x.openDays && !x.expenses && 'text-soft'"><th scope="row">{{ yearly ? monthName(x.key) : fmtDate(x.key, { weekday: 'short', month: 'short', day: 'numeric' }) }}</th><td v-if="yearly" class="text-right">{{ x.openDays }}</td><td v-for="[f] in PERIOD_COLS" :key="f" :class="['text-right', (x.openDays || x.expenses) && tone(f, x[f])]">{{ show(f, x[f]) }}</td></tr></tbody>

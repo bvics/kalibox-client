@@ -30,7 +30,7 @@ async function doReset () {
   <template v-if="d">
     <section v-for="[title, rows] in [['Admin at staff', d.staff], ['Members', d.members]]" :key="title" class="mt-6">
       <h2 class="h2">{{ title }}</h2>
-      <template v-if="rows === d.members"><label class="mt-2 block max-w-md"><span class="label">Hanapin</span><input v-model="q" type="search" class="input" placeholder="Pangalan, mobile, o member number" autocomplete="off"></label><p v-if="d.memberCount > rows.length" class="mt-2 text-sm text-soft">Unang {{ rows.length }} sa {{ d.memberCount }}. Maghanap para sa iba.</p></template>
+      <template v-if="rows === d.members"><label class="mt-2 block max-w-md"><span class="label">Hanapin</span><input v-model="q" type="search" class="input" placeholder="Pangalan, mobile, o KB no." autocomplete="off"></label><p v-if="d.memberCount > rows.length" class="mt-2 text-sm text-soft">Unang {{ rows.length }} sa {{ d.memberCount }}. Maghanap para sa iba.</p></template>
       <p v-if="!rows.length" class="mt-3 text-soft">{{ q ? 'Walang tumugma.' : 'Wala pang account.' }}</p>
       <ul v-else class="card mt-3 divide-y divide-line">
         <li v-for="u in rows" :key="u._id" class="flex flex-wrap items-center justify-between gap-3 p-4">

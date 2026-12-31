@@ -38,7 +38,7 @@ const days = computed(() => {
     <label><span class="label">Hanggang</span><input v-model="f.to" type="date" class="input" :max="todayKey()"></label>
     <label><span class="label">Uri</span><select v-model="f.kind" class="input"><option value="">Lahat</option><option v-for="(l, k) in KINDS" :key="k" :value="k">{{ l }}</option></select></label>
     <label><span class="label">Sino</span><select v-model="f.by" class="input"><option value="">Lahat</option><option value="Staff">Lahat ng staff</option><option value="Owner">Lahat ng admin</option><option v-for="p in d?.people || []" :key="p._id" :value="p._id">{{ p.name }} ({{ ROLE[p.role] }})</option></select></label>
-    <label class="col-span-2 lg:col-span-1"><span class="label">Hanapin</span><input v-model="f.q" type="search" class="input" placeholder="Pangalan, halaga, o dahilan" autocomplete="off"></label>
+    <label class="col-span-2 lg:col-span-1"><span class="label">Hanapin</span><input v-model="f.q" type="search" class="input" placeholder="Pangalan o dahilan" autocomplete="off"></label>
     <button type="button" class="btn col-span-2 lg:col-span-1" @click="today">Ngayong araw</button>
   </div>
   <p v-if="error" class="mt-6 text-rose" role="alert">{{ error }}</p>

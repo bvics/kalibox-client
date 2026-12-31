@@ -34,7 +34,7 @@ async function save () {
     <h2 class="h2">{{ fmtDay(date) }}</h2>
     <ul class="card mt-3 divide-y divide-line overflow-hidden"><li v-for="c in items" :key="c._id"><RouterLink :to="`/classes/${c._id}`" class="grid grid-cols-[1fr_auto] items-center gap-4 px-4 py-3 hover:bg-raised sm:grid-cols-[9rem_1fr_auto]">
       <span class="num hidden text-soft sm:block">{{ fmtHour(c.startTime) }}</span>
-      <span class="min-w-0"><span :class="['block truncate font-semibold', c.status === 'Cancelled' && 'line-through']">{{ c.title }}</span><span class="text-sm text-soft"><span class="sm:hidden">{{ fmtHour(c.startTime) }}. </span>{{ c.coach }} {{ peso(c.regularFee) }}, member {{ peso(c.memberFee) }}</span></span>
+      <span class="min-w-0"><span :class="['block break-words font-semibold', c.status === 'Cancelled' && 'line-through']">{{ c.title }}</span><span class="text-sm text-soft"><span class="sm:hidden">{{ fmtHour(c.startTime) }}. </span>{{ c.coach }} {{ peso(c.regularFee) }}, member {{ peso(c.memberFee) }}</span></span>
       <span v-if="c.status === 'Cancelled'" class="text-sm font-semibold text-rose">Cancelled</span>
       <span v-else :class="['num font-display text-2xl font-bold', c.booked >= c.capacity && 'text-sun']">{{ c.booked }}/{{ c.capacity }}</span>
     </RouterLink></li></ul>

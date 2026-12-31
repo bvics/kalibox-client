@@ -155,7 +155,7 @@ function openHistory () { history.value = { from: `${todayKey().slice(0, 7)}-01`
   <Modal v-if="count" :title="count.close ? 'Bilangin at isara' : 'Bilangin ang kaha'" @close="count = null">
     <form class="grid gap-4" @submit.prevent="saveCount">
       <button type="button" class="btn btn-sm justify-self-start" @click="count.byBill = !count.byBill">{{ count.byBill ? 'Kabuuan na lang ang ilagay' : 'Bilangin kada pera' }}</button>
-      <div v-if="count.byBill" class="grid grid-cols-2 gap-x-4 gap-y-2">
+      <div v-if="count.byBill" class="grid min-[340px]:grid-cols-2 gap-x-4 gap-y-2">
         <label v-for="v in d.denominations" :key="v" class="flex items-center gap-2"><span class="num w-14 shrink-0 text-right text-sm font-semibold">{{ v < 100 ? '25¢' : `₱${(v / 100).toLocaleString()}` }}</span><input v-model="count.pcs[v]" class="input num" inputmode="numeric" placeholder="0"></label>
       </div>
       <label v-else><span class="label">Kabuuang nabilang (₱)</span><input v-model="count.total" class="input num !text-2xl font-bold" inputmode="decimal"></label>
@@ -166,7 +166,7 @@ function openHistory () { history.value = { from: `${todayKey().slice(0, 7)}-01`
     </form>
   </Modal>
   <Modal v-if="history" title="History ng kaha" @close="history = null">
-    <div class="grid grid-cols-2 gap-3"><label><span class="label">Mula</span><input v-model="history.from" type="date" class="input" @change="loadHistory"></label><label><span class="label">Hanggang</span><input v-model="history.to" type="date" class="input" :max="todayKey()" @change="loadHistory"></label></div>
+    <div class="grid min-[340px]:grid-cols-2 gap-3"><label><span class="label">Mula</span><input v-model="history.from" type="date" class="input" @change="loadHistory"></label><label><span class="label">Hanggang</span><input v-model="history.to" type="date" class="input" :max="todayKey()" @change="loadHistory"></label></div>
     <p v-if="history.rows && !history.rows.length" class="mt-4 text-soft">Walang record sa saklaw na ito.</p>
     <ul v-if="history.rows?.length" class="mt-3 divide-y divide-line"><li v-for="h in history.rows" :key="h._id"><button class="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 py-2 text-left hover:underline" @click="date = h._id; history = null"><span>{{ fmtDate(h._id) }}<span v-if="h.closing" class="num block text-sm text-soft">Nabilang {{ peso(h.closing.counted) }}</span></span><span :class="['num text-right text-sm font-semibold', h.closing ? variance(h.closing.variance)[1] : 'text-sun']">{{ h.closing ? variance(h.closing.variance)[0] : 'Hindi naisara' }}</span></button></li></ul>
   </Modal>

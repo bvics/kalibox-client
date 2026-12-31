@@ -3,7 +3,7 @@ import { onMounted, ref } from 'vue'
 import { api, errMsg } from '../../lib/api'
 import { ROLE, fmtStamp } from '../../lib/format'
 import BIcon from '../../components/BIcon.vue'
-const TEXT = { View: 'Nag-view bilang', ResetPassword: 'Ni-reset ang password ni', AdminCreate: 'Gumawa ng admin account:', AdminReset: 'Ni-reset ang password ng admin na si', AdminOff: 'Dineactivate ang admin na si', AdminOn: 'In-activate ang admin na si' }
+const TEXT = { View: 'Nag-view bilang', ResetPassword: 'Ni-reset ang password ni', AdminCreate: 'Gumawa ng admin account:', AdminReset: 'Ni-reset ang password ng admin na si', AdminOff: 'Dineactivate ang admin na si', AdminOn: 'In-activate ang admin na si', ClearData: 'Nilinis ang data:' }
 const rows = ref(null); const error = ref('')
 onMounted(async () => { try { rows.value = (await api.get('/super/log')).data } catch (e) { error.value = errMsg(e) } })
 </script>

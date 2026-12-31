@@ -44,16 +44,20 @@ onMounted(() => { load().catch(e => toast.error(errMsg(e))); poll() })
 onBeforeUnmount(() => { gone = true; clearTimeout(timer) })
 async function open (id) { try { show((await api.get(`/checkins/${id}/card`)).data); nextTick(() => card.value?.scrollIntoView({ block: 'nearest' })) } catch (e) { toast.error(errMsg(e)) } }
 
-async function scan (body) {
-  if (busy.value) return
-  busy.value = true
-  try {
-    if (body.memberId) alerts.handled(body.memberId)
-    const { data } = await api.post('/checkins/scan', body)
-    matches.value = []; code.value = ''
-    show(data, true)
-    load()
-  } catch (e) { beep('warn'); toast.error(errMsg(e)) } finally { busy.value = false }
+// Nakapila ang mga scan: kahit magkasunod agad ang dalawang member, parehong naitatala
+let queue = Promise.resolve(); const waiting = new Set()
+function scan (body) {
+  const key = body.code || body.memberId
+  if (waiting.has(key)) return
+  waiting.add(key); busy.value = true; code.value = ''; matches.value = []
+  queue = queue.then(async () => {
+    try {
+      if (body.memberId) alerts.handled(body.memberId)
+      const { data } = await api.post('/checkins/scan', body)
+      show(data, true)
+      load().catch(() => {})
+    } catch (e) { beep('warn'); toast.error(errMsg(e)) } finally { waiting.delete(key); busy.value = waiting.size > 0 }
+  })
 }
 // Gumagana rin sa USB scanner: nagta-type ito ng code tapos Enter
 async function submit () {
@@ -88,13 +92,13 @@ async function paid () {
   <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
     <div class="min-w-0">
       <form class="flex flex-wrap gap-2 sm:flex-nowrap" @submit.prevent="submit">
-        <label class="min-w-0 basis-full sm:flex-1 sm:basis-0"><span class="sr-only">QR, member number, pangalan o mobile number</span><input v-model="code" class="input" placeholder="I-scan ang QR o hanapin ang pangalan" autofocus autocomplete="off"></label>
-        <button class="btn btn-brand flex-1 sm:flex-none" :disabled="busy">Check in</button>
+        <label class="min-w-0 basis-full sm:flex-1 sm:basis-0"><span class="sr-only">QR, member number, pangalan o mobile number</span><input v-model="code" class="input" placeholder="I-scan ang QR o pangalan" autofocus autocomplete="off"></label>
+        <button class="btn btn-brand flex-1 sm:flex-none">Check in</button>
         <button type="button" class="btn flex-1 sm:flex-none" :aria-pressed="camera" @click="camera = !camera">{{ camera ? 'Isara' : 'Camera' }}</button>
       </form>
       <div v-if="camera" class="mt-3 max-w-sm"><QrScanner :paused="busy || !!pay" @code="v => scan({ code: v })" /></div>
       <ul v-if="matches.length" class="card mt-2 divide-y divide-line overflow-hidden">
-        <li v-for="x in matches" :key="x._id"><button class="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 px-4 py-2 text-left hover:bg-raised" @click="scan({ memberId: x._id })"><span class="min-w-0"><span class="block truncate font-semibold">{{ x.name }}</span><span class="text-sm text-soft">{{ x.memberNo }}, {{ x.phone }}</span></span><StatusBadge :status="x.membership.status" /></button></li>
+        <li v-for="x in matches" :key="x._id"><button class="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 px-4 py-2 text-left hover:bg-raised" @click="scan({ memberId: x._id })"><span class="min-w-0"><span class="block break-words font-semibold">{{ x.name }}</span><span class="text-sm text-soft">{{ x.memberNo }}, {{ x.phone }}</span></span><StatusBadge :status="x.membership.status" /></button></li>
       </ul>
 
       <section v-if="result" ref="card" class="card scroll-my-24 mt-4 overflow-hidden" aria-live="assertive">
@@ -115,7 +119,7 @@ async function paid () {
         <div class="p-5">
           <p class="text-sm text-soft">{{ result.already ? 'Naka-check in na kanina ngayong araw' : 'Naitala ang attendance' }}. Wallet: <span class="num text-fg">{{ peso(result.member.walletBalance) }}</span></p>
           <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <p><span class="num font-display text-3xl font-bold">{{ peso(result.checkin.rate) }}</span> <span class="text-sm text-soft">{{ m.active ? 'member rate' : 'regular rate' }}</span></p>
+            <p><span class="num font-display text-3xl font-bold">{{ peso(result.checkin.rate) }}</span> <span class="text-sm text-soft">{{ ['Active', 'Expiring'].includes(result.checkin.status) ? 'member rate' : 'regular rate' }}</span></p>
             <p v-if="result.checkin.payment" class="font-semibold text-mint">Bayad na ({{ payMethod(result.checkin.payment) }})</p>
             <button v-else-if="result.checkin.rate" class="btn btn-mint" @click="payRate">Singilin</button>
           </div>
@@ -134,8 +138,8 @@ async function paid () {
       <p v-if="!today.length" class="mt-2 text-soft">Wala pa. Lalabas dito ang bawat scan at walk-in.</p>
       <ul v-else class="card mt-3 divide-y divide-line">
         <li v-for="c in today" :key="c._id" class="flex items-center justify-between gap-3 px-4 py-3">
-          <div class="min-w-0"><button v-if="c.kind === 'Member'" class="block min-h-8 max-w-full cursor-pointer truncate text-left font-semibold hover:underline" :aria-label="`Ipakita si ${c.name}`" @click="open(c._id)">{{ c.name }}</button><p v-else class="truncate font-semibold">{{ c.name }}</p><p class="text-sm text-soft">{{ fmtTime(c.createdAt) }} <StatusBadge class="ml-1" :status="c.status" /></p></div>
-          <span v-if="c.payment" class="num shrink-0 text-right text-sm text-mint">{{ peso(c.payment.amount) }} <template v-if="c.payment.method !== 'Split'">{{ c.payment.method }}</template><span v-else class="block text-soft">{{ payMethod(c.payment) }}</span></span>
+          <div class="min-w-0"><button v-if="c.kind === 'Member'" class="block min-h-8 max-w-full cursor-pointer break-words text-left font-semibold hover:underline" :aria-label="`Ipakita si ${c.name}`" @click="open(c._id)">{{ c.name }}</button><p v-else class="break-words font-semibold">{{ c.name }}</p><p class="text-sm text-soft">{{ fmtTime(c.createdAt) }} <StatusBadge class="ml-1" :status="c.status" /></p></div>
+          <span v-if="c.payment" class="num max-w-[45%] shrink-0 text-right text-sm text-mint">{{ peso(c.payment.amount) }} <template v-if="c.payment.method !== 'Split'">{{ c.payment.method }}</template><span v-else class="block text-soft">{{ payMethod(c.payment) }}</span></span>
           <button v-else-if="c.rate" class="btn btn-sm num shrink-0" @click="payRow(c)">Singilin {{ peso(c.rate) }}</button>
         </li>
       </ul>

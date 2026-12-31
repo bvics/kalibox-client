@@ -27,7 +27,8 @@ import eye from 'bootstrap-icons/icons/eye.svg?raw'
 import eyeOff from 'bootstrap-icons/icons/eye-slash.svg?raw'
 import moon from 'bootstrap-icons/icons/moon-stars-fill.svg?raw'
 import sun from 'bootstrap-icons/icons/sun-fill.svg?raw'
-const ICONS = { moon, sun, person, history, eye, eyeOff, records, printer, pencil, trash, cash, receipt, badge, home, list, qr, people, calendar, wallet, bell, chart, gear, logout, x, back, warning, check, key }
+import help from 'bootstrap-icons/icons/question-circle.svg?raw'
+const ICONS = { help, moon, sun, person, history, eye, eyeOff, records, printer, pencil, trash, cash, receipt, badge, home, list, qr, people, calendar, wallet, bell, chart, gear, logout, x, back, warning, check, key }
 </script>
 <script setup>
 defineProps({ name: { type: String, required: true } })

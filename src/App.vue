@@ -11,6 +11,7 @@ import Toasts from './components/Toasts.vue'
 import BIcon from './components/BIcon.vue'
 import SideMenu from './components/SideMenu.vue'
 import { ROLE, todayKey } from './lib/format'
+import { helpLink } from './lib/guide'
 
 const session = useSession()
 const alerts = useAlerts()
@@ -26,13 +27,15 @@ watchEffect(() => {
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', auth ? '#06090d' : '#0d6efd')
 })
 const groups = computed(() => (session.isSuper
-  ? [['Superadmin', [['/super/accounts', 'people', 'Mga account'], ['/super/usage', 'chart', 'Usage'], ['/super/log', 'records', 'Log']]]]
+  ? [['Superadmin', [['/super/accounts', 'people', 'Mga account'], ['/super/usage', 'chart', 'Usage'], ['/super/log', 'records', 'Log'], ['/super/clear', 'trash', 'Linisin ang data']]]]
   : session.isStaff
   ? [
       ['Front desk', [['/dashboard', 'home', 'Dashboard'], ['/desk', 'qr', 'Check-in'], ['/records', 'records', 'Payment records'], ['/members', 'people', 'Members', alerts.data.pendingRegistrations], ['/classes', 'calendar', 'Classes'], ['/topups', 'wallet', 'Load', alerts.data.pendingTopUps], ['/alerts', 'bell', 'Alerts', alerts.data.unread]]],
-      ['Pera at staff', [['/cash', 'cash', 'Kaha'], ['/expenses', 'receipt', 'Gastos'], ['/attendance', 'badge', session.isOwner ? 'Attendance at payroll' : 'Attendance'], ['/reports', 'chart', 'Report'], ...(session.isOwner ? [['/audit', 'history', 'Audit trail']] : []), ['/settings', 'gear', 'Settings']]]
+      ['Pera at staff', [['/cash', 'cash', 'Kaha'], ['/expenses', 'receipt', 'Gastos'], ['/attendance', 'badge', session.isOwner ? 'Attendance at payroll' : 'Attendance'], ['/reports', 'chart', 'Report'], ...(session.isOwner ? [['/audit', 'history', 'Audit trail']] : []), ['/settings', 'gear', 'Settings'], ['/guide', 'help', 'Gabay']]]
     ]
-  : [['Member', [['/pass', 'home', 'Dashboard'], ['/schedule', 'calendar', 'Classes'], ['/wallet', 'wallet', 'Wallet']]]]))
+  : [['Member', [['/pass', 'home', 'Dashboard'], ['/schedule', 'calendar', 'Classes'], ['/wallet', 'wallet', 'Wallet'], ['/guide', 'help', 'Gabay']]]]))
+// "Paano ito?": diretso sa paksa ng page na nakabukas
+const help = computed(() => (session.isSuper || route.path.startsWith('/guide') ? '' : helpLink(session.user?.role, route)))
 const waiting = computed(() => groups.value.flatMap(g => g[1]).reduce((t, n) => t + (n[3] || 0), 0))
 watch(() => ready.value && session.isStaff, on => (on ? alerts.start() : alerts.stop()), { immediate: true })
 // Drawer sa phone at tablet. Native dialog: kusang may focus trap at Esc
@@ -75,8 +78,8 @@ function openPopup () { const l = alerts.popup.link; alerts.popup = null; router
         <span class="hidden max-w-48 truncate rounded bg-white px-2 py-0.5 text-xs font-bold text-brand-dark min-[360px]:block">{{ ROLE[session.user.role] }}</span>
         <button type="button" class="btn-light size-10 shrink-0" :aria-label="session.viewer ? 'Tapusin ang view' : 'Mag-logout'" @click="logout"><BIcon name="logout" /></button>
       </header>
-      <div class="no-print hidden items-center justify-between gap-4 bg-panel px-8 py-3 shadow-sm lg:flex"><p class="truncate font-bold text-brand">{{ session.settings?.gymName }}</p><p class="shrink-0 text-sm text-soft">{{ dateText() }}</p></div>
-      <main class="mx-auto max-w-6xl px-4 pt-4 pb-12 lg:px-8 lg:pt-6"><p class="no-print mb-3 text-sm text-soft lg:hidden">{{ dateText() }}</p><RouterView /></main>
+      <div class="no-print hidden items-center justify-between gap-4 bg-panel px-8 py-3 shadow-sm lg:flex"><p class="truncate font-bold text-brand">{{ session.settings?.gymName }}</p><p class="flex shrink-0 items-center gap-5 text-sm text-soft"><RouterLink v-if="help" :to="help" class="flex items-center gap-1.5 text-brand hover:underline"><BIcon name="help" />Paano ito?</RouterLink>{{ dateText() }}</p></div>
+      <main class="mx-auto max-w-6xl px-4 pt-4 pb-12 lg:px-8 lg:pt-6"><p class="no-print mb-3 flex items-center justify-between gap-3 text-sm text-soft lg:hidden">{{ dateText() }}<RouterLink v-if="help" :to="help" class="flex min-h-8 shrink-0 items-center gap-1.5 text-brand"><BIcon name="help" />Paano ito?</RouterLink></p><RouterView /></main>
     </div>
     <dialog v-if="menu" ref="drawer" aria-label="Menu" class="drawer no-print m-0 h-dvh max-h-none w-[260px] max-w-[85vw] shadow-lg backdrop:bg-black/40" @close="menu = false" @click.self="menu = false"><SideMenu closable :groups="groups" @close="menu = false" @logout="logout" /></dialog>
   </div>

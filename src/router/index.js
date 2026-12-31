@@ -13,6 +13,7 @@ const router = createRouter({
     { path: '/register', component: () => import('../views/RegisterView.vue'), meta: { open: true } },
     { path: '/setup', component: () => import('../views/SetupView.vue'), meta: { open: true } },
     { path: '/password', component: () => import('../views/PasswordView.vue') },
+    { path: '/guide/:topic?', component: () => import('../views/GuideView.vue'), beforeEnter: () => (useSession().isSuper ? '/' : true) },
     { path: '/dashboard', component: () => import('../views/staff/DashboardView.vue'), meta: staff },
     { path: '/desk', component: () => import('../views/staff/DeskView.vue'), meta: staff },
     { path: '/records', component: () => import('../views/staff/RecordsView.vue'), meta: staff },
@@ -35,6 +36,7 @@ const router = createRouter({
     { path: '/super/accounts', component: () => import('../views/super/AccountsView.vue'), meta: sup },
     { path: '/super/usage', component: () => import('../views/super/UsageView.vue'), meta: sup },
     { path: '/super/log', component: () => import('../views/super/LogView.vue'), meta: sup },
+    { path: '/super/clear', component: () => import('../views/super/ClearView.vue'), meta: sup },
     { path: '/:x(.*)*', redirect: '/' }
   ]
 })
