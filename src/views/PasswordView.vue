@@ -1,4 +1,5 @@
 <script setup>
+import PasswordInput from '../components/PasswordInput.vue'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, errMsg } from '../lib/api'
@@ -20,9 +21,9 @@ async function save () {
   <form class="mx-auto w-full max-w-sm" @submit.prevent="save">
     <h1 class="h1">Palitan ang password</h1>
     <p v-if="first" class="mt-2 text-sm text-soft">Gumawa ng sarili mong password bago magpatuloy.</p>
-    <label class="mt-6 block"><span class="label">{{ first ? 'Temporary password' : 'Kasalukuyang password' }}</span><input v-model="f.current" type="password" class="input" autocomplete="current-password" required></label>
-    <label class="mt-4 block"><span class="label">Bagong password ({{ min }} pataas)</span><input v-model="f.next" type="password" class="input" autocomplete="new-password" :minlength="min" required></label>
-    <label class="mt-4 block"><span class="label">Ulitin ang bagong password</span><input v-model="f.again" type="password" class="input" autocomplete="new-password" required></label>
+    <PasswordInput v-model="f.current" :label="first ? 'Temporary password' : 'Kasalukuyang password'" class="mt-6" autocomplete="current-password" />
+    <PasswordInput v-model="f.next" :label="`Bagong password (${min} pataas)`" class="mt-4" autocomplete="new-password" :minlength="min" />
+    <PasswordInput v-model="f.again" label="Ulitin ang bagong password" class="mt-4" autocomplete="new-password" />
     <p v-if="error" class="mt-4 text-sm text-rose" role="alert">{{ error }}</p>
     <button class="btn btn-brand mt-6 w-full" :disabled="busy">I-save</button>
   </form>

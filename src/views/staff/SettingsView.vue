@@ -1,4 +1,5 @@
 <script setup>
+import PasswordInput from '../../components/PasswordInput.vue'
 import BIcon from '../../components/BIcon.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { api, errMsg } from '../../lib/api'
@@ -74,7 +75,7 @@ const reset = u => { if (confirm(`I-reset ang password ni ${u.name}?`)) run(asyn
     </form>
     <section class="card mt-6 p-5"><h2 class="h2">Mga admin at staff</h2>
       <ul class="mt-3 divide-y divide-line"><li v-for="u in staff" :key="u._id" class="flex flex-wrap items-center justify-between gap-2 py-3"><span>{{ u.name }} <span class="text-soft">{{ u.login }}, {{ ROLE[u.role] }}</span> <span v-if="!u.isActive" class="text-rose">(deactivated)</span></span><span v-if="u._id === session.user._id" class="text-sm text-soft">Ikaw ito. <RouterLink to="/password" class="inline-block py-1 text-brand underline">Palitan ang password</RouterLink></span><span v-else class="flex gap-2"><button class="btn btn-sm" @click="reset(u)">Reset password</button><button class="btn btn-sm" @click="toggle(u)">{{ u.isActive ? 'I-deactivate' : 'I-activate' }}</button></span></li></ul>
-      <form class="mt-4 grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[8rem_1fr_1fr_1fr_auto]" @submit.prevent="addStaff"><label><span class="label">Uri ng account</span><select v-model="n.role" class="input"><option value="Staff">Staff</option><option value="Owner">Admin</option></select></label><label><span class="label">Pangalan</span><input v-model="n.name" class="input" autocomplete="off" required></label><label><span class="label">Username</span><input v-model="n.login" class="input" autocomplete="off" autocapitalize="none" required></label><label><span class="label">Temporary password</span><input v-model="n.password" class="input" autocomplete="off" minlength="8" required></label><button class="btn" :disabled="busy">Idagdag</button></form>
+      <form class="mt-4 grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[8rem_1fr_1fr_1fr_auto]" @submit.prevent="addStaff"><label><span class="label">Uri ng account</span><select v-model="n.role" class="input"><option value="Staff">Staff</option><option value="Owner">Admin</option></select></label><label><span class="label">Pangalan</span><input v-model="n.name" class="input" autocomplete="off" required></label><label><span class="label">Username</span><input v-model="n.login" class="input" autocomplete="off" autocapitalize="none" required></label><PasswordInput v-model="n.password" label="Temporary password" autocomplete="new-password" minlength="8" /><button class="btn" :disabled="busy">Idagdag</button></form>
       <p v-if="n.role === 'Owner'" class="mt-3 rounded-lg bg-sun p-3 text-sm text-ink" role="status">Kapantay mo ang bagong admin: makikita niya ang kita, sahod, at lahat ng reports, at kaya niyang i-reset ang password mo o i-deactivate ang account mo. Ibigay lang ito sa lubos mong pinagkakatiwalaan.</p>
     </section>
   </template>

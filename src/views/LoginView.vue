@@ -4,6 +4,7 @@ const INTRO_MS = 4000
 let introDone = false
 </script>
 <script setup>
+import PasswordInput from '../components/PasswordInput.vue'
 import { onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, errMsg } from '../lib/api'
@@ -49,7 +50,7 @@ async function submit () {
     <form @submit.prevent="submit">
       <h1 class="font-display text-3xl leading-none font-bold">Welcome sa {{ gym.gymName }}</h1>
       <label class="mt-5 block"><span class="label">Mobile number o username</span><input v-model="login" class="input" autocomplete="username" autocapitalize="none" required></label>
-      <label class="mt-3 block"><span class="label">Password</span><input v-model="password" type="password" class="input" autocomplete="current-password" required></label>
+      <PasswordInput v-model="password" label="Password" class="mt-3" autocomplete="current-password" />
       <p v-if="error" class="mt-3 text-sm text-rose" role="alert">{{ error }}</p>
       <button class="btn btn-brand mt-5 w-full" :disabled="busy">{{ busy ? 'Sandali…' : 'Mag-login' }}</button>
       <p class="mt-3 text-center text-sm text-soft">Wala pang account? <RouterLink to="/register" class="inline-block py-1 font-semibold text-brand underline">Mag-register</RouterLink><br>Nakalimutan ang password? Pumunta sa front desk.</p>

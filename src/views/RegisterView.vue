@@ -1,4 +1,5 @@
 <script setup>
+import PasswordInput from '../components/PasswordInput.vue'
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, errMsg } from '../lib/api'
@@ -32,8 +33,8 @@ async function save () {
       <h1 class="font-display text-3xl leading-none font-bold">Mag-register</h1>
       <label class="mt-5 block"><span class="label">Buong pangalan</span><input v-model="f.name" class="input" autocomplete="name" maxlength="80" required></label>
       <label class="mt-3 block"><span class="label">Mobile number (ito ang pang-login mo)</span><input v-model="f.phone" class="input" type="tel" autocomplete="username" placeholder="09XXXXXXXXX" required></label>
-      <label class="mt-3 block"><span class="label">Password (8 pataas)</span><input v-model="f.password" type="password" class="input" autocomplete="new-password" minlength="8" required></label>
-      <label class="mt-3 block"><span class="label">Ulitin ang password</span><input v-model="f.again" type="password" class="input" autocomplete="new-password" required></label>
+      <PasswordInput v-model="f.password" label="Password (8 pataas)" class="mt-3" autocomplete="new-password" minlength="8" />
+      <PasswordInput v-model="f.again" label="Ulitin ang password" class="mt-3" autocomplete="new-password" />
       <p v-if="error" class="mt-3 text-sm text-rose" role="alert">{{ error }}</p>
       <button class="btn btn-brand mt-5 w-full" :disabled="busy">{{ busy ? 'Sandali…' : 'Mag-register' }}</button>
       <p class="mt-3 text-center text-sm text-soft">May account na? <RouterLink to="/login" class="inline-block py-1 font-semibold text-brand underline">Mag-login</RouterLink></p>

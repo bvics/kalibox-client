@@ -60,6 +60,7 @@ body { @apply font-sans text-fg antialiased; }
   .btn-sm { @apply min-h-9 px-3 py-1 text-[13px]; }
   .input { @apply min-h-11 w-full min-w-0 rounded-lg border border-line bg-field px-3 py-2 text-base outline-none placeholder:text-soft/70 focus:border-brand sm:text-sm; }
   .input[type=time], .input[type=date] { @apply px-2; }
+  .input::-ms-reveal { display: none; } /* may sariling mata ang Edge; iisa lang dapat */
   .label { @apply mb-1 block text-sm text-soft; }
   .card { @apply rounded-2xl bg-panel shadow-sm; }
   /* Login at setup: parang LED ng gym ang gilid */

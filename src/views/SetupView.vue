@@ -1,4 +1,5 @@
 <script setup>
+import PasswordInput from '../components/PasswordInput.vue'
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, errMsg } from '../lib/api'
@@ -39,9 +40,9 @@ async function save () {
       <div class="grid gap-4 sm:grid-cols-2">
         <label class="sm:col-span-2"><span class="label">Pangalan</span><input v-model="f.name" class="input" autocomplete="name" required></label>
         <label><span class="label">Username</span><input v-model="f.login" class="input" autocomplete="username" autocapitalize="none" required></label>
-        <label><span class="label">Password (8 pataas)</span><input v-model="f.password" type="password" class="input" autocomplete="new-password" minlength="8" required></label>
+        <PasswordInput v-model="f.password" label="Password (8 pataas)" autocomplete="new-password" minlength="8" />
       </div>
-      <label v-if="needsKey"><span class="label">Setup key (nasa environment ng server)</span><input v-model="f.setupKey" type="password" class="input" autocomplete="off" required></label>
+      <PasswordInput v-if="needsKey" v-model="f.setupKey" label="Setup key (nasa environment ng server)" autocomplete="off" />
       <p v-if="error" class="text-sm text-rose" role="alert">{{ error }}</p>
       <button class="btn btn-brand mt-2" :disabled="busy">Simulan</button>
     </form>
