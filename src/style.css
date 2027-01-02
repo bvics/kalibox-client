@@ -63,6 +63,7 @@ body { @apply font-sans text-fg antialiased; }
   font-family: 'Barlow', ui-sans-serif, system-ui, sans-serif;
   --color-brand: #00b1ff; /* kulay ng KALIBOX */
   color: #fff;
+  --color-panel: #10171f;
   --color-raised: #1b2530;
   --color-field: #1b2530;
   --color-line: #2c3a48;

@@ -185,6 +185,15 @@ On the right of each row:
 
 Every edit and void needs a reason. Admins can see who did it.
 
+## Install the app
+
+1. Open the app's link in **Chrome** (Android or computer) or **Safari** (iPhone).
+2. Press **Install app** on the login page or in the menu.
+3. Press **Install**. On iPhone, follow the steps shown: **Share**, **Add to Home Screen**, then **Add**.
+4. Open KALIBOX from your Home Screen.
+
+Opened the link from Messenger or Facebook? It cannot be installed there. Press the three dots and open it in your browser first.
+
 ## Receipt printer
 
 ![Printer setup](images/gabay-printer.webp)

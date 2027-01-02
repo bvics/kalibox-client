@@ -10,6 +10,7 @@ import { useRouter } from 'vue-router'
 import { api, errMsg } from '../lib/api'
 import { useSession } from '../stores/session'
 import AuthShell from '../components/AuthShell.vue'
+import InstallLink from '../components/InstallLink.vue'
 import GymContact from '../components/GymContact.vue'
 const router = useRouter(); const session = useSession()
 const login = ref(''); const password = ref(''); const error = ref(''); const busy = ref(false)
@@ -54,6 +55,7 @@ async function submit () {
       <p v-if="error" class="mt-3 text-sm text-rose" role="alert">{{ error }}</p>
       <button class="btn btn-brand mt-5 w-full" :disabled="busy">{{ busy ? 'One moment…' : 'Log in' }}</button>
       <p class="mt-3 text-center text-sm text-soft">No account yet? <RouterLink to="/register" class="inline-block py-1 font-semibold text-brand underline">Register</RouterLink><br>Forgot your password? Go to the front desk.</p>
+      <InstallLink />
       <GymContact class="mt-4 border-t border-line pt-3" :gym="gym" />
     </form>
   </AuthShell>

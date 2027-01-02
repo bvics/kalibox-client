@@ -4,7 +4,7 @@
 */
 const TEXT = import.meta.glob('../guide/*.md', { query: '?raw', import: 'default' })
 const IMAGES = import.meta.glob('../guide/images/*.webp', { query: '?url', import: 'default', eager: true })
-const PHONE = /gabay-(login|register|member-(pass|menu|classes|load))\.webp$/ // kuha sa cellphone
+const PHONE = /gabay-(install|login|register|member-(pass|menu|classes|load))\.webp$/ // kuha sa cellphone
 
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const plain = s => s.replace(/\*\*/g, '')

@@ -6,9 +6,11 @@ import { useAlerts } from './stores/alerts'
 import { endView } from './lib/api'
 import { updateReady, applyUpdate } from './lib/pwa'
 import { disablePush } from './lib/push'
+import { installOpen } from './lib/install'
 import { dark, loadTheme } from './lib/theme'
 import Toasts from './components/Toasts.vue'
 import BIcon from './components/BIcon.vue'
+import InstallGuide from './components/InstallGuide.vue'
 import GymPicture from './components/GymPicture.vue'
 import SideMenu from './components/SideMenu.vue'
 import { ROLE, todayKey } from './lib/format'
@@ -63,6 +65,7 @@ function openPopup () { const l = alerts.popup.link; alerts.popup = null; router
 
 <template>
   <Toasts />
+  <InstallGuide v-if="installOpen" :class="!ready && 'auth-page'" />
   <div v-if="updateReady" class="no-print flex items-center justify-center gap-3 bg-sun px-4 py-2 text-sm font-semibold text-ink">
     A new version of the app is available. <button class="cursor-pointer underline" @click="applyUpdate">Update</button>
   </div>

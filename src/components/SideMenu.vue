@@ -3,6 +3,7 @@
 import { useRoute } from 'vue-router'
 import { useSession } from '../stores/session'
 import { ROLE } from '../lib/format'
+import { canInstall, install } from '../lib/install'
 import { dark, toggleTheme } from '../lib/theme'
 import BIcon from './BIcon.vue'
 defineProps({ groups: { type: Array, required: true }, closable: Boolean })
@@ -30,6 +31,7 @@ const here = to => route.path === to || route.path.startsWith(`${to}/`)
       </template>
     </nav>
     <div class="border-t border-white/25 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <button v-if="canInstall" type="button" class="btn-light mb-2 min-h-10 w-full text-sm" @click="$emit('close'); install()"><BIcon name="download" />Install app</button>
       <div class="mb-2 flex justify-around gap-2 text-sm">
         <button type="button" class="flex min-h-9 cursor-pointer items-center gap-1.5 hover:underline" @click="toggleTheme(session.user._id)"><BIcon :name="dark ? 'sun' : 'moon'" />{{ dark ? 'Light theme' : 'Dark theme' }}</button>
         <RouterLink v-if="!session.viewer" to="/password" class="flex min-h-9 items-center gap-1.5 hover:underline" aria-label="Change password" title="Change password" @click="$emit('close')"><BIcon name="key" />Password</RouterLink>

@@ -4,6 +4,7 @@ import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, errMsg } from '../lib/api'
 import PhotoInput from '../components/PhotoInput.vue'
+import InstallLink from '../components/InstallLink.vue'
 import AuthShell from '../components/AuthShell.vue'
 const router = useRouter()
 // Galing sa login: nakakonekta na sa server, kaya lalabas agad ang card
@@ -41,6 +42,7 @@ async function save () {
       <p v-if="error" class="mt-3 text-sm text-rose" role="alert">{{ error }}</p>
       <button class="btn btn-brand mt-5 w-full" :disabled="busy">{{ busy ? 'One moment…' : 'Register' }}</button>
       <p class="mt-3 text-center text-sm text-soft">Already have an account? <RouterLink to="/login" class="inline-block py-1 font-semibold text-brand underline">Log in</RouterLink></p>
+      <InstallLink />
     </form>
   </AuthShell>
 </template>

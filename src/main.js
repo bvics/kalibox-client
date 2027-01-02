@@ -16,6 +16,7 @@ import { setUnauthorizedHandler } from './lib/api'
 import { useSession } from './stores/session'
 import { useToast } from './stores/toast'
 import { registerServiceWorker } from './lib/pwa'
+import './lib/install' // maaga, para masalo ang install prompt ng browser
 
 const app = createApp(App)
 app.use(createPinia())

@@ -1,6 +1,21 @@
 # Member Guide
 
-For KALIBOX members. The app runs in your phone's browser; there is nothing to download.
+For KALIBOX members. The app runs in your phone's browser, and you can install it without an app store.
+
+## Install the app
+
+![Install on iPhone](images/gabay-install.webp)
+
+1. Open the app's link in **Chrome** (Android or computer) or **Safari** (iPhone).
+2. Press **Install app** on the login page or in the menu.
+3. Press **Install**. On iPhone, follow the steps shown: **Share**, **Add to Home Screen**, then **Add**.
+4. Open KALIBOX from your Home Screen.
+
+Opened the link from Messenger or Facebook? It cannot be installed there. Press the three dots and open it in your browser first.
+
+**On iPhone, install it before you register.** The installed app counts as a separate device from Safari. If you already registered in Safari, staff will need to approve the app once at the front desk.
+
+No **Install app** button? It is already installed, or your browser does not support it.
 
 ## Create an account
 
