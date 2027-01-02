@@ -27,10 +27,12 @@ When every step is done, press **Finish setup**. It disappears from the menu, bu
 ![Settings](images/gabay-settings.webp)
 
 1. Open **Settings** and enter the gym name, address, and contact number.
-2. Check the prices: **Annual membership**, then the **Member** and **Non-member** price for daily, student daily, monthly, and student monthly. A member is someone whose annual membership is active. If daily visits are free for members, set their daily rate to **0**.
+2. Check the prices: **Annual membership, first year**, **Membership renewal**, then the **Member** and **Non-member** price for daily, student daily, monthly, and student monthly. A member is someone whose annual membership is active. If daily visits are free for members, set their daily rate to **0**.
 3. In **Reminder before expiration**, enter how many days before expiration the warning should appear.
 4. In **Maximum staff discount**, enter the limit in %. If it is **0**, only admins can give discounts.
 5. Press **Save**.
+
+The first-year price is for people who have never been members. Everyone else pays the renewal price, even if their membership expired long ago.
 
 New prices only apply to future check-ins. Past payments do not change.
 
@@ -80,7 +82,7 @@ For people who paid for a membership before the gym started using the app:
 
 If they registered on their own, open their profile, press **Edit**, and enter the date there.
 
-No payment is recorded, so this is not counted as income. When they renew, 1 year is added to this date if it has not passed yet.
+No payment is recorded, so this is not counted as income. When they renew, they pay the renewal price, and 1 year is added to this date if it has not passed yet.
 
 Only an admin can set these. Each date can no longer be changed once the member pays for it in the app.
 

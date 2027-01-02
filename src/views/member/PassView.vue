@@ -66,9 +66,9 @@ onBeforeUnmount(() => { gone = true; clearTimeout(timer); document.removeEventLi
         <span v-else-if="m.monthlyUntil" class="block">Monthly plan expired on {{ fmtDate(m.monthlyUntil) }}.</span>
         <template v-if="m.monthly && !m.active"><span class="text-base font-normal">{{ m.status === 'None' ? 'No annual membership' : `Annual membership expired on ${fmtDate(m.validUntil)}` }}</span></template>
         <template v-else-if="m.status === 'Active'">{{ m.monthlyUntil ? 'Annual membership until' : 'Active until' }} {{ fmtDate(m.validUntil) }}</template>
-        <template v-else-if="m.status === 'Expiring'">{{ m.daysLeft ? `${m.daysLeft} ${m.daysLeft === 1 ? 'day' : 'days'} left` : 'Last day' }}. Renew at the front desk.</template>
-        <template v-else-if="m.status === 'Expired'">Expired on {{ fmtDate(m.validUntil) }}. Renew to get the member rate.</template>
-        <template v-else>You have no annual membership yet. {{ peso(session.settings.membershipFee) }} for 1 year.</template>
+        <template v-else-if="m.status === 'Expiring'">{{ m.daysLeft ? `${m.daysLeft} ${m.daysLeft === 1 ? 'day' : 'days'} left` : 'Last day' }}. Renew at the front desk for {{ peso(d.member.membershipPrice) }}.</template>
+        <template v-else-if="m.status === 'Expired'">Expired on {{ fmtDate(m.validUntil) }}. Renew for {{ peso(d.member.membershipPrice) }} to get the member rate.</template>
+        <template v-else>You have no annual membership yet. {{ peso(d.member.membershipPrice) }} for the first year.</template>
       </p>
     </article>
     <p v-if="svg" class="mt-3 text-center text-sm text-soft">If your camera does not work, show this QR at the front desk. It changes regularly, so a screenshot will not work.</p>

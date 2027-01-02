@@ -74,6 +74,8 @@ Your Dashboard shows how long your membership is valid. It lasts 1 year from the
 
 If you have a monthly plan, its date appears there too. It lasts 1 month and covers your daily visits and all classes.
 
+The first year and the renewal have different prices. Your Dashboard shows the renewal price when your membership is about to expire or has expired.
+
 Pay and renew at the front desk. Once your membership expires, you pay the non-member rates. Students should show their school ID to the staff to get the student rate.
 
 ## Join a class

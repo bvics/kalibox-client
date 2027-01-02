@@ -89,6 +89,8 @@ If they are joining a class, also add them to it. See **Classes** below.
 
 In Check-in or the member's profile, press **Make a member** or **Renew annual**, then accept the payment. 1 year is added. Any remaining time is kept.
 
+The first year and the renewal have different prices. The button shows the right one: first-year price for new members, renewal price for anyone who has been a member before, even if it already expired.
+
 ## Monthly plan
 
 In Check-in or the member's profile, press **Start monthly** or **Renew monthly**, then accept the payment. 1 month is added, and any remaining time is kept.

@@ -73,7 +73,7 @@ async function submit () {
   } catch (e) { toast.error(errMsg(e)) }
 }
 const payRate = () => { pay.value = { title: `Daily rate of ${result.value.member.name}`, amount: result.value.checkin.rate, url: `/checkins/${result.value.checkin._id}/pay`, balance: result.value.member.walletBalance } }
-const payFee = () => { pay.value = { title: `Membership of ${result.value.member.name}`, amount: s.value.membershipFee, url: `/members/${result.value.member._id}/membership`, balance: result.value.member.walletBalance, note: m.value.active ? '1 year will be added to the current expiration.' : '1 year from today.' } }
+const payFee = () => { pay.value = { title: `Membership of ${result.value.member.name}`, amount: result.value.member.membershipPrice, url: `/members/${result.value.member._id}/membership`, balance: result.value.member.walletBalance, note: m.value.active ? '1 year will be added to the current expiration.' : '1 year from today.' } }
 const payMonthly = () => { pay.value = { title: `Monthly plan of ${result.value.member.name}`, amount: result.value.member.monthlyPrice, url: `/members/${result.value.member._id}/monthly`, balance: result.value.member.walletBalance, note: m.value.monthly ? '1 month will be added to the current expiration.' : '1 month from today. Covers daily visits and all classes.' } }
 const payClass = u => { pay.value = { title: `${u.gymClass.title}, ${fmtDate(u.gymClass.date)}`, amount: u.fee, url: `/classes/signups/${u._id}/attend`, balance: result.value.member.walletBalance } }
 const payOld = c => { pay.value = { title: `Daily rate, ${fmtDate(c.date)}`, amount: c.rate, url: `/checkins/${c._id}/pay`, balance: result.value.member.walletBalance } }
@@ -140,7 +140,7 @@ async function paid () {
           </ul>
           <div class="mt-5 flex flex-wrap gap-2">
             <button v-if="result.member.monthlyPrice" :class="['btn', !m.monthly && m.monthlyUntil && 'btn-brand']" @click="payMonthly">{{ m.monthlyUntil ? 'Renew monthly' : 'Start monthly' }} ({{ peso(result.member.monthlyPrice) }})</button>
-            <button :class="['btn', !m.active && !m.monthly && 'btn-brand']" @click="payFee">{{ m.status === 'None' ? 'Make a member' : 'Renew annual' }} ({{ peso(s.membershipFee) }})</button>
+            <button :class="['btn', !m.active && !m.monthly && 'btn-brand']" @click="payFee">{{ m.status === 'None' ? 'Make a member' : 'Renew annual' }} ({{ peso(result.member.membershipPrice) }})</button>
             <RouterLink class="btn" :to="`/members/${result.member._id}`">Open profile</RouterLink>
           </div>
         </div>

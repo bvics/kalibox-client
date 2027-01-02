@@ -10,7 +10,10 @@ const ROWS = [
 const PAY = [['commissionMonthly', 'Monthly client (₱)'], ['commissionStudent', 'Student (₱)'], ['commissionRegular', 'Regular client (₱)']]
 </script>
 <template>
-  <label class="sm:max-w-60"><span class="label">Annual membership (₱)</span><input v-model="f.membershipFee" class="input" inputmode="decimal" required></label>
+  <div class="grid grid-cols-2 items-end gap-x-3 sm:max-w-md">
+    <label><span class="label">Annual membership, first year (₱)</span><input v-model="f.membershipFee" class="input" inputmode="decimal" required></label>
+    <label><span class="label">Membership renewal (₱)</span><input v-model="f.renewalRate" class="input" inputmode="decimal" required></label>
+  </div>
   <div class="grid grid-cols-2 items-center gap-x-3 gap-y-2 sm:grid-cols-[9rem_1fr_1fr]">
     <span class="hidden sm:block" /><span class="label !mb-0">Member (₱)</span><span class="label !mb-0">Non-member (₱)</span>
     <template v-for="[name, ...cols] in ROWS" :key="name"><span class="col-span-2 mt-2 font-semibold sm:col-span-1 sm:mt-0">{{ name }}</span><input v-for="[k, l] in cols" :key="k" v-model="f[k]" class="input" inputmode="decimal" :aria-label="`${l} (₱)`" required></template>
