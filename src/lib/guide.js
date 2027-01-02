@@ -4,7 +4,7 @@
 */
 const TEXT = import.meta.glob('../guide/*.md', { query: '?raw', import: 'default' })
 const IMAGES = import.meta.glob('../guide/images/*.webp', { query: '?url', import: 'default', eager: true })
-const PHONE = /gabay-(install|started|login|register|member-(pass|menu|classes|load))\.webp$/ // kuha sa cellphone
+const PHONE = /gabay-(install|started|login|register|member-(pass|menu|classes|load|records|progress|routines))\.webp$/ // kuha sa cellphone
 
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const plain = s => s.replace(/\*\*/g, '')
@@ -37,7 +37,7 @@ export async function loadGuide (role) {
 
 // Paksang bubuksan ng "Paano ito?" sa bawat page
 const HELP = {
-  Member: { '/pass': 'check-in-at-the-gym', '/schedule': 'join-a-class', '/wallet': 'load-your-wallet', '/password': 'change-your-password-and-theme' },
+  Member: { '/pass': 'check-in-at-the-gym', '/schedule': 'join-a-class', '/training': 'track-your-personal-records', '/training?routines': 'plan-your-routines', '/wallet': 'load-your-wallet', '/password': 'change-your-password-and-theme' },
   Staff: {
     '/dashboard': 'daily-routine', '/desk': 'check-in-a-member', '/records': 'payment-records', '/members': 'create-a-member-account', '/members/registrations': 'approve-registrations', '/members/:id': 'member-profile',
     '/classes': 'classes', '/classes/:id': 'classes', '/topups': 'wallet-load', '/cash': 'open-the-cash-drawer', '/expenses': 'expenses-and-cash-movements', '/attendance': 'employee-attendance', '/reports': 'daily-report', '/printer': 'receipt-printer'

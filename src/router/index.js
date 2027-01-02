@@ -35,6 +35,7 @@ const router = createRouter({
     { path: '/settings', component: () => import('../views/staff/SettingsView.vue'), meta: staff },
     { path: '/pass', component: () => import('../views/member/PassView.vue'), meta: member },
     { path: '/schedule', component: () => import('../views/member/ScheduleView.vue'), meta: member },
+    { path: '/training', component: () => import('../views/member/TrainingView.vue'), meta: member },
     { path: '/wallet', component: () => import('../views/member/WalletView.vue'), meta: member },
     { path: '/super/accounts', component: () => import('../views/super/AccountsView.vue'), meta: sup },
     { path: '/super/usage', component: () => import('../views/super/UsageView.vue'), meta: sup },

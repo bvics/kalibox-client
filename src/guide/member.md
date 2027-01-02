@@ -87,6 +87,37 @@ Pay and renew at the front desk. Once your membership expires, you pay the non-m
 
 Classes are free while your monthly plan is active. If the class has a fee, pay at the front desk or with your wallet after the class. A class with no slots left is marked **Full**.
 
+## Track your personal records
+
+![My Training records](images/gabay-member-records.webp)
+
+Open the menu and choose **My Training**. Only you can see this page; staff and admins cannot.
+
+1. Press **Add record**.
+2. Choose the **Exercise**, or type your own.
+3. Check **What to record**: **Weight and reps** for lifts, **Most reps** for exercises like pull-ups, **Fastest time** for runs, or **Longest hold** for planks.
+4. Enter your result and the date. Use **Note** for anything you want to remember.
+5. Press **Save**. You will see **New PR!** when you beat your earlier records.
+
+Each exercise shows your best result and how much you have improved. Press it to see your progress, your best for each number of reps, and your history.
+
+![Progress of an exercise](images/gabay-member-progress.webp)
+
+Made a mistake? Press the pencil next to a record to edit or delete it. You can save up to 1,000 records.
+
+## Plan your routines
+
+![My Training routines](images/gabay-member-routines.webp)
+
+1. In **My Training**, open **Routines** and press **New routine**.
+2. Enter a name, such as Leg Day, and choose the days you do it. Days are optional.
+3. Enter the exercise, sets, and reps or time. The weight is optional. Press **Add exercise** for the next one.
+4. Press **Save**.
+
+Routines for today appear first. At the gym, press **Start workout** and check each exercise as you finish it. Press **Add record** next to an exercise to save a new personal record.
+
+The checks stay on the phone you are using and clear the next day. Your routines and records are saved in your account, so you will still have them if you change phones. You can save up to 20 routines, with up to 20 exercises each.
+
 ## Load your wallet
 
 ![Load wallet](images/gabay-member-load.webp)

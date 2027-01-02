@@ -30,7 +30,10 @@ import sun from 'bootstrap-icons/icons/sun-fill.svg?raw'
 import download from 'bootstrap-icons/icons/download.svg?raw'
 import share from 'bootstrap-icons/icons/box-arrow-up.svg?raw'
 import help from 'bootstrap-icons/icons/question-circle.svg?raw'
-const ICONS = { help, download, share, moon, sun, person, history, eye, eyeOff, records, printer, pencil, trash, cash, receipt, badge, home, list, qr, people, calendar, wallet, bell, chart, gear, logout, x, back, warning, check, key }
+import trophy from 'bootstrap-icons/icons/trophy-fill.svg?raw'
+import up from 'bootstrap-icons/icons/chevron-up.svg?raw'
+import down from 'bootstrap-icons/icons/chevron-down.svg?raw'
+const ICONS = { trophy, up, down, help, download, share, moon, sun, person, history, eye, eyeOff, records, printer, pencil, trash, cash, receipt, badge, home, list, qr, people, calendar, wallet, bell, chart, gear, logout, x, back, warning, check, key }
 </script>
 <script setup>
 defineProps({ name: { type: String, required: true } })

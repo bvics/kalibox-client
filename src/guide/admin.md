@@ -170,6 +170,7 @@ There is no automatic backup, so save a copy at least once a week and before any
 4. Keep another copy somewhere else, such as a USB drive or your own Google Drive, in case the device is lost.
 
 - The file has everything in the app: members and pictures, payments, wallet, check-ins, classes, cash drawer, expenses, employees, payroll, and settings.
+- The records and routines in the members' **My Training** page are included, but locked so that no one can read them from the file. Only the member can see them in the app.
 - It contains personal information. Do not send it to anyone except RDT Systems.
 - It is for restoring the system and cannot be opened like a document. To read or print records, use the Excel and PDF buttons in **Reports**.
 - If data is ever lost, send the latest file to RDT Systems to restore it. Anything recorded after that backup will not be included.

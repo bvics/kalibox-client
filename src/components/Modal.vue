@@ -14,7 +14,7 @@ onBeforeUnmount(() => dlg.value?.close())
 <template>
   <dialog ref="dlg" tabindex="-1" :aria-label="title" class="m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto rounded-xl bg-panel p-5 text-fg outline-none backdrop:bg-ink/50" @cancel.prevent="emit('close')" @mousedown.self="emit('close')">
     <div class="mb-4 flex items-start justify-between gap-3">
-      <h2 class="h2">{{ title }}</h2>
+      <h2 class="h2 min-w-0 wrap-anywhere">{{ title }}</h2>
       <button type="button" class="-m-2 grid size-10 shrink-0 place-items-center rounded-lg text-soft hover:text-fg" aria-label="Close" @click="emit('close')"><BIcon name="x" /></button>
     </div>
     <slot />
