@@ -1,8 +1,8 @@
 {
   "name": "KALIBOX",
   "short_name": "KALIBOX",
-  "description": "Gym pass, classes, at wallet.",
-  "lang": "fil",
+  "description": "Gym pass, classes, and wallet.",
+  "lang": "en",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

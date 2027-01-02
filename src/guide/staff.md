@@ -1,235 +1,235 @@
-# Gabay ng Staff
+# Staff Guide
 
-Para sa front desk ng KALIBOX. Ang araw na ito lang ang makikita at mababago ng staff. Admin ang lapitan para sa mga nakaraang araw.
+For the KALIBOX front desk. Staff can only see and change today's records. Ask an admin about past days.
 
-## Araw-araw na gagawin
+## Daily routine
 
-1. **Pagbukas:** ilagay ang opening cash sa **Kaha**.
-2. **Buong araw:** mag-check in ng mga dumarating at maningil. Bantayan ang **Load** at **Alerts**.
-3. **Bago magsara:** singilin ang mga hindi pa bayad, i-save ang **Attendance**, saka **Bilangin at isara ang kaha**.
+1. **Opening:** enter the opening cash in **Cash drawer**.
+2. **During the day:** check people in and collect payments. Watch **Load** and **Alerts**.
+3. **Before closing:** collect unpaid charges, save the **Attendance**, then **Count and close the drawer**.
 
-![Dashboard ng staff](images/gabay-staff-dashboard.webp)
+![Staff dashboard](images/gabay-staff-dashboard.webp)
 
-Nasa **Dashboard** ang lahat ng kailangang asikasuhin. Pindutin ang isang linya para mapunta roon.
+The **Dashboard** shows everything that needs attention. Press a line to go there.
 
-## Buksan ang kaha
+## Open the cash drawer
 
 ![Opening cash](images/gabay-kaha-bukas.webp)
 
-1. Bilangin ang panukli sa kaha bago magsimula.
-2. Pumunta sa **Kaha** at pindutin ang **Ilagay ang opening cash**.
-3. Ilagay ang kabuuan. Kung may idinagdag ang may-ari mula sa sarili niyang pera, ilagay kung magkano iyon.
-4. Pindutin ang **I-save**.
+1. Count the change in the drawer before you start.
+2. Go to **Cash drawer** and press **Enter opening cash**.
+3. Enter the total. If the owner added personal money, enter how much that was.
+4. Press **Save**.
 
-Mali ang nailagay? Pindutin ang **Baguhin ang opening**.
+Entered the wrong amount? Press **Change opening cash**.
 
-## Mag-check in ng member
+## Check in a member
 
 ![Check-in](images/gabay-checkin.webp)
 
-Tatlong paraan:
+There are three ways:
 
-- **Member ang mag-scan** ng QR na nakapaskil sa front desk, gamit ang app niya.
-- **Staff ang mag-scan** ng QR ng member: pindutin ang **Camera**, o gumamit ng USB scanner.
-- **I-type** ang pangalan, mobile number, o member number (hal. KB-0008), saka **Check in**.
+- **The member scans** the QR posted at the front desk using their app.
+- **Staff scans** the member's QR: press **Camera**, or use a USB scanner.
+- **Type** the name, mobile number, or member number (e.g. KB-0008), then press **Check in**.
 
-Pagkatapos:
+After that:
 
-1. Ikumpara ang picture sa taong kaharap mo.
-2. Tingnan ang kulay. **Berde** ang aktibo, **dilaw** ang malapit nang mag-expire, **pula** ang expired.
-3. Pindutin ang **Singilin** kung may daily rate.
+1. Compare the picture with the person in front of you.
+2. Look at the color. **Green** is active, **yellow** is expiring soon, and **red** is expired.
+3. Press **Charge** if there is a daily rate.
 
-Mananatili sa screen ang huling nag-check in hanggang may sumunod. Pindutin ang pangalan sa listahan sa ibaba para ipakita ulit ang iba.
+The last person checked in stays on the screen until the next one. Press a name in the list below to show that person again.
 
-![Expired na member](images/gabay-checkin-expired.webp)
+![Expired member](images/gabay-checkin-expired.webp)
 
-Kapag expired, regular rate ang sisingilin. Paalalahanan silang mag-renew. Lalabas din dito ang mga luma nilang hindi pa bayad.
+Expired members are charged the regular rate. Remind them to renew. Their older unpaid charges also appear here.
 
-**"Bagong register na cellphone":** ngayon lang na-register ang cellphone sa account na ito. Tiyaking siya talaga ang nasa picture.
+**"Newly registered phone":** the phone was just registered to this account. Make sure this really is the person in the picture.
 
-**QR ng front desk:** pindutin ang button sa itaas para i-print ang QR na ipapaskil.
+**Front desk QR:** press the button at the top to print the QR to post.
 
-## Ibang cellphone ang gamit ng member
+## Member using a different phone
 
-![Ibang cellphone](images/gabay-device.webp)
+![Different phone](images/gabay-device.webp)
 
-Isang cellphone lang ang naka-register kada member. Kapag nag-scan siya gamit ang iba, hindi siya mache-check in. May lalabas na pulang card sa **Check-in**.
+Each member has only one registered phone. If they scan with another one, they are not checked in. A red card appears in **Check-in**.
 
-Ikumpara ang picture sa taong kaharap mo, saka pumili:
+Compare the picture with the person in front of you, then choose:
 
-- **Oo, ilipat sa cellphone na ito:** nagpalit siya ng cellphone. Ito na ang gagamitin niya, at hindi na makakapag-check in ang luma.
-- **Oo, ngayon lang:** siya nga, pero hiram o pansamantala ang cellphone.
-- **Hindi, tanggihan:** hindi siya ang nasa picture.
+- **Yes, switch to this phone:** they changed phones. This becomes their phone, and the old one can no longer check in.
+- **Yes, this time only:** it is them, but the phone is borrowed or temporary.
+- **No, reject:** they are not the person in the picture.
 
-Tingnan din kung nakasulat na cellphone ito ng ibang member, o kung naka-check in na siya kanina. Senyales iyon na ipinahiram ang account. Nakatala sa audit trail ang bawat pasya.
+Also check whether it says the phone belongs to another member, or that the member already checked in earlier. Those are signs of a shared account. Every decision is recorded in the audit trail.
 
 ## Walk-in
 
-1. Sa **Check-in**, ilagay ang pangalan sa kahon ng **Walk-in**. Pwedeng blangko.
-2. Pindutin ang **Singilin** at tanggapin ang bayad.
+1. In **Check-in**, enter the name in the **Walk-in** box. It can be left blank.
+2. Press **Charge** and accept the payment.
 
-## Tumanggap ng bayad
+## Accept a payment
 
-![Hating bayad](images/gabay-bayad-hati.webp)
+![Split payment](images/gabay-bayad-hati.webp)
 
-1. Piliin ang paraan: **Cash**, **GCash**, **Hati**, o **Wallet**.
-2. Sa **GCash**, ipakita ang number o QR ng gym. Hintaying pumasok ang bayad bago ituloy.
-3. Sa **Hati**, ilagay kung magkano ang cash. Kusang lalabas ang natitira para sa GCash.
-4. Sa **Wallet**, dapat sapat ang laman. Para lang ito sa member.
-5. Pindutin ang **Tanggapin ang bayad**.
+1. Choose the method: **Cash**, **GCash**, **Split**, or **Wallet**.
+2. For **GCash**, show the gym's number or QR. Wait for the payment to arrive before continuing.
+3. For **Split**, enter how much is cash. The remaining GCash amount is filled in automatically.
+4. For **Wallet**, there must be enough balance. This is for members only.
+5. Press **Accept payment**.
 
-**Discount:** pindutin ang **Magbigay ng discount**, piliin ang % o ₱, at ilagay ang dahilan. May limit ang staff na itinakda ng admin.
+**Discount:** press **Give a discount**, choose % or ₱, and enter the reason. Staff have a limit set by the admin.
 
 ![Discount](images/gabay-bayad-discount.webp)
 
 ## Membership
 
-Sa Check-in o sa profile ng member, pindutin ang **Gawing member** o **I-renew**, saka tanggapin ang bayad. 1 taon ang idadagdag. Kung may natitira pa, idudugtong ito sa dulo.
+In Check-in or the member's profile, press **Make a member** or **Renew**, then accept the payment. 1 year is added. Any remaining time is kept.
 
-## Gumawa ng account ng member
+## Create a member account
 
-![Bagong member](images/gabay-member-bago.webp)
+![New member](images/gabay-member-bago.webp)
 
-1. Pumunta sa **Members** at pindutin ang **Magdagdag ng member**.
-2. Ilagay ang pangalan at mobile number.
-3. Ibigay sa member ang temporary password na lalabas. Isang beses lang ito ipapakita.
-4. Sa profile niya, pindutin ang **Lagyan ng picture**.
+1. Go to **Members** and press **Add member**.
+2. Enter the name and mobile number.
+3. Give the member the temporary password that appears. It is shown only once.
+4. In their profile, press **Add picture**.
 
-Dati nang member at may natitira pang membership? Huwag pindutin ang **Gawing member**. Ipalagay sa admin ang kasalukuyang expiration niya.
+Already a member with time left? Do not press **Make a member**. Ask an admin to enter their current expiration.
 
-## I-approve ang mga nag-register
+## Approve registrations
 
-![Mga nag-register](images/gabay-registrations.webp)
+![Registrations](images/gabay-registrations.webp)
 
-1. Sa **Members**, pindutin ang **Tingnan** sa dilaw na paalala.
-2. Tiyaking kaharap mo ang nasa picture at kanya ang mobile number.
-3. Pindutin ang **I-approve**, o **Tanggihan** at ilagay ang dahilan.
+1. In **Members**, press **View** in the yellow reminder.
+2. Make sure the person in the picture is in front of you and the mobile number is theirs.
+3. Press **Approve**, or **Reject** and enter the reason.
 
-## Profile ng member
+## Member profile
 
-![Profile ng member](images/gabay-member-profile.webp)
+![Member profile](images/gabay-member-profile.webp)
 
-- **I-edit:** pangalan, mobile number, at notes. Staff at admin lang ang nakakakita ng notes.
-- **Palitan ang picture:** kumuha o pumili ng bago.
-- **Cellphone:** kung ano ang naka-register at mula kailan.
-- **Bagong QR:** papalitan agad ang QR ng member. Hindi na gagana ang luma.
-- **Reset password:** gagawa ng bagong temporary password na ibibigay mo sa member.
-- **I-deactivate:** hindi na siya makaka-login o makaka-check in. Pwedeng i-activate ulit.
+- **Edit:** name, mobile number, and notes. Only staff and admins can see the notes.
+- **Change picture:** take or choose a new one.
+- **Phone:** which phone is registered and since when.
+- **New QR:** replaces the member's QR right away. The old one stops working.
+- **Reset password:** creates a new temporary password to give the member.
+- **Deactivate:** they can no longer log in or check in. You can activate them again.
 
-## Load ng wallet
+## Wallet load
 
-**Cash:** sa profile ng member, pindutin ang **Mag-load**, ilagay ang halaga, saka **Idagdag ang load**.
+**Cash:** in the member's profile, press **Add load**, enter the amount, then **Add load**.
 
-**GCash:** ang member ang magpapadala ng request.
+**GCash:** the member sends a request.
 
 ![Load requests](images/gabay-load-requests.webp)
 
-1. Buksan ang **Load**.
-2. Tingnan sa GCash app ng gym kung pumasok ang pera at tugma ang halaga at reference number.
-3. Saka lang pindutin ang **I-approve**. Kung walang pumasok, **Tanggihan** at ilagay ang dahilan.
+1. Open **Load**.
+2. In the gym's GCash app, check that the money was received and that the amount and reference number match.
+3. Only then press **Approve**. If nothing was received, press **Reject** and enter the reason.
 
 ## Classes
 
-![Bagong class](images/gabay-class-bago.webp)
+![New class](images/gabay-class-bago.webp)
 
-**Mag-post:** sa **Classes**, pindutin ang **Mag-post ng class** at punan ang form. Sa **Ulitin linggo-linggo**, pwedeng hanggang 12 linggo sabay-sabay.
+**To post a class:** in **Classes**, press **Post a class** and fill in the form. With **Repeat weekly**, you can post up to 12 weeks at once.
 
-![Listahan ng class](images/gabay-class-roster.webp)
+![Class list](images/gabay-class-roster.webp)
 
-**Markahan ang dumalo:** buksan ang class sa araw nito.
+**To mark attendance:** open the class on its day.
 
-- **Dumalo + cash:** dumalo at nagbayad ng cash.
-- **GCash / Hati / Wallet / Discount:** para sa ibang paraan ng bayad.
-- **Dumalo, bayad mamaya:** dumalo pero hindi pa bayad. Lalabas ito sa Alerts.
-- **Hindi dumalo:** bawiin ang marka kung nagkamali.
+- **Attended + cash:** they attended and paid cash.
+- **GCash / Split / Wallet / Discount:** for other payment methods.
+- **Attended, pay later:** they attended but have not paid. It will appear in Alerts.
+- **Did not attend:** undo the mark if it was a mistake.
 
-May humabol? Hanapin sila sa **Magdagdag ng member**.
+Late sign-up? Search for them under **Add member**.
 
 ## Payment records
 
 ![Payment records](images/gabay-records.webp)
 
-Nandito ang bawat check-in, membership, at class ngayong araw, bayad man o hindi. Pwedeng maghanap ng pangalan, pumili sa **Ipakita**, o kunin bilang **Excel**.
+Every check-in, membership, and class today is listed here, paid or not. You can search by name, filter with **Show**, or export to **Excel**.
 
-Sa kanan ng bawat row:
+On the right of each row:
 
-- **Printer:** i-print o i-reprint ang resibo. Pwede rin sa buong papel o PDF.
-- **Lapis (I-edit):** kung mali ang paraan ng bayad, reference, o pangalan ng walk-in.
-- **Basurahan (I-void):** kung mali ang halaga o hindi tumuloy. Ibalik ang pera, saka maningil ulit kung kailangan.
+- **Printer:** print or reprint the receipt. Full page or PDF also works.
+- **Pencil (Edit):** if the payment method, reference, or walk-in name is wrong.
+- **Trash (Void):** if the amount is wrong or the sale did not push through. Return the money, then charge again if needed.
 
-![I-edit ang bayad](images/gabay-bayad-edit.webp)
+![Edit payment](images/gabay-bayad-edit.webp)
 
-Kailangan ng dahilan sa bawat edit at void. Nakikita ng admin kung sino ang gumawa.
+Every edit and void needs a reason. Admins can see who did it.
 
-## Printer ng resibo
+## Receipt printer
 
-![Setup ng printer](images/gabay-printer.webp)
+![Printer setup](images/gabay-printer.webp)
 
-Buksan ang **Printer** sa menu, sa mismong device na magpi-print. Isang beses lang ito kada device.
+Open **Printer** in the menu, on the device that will print. You only need to do this once per device.
 
-**Android cellphone o tablet (Bluetooth o USB):**
+**Android phone or tablet (Bluetooth or USB):**
 
-1. Pindutin ang **Buksan ang Play Store** at i-install ang **RawBT**. Libre ito.
-2. I-on ang printer at i-pair sa Bluetooth settings ng cellphone. Karaniwang PIN: 0000 o 1234. Kung USB, isaksak gamit ang OTG adapter.
-3. Buksan ang RawBT at piliin ang printer mo.
-4. Bumalik sa app, piliin ang lapad ng papel, at pindutin ang **Test print**.
-5. May lumabas? Pindutin ang **Oo, ayos na**.
+1. Press **Open Play Store** and install **RawBT**. It is free.
+2. Turn on the printer and pair it in the phone's Bluetooth settings. Usual PIN: 0000 or 1234. For USB, plug it in with an OTG adapter.
+3. Open RawBT and select your printer.
+4. Go back to the app, choose the paper width, and press **Test print**.
+5. Did it print? Press **Yes, it works**.
 
-**Computer, USB:** i-install ang driver ng printer at gawin itong default printer, saka mag-**Test print**. Sa print window, gawing **None** ang margins.
+**Computer, USB:** install the printer's driver and make it the default printer, then run a **Test print**. In the print window, set margins to **None**.
 
-**Computer, Bluetooth:** sa Chrome o Edge lang. I-pair ang printer sa computer, pindutin ang **Piliin ang printer**, saka mag-**Test print**.
+**Computer, Bluetooth:** Chrome or Edge only. Pair the printer with the computer, press **Select printer**, then run a **Test print**.
 
-Hindi gumagana sa iPhone at iPad ang karaniwang Bluetooth thermal printer.
+Regular Bluetooth thermal printers do not work with iPhone and iPad.
 
-**Kusang resibo:** i-check ang **I-print ang resibo pagkabayad** sa bintana ng bayad. Tatandaan ito ng device.
+**Automatic receipts:** check **Print receipt after payment** in the payment window. The device will remember it.
 
-**Reprint:** sa **Payment records**, pindutin ang icon ng printer, saka **I-print**.
+**Reprint:** in **Payment records**, press the printer icon, then **Print**.
 
-**Walang lumabas o magulo?** Pindutin ang **Wala o magulo** pagkatapos ng test print para sa mga dapat subukan. Naitala pa rin ang bayad kahit hindi nakapag-print.
+**Nothing printed, or garbled?** Press **Nothing or garbled** after the test print to see what to try. Payments are still recorded even if the receipt does not print.
 
-## Gastos at galaw ng cash
+## Expenses and cash movements
 
-![Bagong gastos](images/gabay-gastos-bago.webp)
+![New expense](images/gabay-gastos-bago.webp)
 
-**May binili o binayaran:** sa **Gastos**, pindutin ang **Magdagdag ng gastos**. Piliin nang tama ang **Galing sa**. Ang **Cash sa kaha** lang ang ibinabawas sa bilang ng kaha.
+**Bought or paid for something:** in **Expenses**, press **Add expense**. Choose the correct **Paid from**. Only **Cash drawer** is deducted from the cash count.
 
-**Iba pang galaw ng cash**, sa **Kaha**:
+**Other cash movements**, in **Cash drawer**:
 
-- **Cash in:** idinagdag na pera, gaya ng panukli.
-- **Cash out:** kinuhang pera na hindi gastos, gaya ng deposito sa bangko.
-- **Naglagay ang may-ari** o **Kumuha ang may-ari:** personal na pera ng may-ari.
+- **Cash in:** money added, such as change.
+- **Cash out:** money taken that is not an expense, such as a bank deposit.
+- **Money in from owner** or **Money out to owner:** the owner's personal money.
 
-## Attendance ng empleyado
+## Employee attendance
 
 ![Attendance](images/gabay-attendance.webp)
 
-1. Buksan ang **Attendance**.
-2. Pindutin ang **Present lahat ng walang marka**, saka palitan ang hindi pumasok, half day, o may OT.
-3. Pindutin ang **I-save**.
+1. Open **Attendance**.
+2. Press **Mark all unmarked as present**, then change anyone who was absent, worked half a day, or had OT.
+3. Press **Save**.
 
-## Isara ang kaha
+## Close the cash drawer
 
-![Bilangin at isara](images/gabay-kaha-bilang.webp)
+![Count and close](images/gabay-kaha-bilang.webp)
 
-1. Sa **Kaha**, pindutin ang **Bilangin at isara ang kaha**.
-2. Ilagay kung ilang piraso ng bawat pera, o pindutin ang **Kabuuan na lang ang ilagay**.
-3. Tingnan ang **Resulta**. Kung kulang o sobra, bilangin ulit. Kung ganoon pa rin, ilagay ang paliwanag.
-4. Pindutin ang **Isara ang kaha**.
+1. In **Cash drawer**, press **Count and close the drawer**.
+2. Enter how many pieces of each bill and coin you have, or press **Enter the total only**.
+3. Check the **Result**. If it is short or over, count again. If it stays the same, enter an explanation.
+4. Press **Close the drawer**.
 
-Isara lang ito kapag tapos na ang lahat ng singil. Hindi na matatanggap ang cash pagkasara, at admin lang ang makakapagbukas ulit.
+Only close it once all payments are collected. Cash cannot be accepted after closing, and only an admin can reopen it.
 
-Gusto lang mag-check sa tanghali? Gamitin ang **Bilangin lang, hindi isasara**.
+Just checking at midday? Use **Count only, do not close**.
 
-## Report ng araw
+## Daily report
 
 ![End-of-Day report](images/gabay-staff-report.webp)
 
-Nasa **Report** ang buod ng araw: kita, load, gastos, kaha, at attendance. Pwede itong gawing Excel o PDF, o i-print.
+**Report** shows the day's summary: income, load, expenses, cash drawer, and attendance. You can export it to Excel or PDF, or print it.
 
-## Kapag may problema
+## Troubleshooting
 
-- **Matagal magbukas ang app:** maghintay ng hanggang isang minuto. Natutulog ang server kapag matagal na walang gumagamit.
-- **"Sarado na ang kaha":** ipabukas ulit sa admin.
-- **"Luma na ang QR" o "Hindi kilala ang QR":** screenshot o pinalitan na ang QR. Ipabukas sa member ang app sa sarili niyang cellphone.
-- **May lumabas na "May bagong bersyon ang app":** pindutin ang **I-update**.
-- **Nakalimutan ang password mo:** ipa-reset sa admin.
+- **The app takes long to open:** wait up to one minute. The server sleeps when it has not been used for a while.
+- **"The cash drawer is already closed":** ask an admin to reopen it.
+- **"This QR is outdated" or "This QR is not recognized":** it is a screenshot or the QR was replaced. Ask the member to open the app on their own phone.
+- **"A new version of the app is available" appears:** press **Update**.
+- **Forgot your password:** ask an admin to reset it.

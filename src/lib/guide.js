@@ -31,18 +31,18 @@ function parse (md, set) {
 
 // Admin: sarili niyang gabay at ang pang-staff, dahil kaya niya ang dalawa
 export async function loadGuide (role) {
-  const sets = { Owner: [['admin', 'Para sa admin'], ['staff', 'Araw-araw sa front desk']], Staff: [['staff', '']], Member: [['member', '']] }[role] || []
+  const sets = { Owner: [['admin', 'For admins'], ['staff', 'Daily front desk work']], Staff: [['staff', '']], Member: [['member', '']] }[role] || []
   return Promise.all(sets.map(async ([set, title]) => ({ title, topics: parse(await TEXT[`../guide/${set}.md`](), set) })))
 }
 
 // Paksang bubuksan ng "Paano ito?" sa bawat page
 const HELP = {
-  Member: { '/pass': 'mag-check-in-sa-gym', '/schedule': 'sumali-sa-class', '/wallet': 'magpa-load-ng-wallet', '/password': 'palitan-ang-password-at-kulay-ng-app' },
+  Member: { '/pass': 'check-in-at-the-gym', '/schedule': 'join-a-class', '/wallet': 'load-your-wallet', '/password': 'change-your-password-and-theme' },
   Staff: {
-    '/dashboard': 'araw-araw-na-gagawin', '/desk': 'mag-check-in-ng-member', '/records': 'payment-records', '/members': 'gumawa-ng-account-ng-member', '/members/registrations': 'i-approve-ang-mga-nag-register', '/members/:id': 'profile-ng-member',
-    '/classes': 'classes', '/classes/:id': 'classes', '/topups': 'load-ng-wallet', '/cash': 'buksan-ang-kaha', '/expenses': 'gastos-at-galaw-ng-cash', '/attendance': 'attendance-ng-empleyado', '/reports': 'report-ng-araw', '/printer': 'printer-ng-resibo'
+    '/dashboard': 'daily-routine', '/desk': 'check-in-a-member', '/records': 'payment-records', '/members': 'create-a-member-account', '/members/registrations': 'approve-registrations', '/members/:id': 'member-profile',
+    '/classes': 'classes', '/classes/:id': 'classes', '/topups': 'wallet-load', '/cash': 'open-the-cash-drawer', '/expenses': 'expenses-and-cash-movements', '/attendance': 'employee-attendance', '/reports': 'daily-report', '/printer': 'receipt-printer'
   },
-  Owner: { '/dashboard': 'dashboard', '/reports': 'mga-report', '/audit': 'audit-trail', '/settings': 'unang-setup', '/attendance?payroll': 'payroll', '/attendance?employees': 'mga-empleyado' }
+  Owner: { '/dashboard': 'dashboard', '/reports': 'reports', '/audit': 'audit-trail', '/settings': 'first-time-setup', '/attendance?payroll': 'payroll', '/attendance?employees': 'employees' }
 }
 export function helpLink (role, route) {
   const path = route.matched[0]?.path

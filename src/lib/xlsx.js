@@ -121,7 +121,7 @@ async function unzip (buffer) {
   const d = new DataView(buffer)
   let end = buffer.byteLength - 22
   while (end >= 0 && d.getUint32(end, true) !== 0x06054b50) end--
-  if (end < 0) throw new Error('hindi zip')
+  if (end < 0) throw new Error('not a zip')
   const files = new Map()
   let p = d.getUint32(end + 16, true)
   for (let n = d.getUint16(end + 10, true); n > 0; n--) {
@@ -154,7 +154,7 @@ function colIndex (ref) {
 export async function readXlsx (buffer) {
   const read = await unzip(buffer)
   const book = await read('xl/workbook.xml')
-  if (!book) throw new Error('walang workbook')
+  if (!book) throw new Error('no workbook')
   const rels = new Map(all(await read('xl/_rels/workbook.xml.rels'), 'Relationship').map(r => [r.getAttribute('Id'), r.getAttribute('Target')]))
   const strings = await read('xl/sharedStrings.xml')
   const shared = strings ? all(strings, 'si').map(textOf) : []
@@ -176,7 +176,7 @@ export async function readXlsx (buffer) {
         let val = v
         if (type === 's') val = shared[Number(v)] ?? ''
         else if (type === 'inlineStr') val = textOf(c)
-        else if (type === 'b') val = v === '1' ? 'Oo' : 'Hindi'
+        else if (type === 'b') val = v === '1' ? 'Yes' : 'No'
         else if (type !== 'str' && type !== 'e' && v !== '') val = String(Number(v))
         cells[ref ? colIndex(ref) : i] = val.trim()
       })

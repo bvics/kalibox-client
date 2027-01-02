@@ -17,21 +17,21 @@ watch(() => s.value.gcashQr, async q => { img.value = q ? await qrImage(q).catch
 // Laging bago: baka pinalitan na ng owner ang GCash habang bukas ang app
 onMounted(async () => { try { session.settings = (await api.get('/auth/me')).data.settings } catch { /* gamitin ang nasa app */ } })
 async function copy () {
-  try { await navigator.clipboard.writeText(s.value.gcashNumber); toast.success('Nakopya ang number.') } catch { toast.error('Hindi makopya. Pindutin nang matagal ang number.') }
+  try { await navigator.clipboard.writeText(s.value.gcashNumber); toast.success('Number copied.') } catch { toast.error('Could not copy. Press and hold the number instead.') }
 }
 </script>
 <template>
   <div v-if="s.gcashNumber || s.gcashQr" class="rounded-lg border border-line bg-paper p-4 text-center">
     <template v-if="img">
-      <img :src="img" alt="GCash QR ng gym" width="640" height="640" class="mx-auto w-full max-w-60 rounded-lg">
-      <p v-if="payee" class="mt-2 text-sm text-soft">Lalabas sa GCash: <span class="text-fg">{{ payee }}</span></p>
-      <a v-if="save" :href="img" download="kalibox-gcash-qr.png" class="btn btn-sm mt-3">I-save ang QR</a>
+      <img :src="img" alt="Gym GCash QR" width="640" height="640" class="mx-auto w-full max-w-60 rounded-lg">
+      <p v-if="payee" class="mt-2 text-sm text-soft">Name shown in GCash: <span class="text-fg">{{ payee }}</span></p>
+      <a v-if="save" :href="img" download="kalibox-gcash-qr.png" class="btn btn-sm mt-3">Save QR</a>
     </template>
     <div v-if="s.gcashNumber" :class="img && 'mt-4'">
       <p class="font-display text-3xl font-bold select-all">{{ s.gcashNumber }}</p>
       <p v-if="s.gcashName">{{ s.gcashName }}</p>
-      <button v-if="save" type="button" class="btn btn-sm mt-2" @click="copy">Kopyahin ang number</button>
+      <button v-if="save" type="button" class="btn btn-sm mt-2" @click="copy">Copy number</button>
     </div>
   </div>
-  <p v-else class="text-sm text-sun">Wala pang GCash ang gym sa app. {{ session.isStaff ? 'Ilalagay ito ng admin sa Settings.' : 'Magtanong muna sa front desk.' }}</p>
+  <p v-else class="text-sm text-sun">The gym has no GCash details in the app yet. {{ session.isStaff ? 'An admin can add them in Settings.' : 'Please ask at the front desk.' }}</p>
 </template>

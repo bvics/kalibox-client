@@ -16,7 +16,7 @@ export async function pushState () {
   return (await r.pushManager.getSubscription()) ? 'on' : 'off'
 }
 export async function enablePush () {
-  if (await Notification.requestPermission() !== 'granted') throw new Error('Hindi pinayagan ang notifications sa browser.')
+  if (await Notification.requestPermission() !== 'granted') throw new Error('Notifications were not allowed in the browser.')
   const r = await reg()
   const { data } = await api.get('/push/key')
   const sub = await r.pushManager.getSubscription() || await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(data.publicKey) })

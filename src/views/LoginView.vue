@@ -46,14 +46,14 @@ async function submit () {
 }
 </script>
 <template>
-  <AuthShell :ready="ready" :failed="failed" :message="slow ? 'Ginigising ang server. Hanggang isang minuto ito.' : undefined" @shown="shown" @retry="connect">
+  <AuthShell :ready="ready" :failed="failed" :message="slow ? 'Waking up the server. This can take up to one minute.' : undefined" @shown="shown" @retry="connect">
     <form @submit.prevent="submit">
-      <h1 class="font-display text-3xl leading-none font-bold">Welcome sa {{ gym.gymName }}</h1>
-      <label class="mt-5 block"><span class="label">Mobile number o username</span><input v-model="login" class="input" autocomplete="username" autocapitalize="none" required></label>
+      <h1 class="font-display text-3xl leading-none font-bold">Welcome to {{ gym.gymName }}</h1>
+      <label class="mt-5 block"><span class="label">Mobile number or username</span><input v-model="login" class="input" autocomplete="username" autocapitalize="none" required></label>
       <PasswordInput v-model="password" label="Password" class="mt-3" autocomplete="current-password" />
       <p v-if="error" class="mt-3 text-sm text-rose" role="alert">{{ error }}</p>
-      <button class="btn btn-brand mt-5 w-full" :disabled="busy">{{ busy ? 'Sandali…' : 'Mag-login' }}</button>
-      <p class="mt-3 text-center text-sm text-soft">Wala pang account? <RouterLink to="/register" class="inline-block py-1 font-semibold text-brand underline">Mag-register</RouterLink><br>Nakalimutan ang password? Pumunta sa front desk.</p>
+      <button class="btn btn-brand mt-5 w-full" :disabled="busy">{{ busy ? 'One moment…' : 'Log in' }}</button>
+      <p class="mt-3 text-center text-sm text-soft">No account yet? <RouterLink to="/register" class="inline-block py-1 font-semibold text-brand underline">Register</RouterLink><br>Forgot your password? Go to the front desk.</p>
       <GymContact class="mt-4 border-t border-line pt-3" :gym="gym" />
     </form>
   </AuthShell>

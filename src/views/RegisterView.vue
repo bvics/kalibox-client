@@ -18,8 +18,8 @@ async function connect () {
 }
 onMounted(() => { if (!ready.value) connect() })
 async function save () {
-  if (f.value.password !== f.value.again) { error.value = 'Hindi magkapareho ang password.'; return }
-  if (!f.value.photo) { error.value = 'Kumuha muna ng picture mo.'; return }
+  if (f.value.password !== f.value.again) { error.value = 'The passwords do not match.'; return }
+  if (!f.value.photo) { error.value = 'Please take your picture first.'; return }
   busy.value = true; error.value = ''
   try { await api.post('/registrations', { name: f.value.name, phone: f.value.phone, password: f.value.password, photo: f.value.photo }); sent.value = true } catch (e) { error.value = errMsg(e) } finally { busy.value = false }
 }
@@ -27,20 +27,20 @@ async function save () {
 <template>
   <AuthShell :ready="ready" :failed="failed" @retry="connect">
     <div v-if="sent" role="status">
-      <h1 class="h1">Naipadala na</h1>
-      <p class="mt-3 text-soft">Pumunta sa front desk para ma-approve ang account mo. Pagkatapos, mag-login gamit ang <span class="num font-semibold text-fg">{{ f.phone }}</span> at ang password na ginawa mo.</p>
-      <RouterLink to="/login" class="btn btn-brand mt-6 w-full">Pumunta sa login</RouterLink>
+      <h1 class="h1">Sent</h1>
+      <p class="mt-3 text-soft">Go to the front desk to have your account approved. Then log in with <span class="num font-semibold text-fg">{{ f.phone }}</span> and the password you created.</p>
+      <RouterLink to="/login" class="btn btn-brand mt-6 w-full">Go to login</RouterLink>
     </div>
     <form v-else @submit.prevent="save">
-      <h1 class="font-display text-3xl leading-none font-bold">Mag-register</h1>
-      <div class="mt-5"><p class="label">Picture mo (kita ang buong mukha)</p><PhotoInput v-model="f.photo" /><p class="mt-2 text-sm text-soft">Staff at admin lang ang makakakita nito, para makilala ka sa front desk.</p></div>
-      <label class="mt-4 block"><span class="label">Buong pangalan</span><input v-model="f.name" class="input" autocomplete="name" maxlength="80" required></label>
-      <label class="mt-3 block"><span class="label">Mobile number (ito ang pang-login mo)</span><input v-model="f.phone" class="input" type="tel" autocomplete="username" placeholder="09XXXXXXXXX" required></label>
-      <PasswordInput v-model="f.password" label="Password (8 pataas)" class="mt-3" autocomplete="new-password" minlength="8" />
-      <PasswordInput v-model="f.again" label="Ulitin ang password" class="mt-3" autocomplete="new-password" />
+      <h1 class="font-display text-3xl leading-none font-bold">Register</h1>
+      <div class="mt-5"><p class="label">Your picture (whole face visible)</p><PhotoInput v-model="f.photo" /><p class="mt-2 text-sm text-soft">Only staff and admins can see this, so they can recognize you at the front desk.</p></div>
+      <label class="mt-4 block"><span class="label">Full name</span><input v-model="f.name" class="input" autocomplete="name" maxlength="80" required></label>
+      <label class="mt-3 block"><span class="label">Mobile number (used to log in)</span><input v-model="f.phone" class="input" type="tel" autocomplete="username" placeholder="09XXXXXXXXX" required></label>
+      <PasswordInput v-model="f.password" label="Password (at least 8 characters)" class="mt-3" autocomplete="new-password" minlength="8" />
+      <PasswordInput v-model="f.again" label="Repeat password" class="mt-3" autocomplete="new-password" />
       <p v-if="error" class="mt-3 text-sm text-rose" role="alert">{{ error }}</p>
-      <button class="btn btn-brand mt-5 w-full" :disabled="busy">{{ busy ? 'Sandali…' : 'Mag-register' }}</button>
-      <p class="mt-3 text-center text-sm text-soft">May account na? <RouterLink to="/login" class="inline-block py-1 font-semibold text-brand underline">Mag-login</RouterLink></p>
+      <button class="btn btn-brand mt-5 w-full" :disabled="busy">{{ busy ? 'One moment…' : 'Register' }}</button>
+      <p class="mt-3 text-center text-sm text-soft">Already have an account? <RouterLink to="/login" class="inline-block py-1 font-semibold text-brand underline">Log in</RouterLink></p>
     </form>
   </AuthShell>
 </template>

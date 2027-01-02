@@ -14,7 +14,7 @@ async function go () {
   <Modal :title="title" @close="emit('close')">
     <form @submit.prevent="go">
       <p class="mb-4 text-sm text-soft">{{ note }}</p>
-      <label><span class="label">Dahilan</span><input v-model="reason" class="input" required maxlength="200"></label>
+      <label><span class="label">Reason</span><input v-model="reason" class="input" required maxlength="200"></label>
       <p v-if="error" class="mt-3 text-sm text-rose" role="alert">{{ error }}</p>
       <button class="btn mt-5 w-full bg-rose text-ink hover:bg-rose/85" :disabled="busy">{{ action }}</button>
     </form>

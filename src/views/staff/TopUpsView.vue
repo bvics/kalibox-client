@@ -14,21 +14,21 @@ onMounted(load)
 watch(tab, () => { list.value = null; load() })
 watch(() => alerts.data.pendingTopUps, load)
 async function approve (r) {
-  if (!confirm(`Nakita mo na ba sa GCash ng gym ang ${peso(r.amount)} na may ref ${r.reference}?`)) return
+  if (!confirm(`Have you seen ${peso(r.amount)} with ref ${r.reference} in the gym's GCash?`)) return
   busy.value = r._id
-  try { await api.post(`/wallet/requests/${r._id}/approve`); toast.success(`Naidagdag ang ${peso(r.amount)} kay ${r.member.name}.`) } catch (e) { toast.error(errMsg(e)) } finally { busy.value = ''; load(); alerts.refresh() }
+  try { await api.post(`/wallet/requests/${r._id}/approve`); toast.success(`${peso(r.amount)} added for ${r.member.name}.`) } catch (e) { toast.error(errMsg(e)) } finally { busy.value = ''; load(); alerts.refresh() }
 }
 </script>
 <template>
-  <div class="flex flex-wrap items-center justify-between gap-3"><h1 class="h1"><BIcon name="wallet" class="mr-2 align-[-.15em]" />Load requests</h1><button class="btn" @click="tab = tab === 'pending' ? 'done' : 'pending'">{{ tab === 'pending' ? session.isOwner ? 'Mga tapos na' : 'Mga tapos ngayon' : 'Mga naghihintay' }}</button></div>
-  <p class="mt-2 max-w-prose text-soft">I-check muna sa GCash app ng gym na pumasok ang pera at tugma ang reference number bago i-approve. Para sa cash, mag-load sa profile ng member.</p>
-  <p v-if="list && !list.length" class="mt-6 text-soft">{{ tab === 'pending' ? 'Walang naghihintay na request.' : 'Wala pa.' }}</p>
+  <div class="flex flex-wrap items-center justify-between gap-3"><h1 class="h1"><BIcon name="wallet" class="mr-2 align-[-.15em]" />Load requests</h1><button class="btn" @click="tab = tab === 'pending' ? 'done' : 'pending'">{{ tab === 'pending' ? session.isOwner ? 'Completed' : 'Completed today' : 'Pending' }}</button></div>
+  <p class="mt-2 max-w-prose text-soft">Before approving, check in the gym's GCash app that the money was received and the reference number matches. For cash, add load from the member's profile.</p>
+  <p v-if="list && !list.length" class="mt-6 text-soft">{{ tab === 'pending' ? 'No pending requests.' : 'None yet.' }}</p>
   <ul v-if="list?.length" class="card mt-6 divide-y divide-line">
     <li v-for="r in list" :key="r._id" class="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
       <div class="min-w-0"><p class="num font-display text-3xl leading-none font-bold">{{ peso(r.amount) }}</p><p class="mt-1 font-semibold">{{ r.member?.name }} <span class="font-normal text-soft">{{ r.member?.memberNo }}</span></p><p class="text-sm text-soft">Ref <span class="font-mono wrap-anywhere text-fg select-all">{{ r.reference }}</span>, {{ fmtStamp(r.createdAt) }}</p></div>
-      <div v-if="r.status === 'Pending'" class="flex gap-2"><button class="btn" @click="rejecting = r">Tanggihan</button><button class="btn btn-mint" :disabled="busy === r._id" @click="approve(r)">I-approve</button></div>
-      <p v-else :class="['text-sm', r.status === 'Approved' ? 'text-mint' : 'text-rose']">{{ r.status === 'Approved' ? 'Na-approve' : `Tinanggihan: ${r.reason}` }}<span class="block text-soft">{{ r.reviewedByName }}</span></p>
+      <div v-if="r.status === 'Pending'" class="flex gap-2"><button class="btn" @click="rejecting = r">Reject</button><button class="btn btn-mint" :disabled="busy === r._id" @click="approve(r)">Approve</button></div>
+      <p v-else :class="['text-sm', r.status === 'Approved' ? 'text-mint' : 'text-rose']">{{ r.status === 'Approved' ? 'Approved' : `Rejected: ${r.reason}` }}<span class="block text-soft">{{ r.reviewedByName }}</span></p>
     </li>
   </ul>
-  <ReasonModal v-if="rejecting" title="Tanggihan ang load" note="Makikita ng member ang dahilan." :url="`/wallet/requests/${rejecting._id}/reject`" action="Tanggihan" @close="rejecting = null" @done="rejecting = null; load(); alerts.refresh()" />
+  <ReasonModal v-if="rejecting" title="Reject load request" note="The member will see the reason." :url="`/wallet/requests/${rejecting._id}/reject`" action="Reject" @close="rejecting = null" @done="rejecting = null; load(); alerts.refresh()" />
 </template>

@@ -31,20 +31,20 @@ async function save () {
 </script>
 <template>
   <AuthShell wide :ready="ready" :failed="failed" @retry="connect">
-    <h1 class="h1">I-setup ang gym</h1>
-    <p class="mt-2 text-soft">Isang beses lang ito. Mababago pa ang presyo sa Settings.</p>
+    <h1 class="h1">Set up the gym</h1>
+    <p class="mt-2 text-soft">You only need to do this once. Prices can still be changed in Settings.</p>
     <form class="mt-6 grid gap-4" @submit.prevent="save">
-      <label><span class="label">Pangalan ng gym</span><input v-model="f.gymName" class="input" maxlength="80" required></label>
+      <label><span class="label">Gym name</span><input v-model="f.gymName" class="input" maxlength="80" required></label>
       <RateFields v-model="f" class="items-end" />
       <h2 class="h2 mt-2">Admin account</h2>
       <div class="grid gap-4 sm:grid-cols-2">
-        <label class="sm:col-span-2"><span class="label">Pangalan</span><input v-model="f.name" class="input" autocomplete="name" required></label>
+        <label class="sm:col-span-2"><span class="label">Name</span><input v-model="f.name" class="input" autocomplete="name" required></label>
         <label><span class="label">Username</span><input v-model="f.login" class="input" autocomplete="username" autocapitalize="none" required></label>
-        <PasswordInput v-model="f.password" label="Password (8 pataas)" autocomplete="new-password" minlength="8" />
+        <PasswordInput v-model="f.password" label="Password (at least 8 characters)" autocomplete="new-password" minlength="8" />
       </div>
-      <PasswordInput v-if="needsKey" v-model="f.setupKey" label="Setup key (nasa environment ng server)" autocomplete="off" />
+      <PasswordInput v-if="needsKey" v-model="f.setupKey" label="Setup key (from the server environment)" autocomplete="off" />
       <p v-if="error" class="text-sm text-rose" role="alert">{{ error }}</p>
-      <button class="btn btn-brand mt-2" :disabled="busy">Simulan</button>
+      <button class="btn btn-brand mt-2" :disabled="busy">Start</button>
     </form>
   </AuthShell>
 </template>

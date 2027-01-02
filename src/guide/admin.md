@@ -1,139 +1,139 @@
-# Gabay ng Admin
+# Admin Guide
 
-Para sa may-ari ng KALIBOX. Lahat ng nasa Gabay ng Staff ay kaya rin ng admin. Nandito ang mga bagay na admin lang ang makakagawa.
+For the owner of KALIBOX. Admins can also do everything in the Staff Guide. This guide covers what only an admin can do.
 
-## Unang setup
+## First-time setup
 
 ![Settings](images/gabay-settings.webp)
 
-1. Mag-login, buksan ang **Settings**, at ilagay ang pangalan, address, at contact number ng gym.
-2. Ilagay ang **Annual membership**, **Regular daily rate**, at **Member daily rate**. Kung libre ang araw-araw na punta ng member, gawing **0** ang Member daily rate.
-3. Sa **Paalala bago mag-expire**, ilagay kung ilang araw bago ang expiration lalabas ang babala.
-4. Sa **Pinakamalaking discount ng staff**, ilagay ang limit na %. Kapag **0**, admin lang ang makakapagbigay ng discount.
-5. Pindutin ang **I-save**.
-6. Sa **Check-in**, pindutin ang **QR ng front desk**, i-print, at ipaskil.
-7. Kung may thermal printer, buksan ang **Printer** sa device na magpi-print at sundan ang mga hakbang.
+1. Log in, open **Settings**, and enter the gym name, address, and contact number.
+2. Enter the **Annual membership**, **Regular daily rate**, and **Member daily rate**. If daily visits are free for members, set the Member daily rate to **0**.
+3. In **Reminder before expiration**, enter how many days before expiration the warning should appear.
+4. In **Maximum staff discount**, enter the limit in %. If it is **0**, only admins can give discounts.
+5. Press **Save**.
+6. In **Check-in**, press **Front desk QR**, print it, and post it.
+7. If you have a thermal printer, open **Printer** on the device that will print and follow the steps.
 
-Ang bagong presyo ay para lang sa mga susunod na check-in. Hindi nito binabago ang mga nakaraang bayad.
+New prices only apply to future check-ins. Past payments do not change.
 
-## GCash ng gym
+## Gym GCash
 
-![GCash sa Settings](images/gabay-settings-gcash.webp)
+![GCash in Settings](images/gabay-settings-gcash.webp)
 
-1. Ilagay ang GCash number at pangalan.
-2. Sa GCash app, buksan ang QR para tumanggap ng pera at i-save ang picture.
-3. Pindutin ang **Mag-upload ng QR**, piliin ang picture, saka **I-save**.
+1. Enter the GCash number and account name.
+2. In the GCash app, open the QR for receiving money and save the picture.
+3. Press **Upload QR**, choose the picture, then **Save**.
 
-Lalabas ito sa mga member kapag nagpapa-load, at sa front desk kapag GCash ang bayad.
+Members will see it when they load their wallet, and it appears at the front desk for GCash payments.
 
-## Mga account ng admin at staff
+## Admin and staff accounts
 
-![Mga admin at staff](images/gabay-settings-staff.webp)
+![Admins and staff](images/gabay-settings-staff.webp)
 
-**Magdagdag:** sa ibaba ng **Settings**, piliin ang uri ng account, ilagay ang pangalan, username, at temporary password, saka **Idagdag**. Papalitan nila ang password sa unang login. Bigyan ng sariling account ang bawat staff para malinaw kung sino ang gumawa ng ano.
+**To add one:** at the bottom of **Settings**, choose the account type, enter the name, username, and temporary password, then press **Add**. They will change the password at first login. Give each staff member their own account so it is clear who did what.
 
-**Nakalimutan ang password:** pindutin ang **Reset password** at ibigay ang bagong temporary password.
+**Forgot password:** press **Reset password** and give them the new temporary password.
 
-**Umalis na sa trabaho:** pindutin ang **I-deactivate**. Hindi na sila makaka-login, pero nananatili ang mga record nila.
+**No longer works here:** press **Deactivate**. They can no longer log in, but their records stay.
 
-Pantay ang lahat ng admin. Magdagdag ng ikalawang admin para may makapag-reset ng password mo kapag nakalimutan mo.
+All admins have equal access. Add a second admin so someone can reset your password if you forget it.
 
-## Mga dating member ng gym
+## Existing gym members
 
-![Dating member](images/gabay-dating-member.webp)
+![Existing member](images/gabay-dating-member.webp)
 
-Para sa mga nagbayad na ng membership bago gamitin ang app:
+For people who paid for a membership before the gym started using the app:
 
-1. Sa **Members**, pindutin ang **Magdagdag ng member** at ilagay ang pangalan at mobile number.
-2. Sa **Kasalukuyang expiration**, ilagay ang petsa kung kailan matatapos ang membership niya.
-3. Pindutin ang **I-save** at ibigay sa kanya ang temporary password.
+1. In **Members**, press **Add member** and enter the name and mobile number.
+2. In **Current expiration**, enter the date their membership ends.
+3. Press **Save** and give them the temporary password.
 
-Kung siya mismo ang nag-register, buksan ang profile niya, pindutin ang **I-edit**, at doon ilagay ang petsa.
+If they registered on their own, open their profile, press **Edit**, and enter the date there.
 
-Walang itatalang bayad, kaya hindi ito papasok sa kita. Pag-renew niya, idudugtong ang 1 taon sa petsang ito kung hindi pa tapos.
+No payment is recorded, so this is not counted as income. When they renew, 1 year is added to this date if it has not passed yet.
 
-Admin lang ang makakapaglagay nito. Kapag nagbayad na siya ng membership sa app, hindi na ito mababago.
+Only an admin can set this. It can no longer be changed once the member pays for a membership in the app.
 
 ## Dashboard
 
-![Dashboard ng admin](images/gabay-admin-dashboard.webp)
+![Admin dashboard](images/gabay-admin-dashboard.webp)
 
-Makikita agad ang kita ngayon, dapat nasa kaha, mga nag-gym, at mga kailangang asikasuhin. Kasama ang kita, gastos, at neto ng buwan, at ang graph ng mga huling araw.
+See today's income, the expected cash in the drawer, gym visits, and anything that needs attention. It also shows this month's income, expenses, and net, plus graphs of recent days.
 
-## Mga nakaraang araw
+## Past days
 
-Admin lang ang nakakakita ng nakaraan. Palitan ang petsa sa **Payment records**, **Kaha**, **Gastos**, **Attendance**, at **Report**.
+Only admins can see past records. Change the date in **Payment records**, **Cash drawer**, **Expenses**, **Attendance**, and **Report**.
 
-Pwede ring mag-edit o mag-void ng lumang bayad. Kung cash ang bayad, kailangang bukas ang kaha ng araw na iyon.
+You can also edit or void an old payment. If it was paid in cash, the cash drawer for that day must be open.
 
-## Kaha at pera ng may-ari
+## Cash drawer and owner's money
 
-![Kaha na naisara](images/gabay-kaha-sarado.webp)
+![Closed cash drawer](images/gabay-kaha-sarado.webp)
 
-- **History:** listahan ng bawat araw at kung tugma, kulang, o sobra.
-- **Buksan ulit:** para sa araw na naisara na pero may kailangang itama. Ilagay ang dahilan, itama, saka isara ulit.
-- **Naglagay ang may-ari:** personal na pera mong idinagdag sa kaha. Hindi ito kita.
-- **Kumuha ang may-ari:** perang kinuha mo. Hindi ito gastos.
+- **History:** a list of each day and whether it was balanced, short, or over.
+- **Reopen:** for a closed day that needs a correction. Enter the reason, make the correction, then close it again.
+- **Money in from owner:** your personal money added to the drawer. This is not income.
+- **Money out to owner:** money you took. This is not an expense.
 
-Kung ikaw ang nagbayad ng bill mula sa sarili mong pera, itala ito sa **Gastos** at piliin ang **Pera ng may-ari** sa **Galing sa**.
+If you paid a bill with your own money, record it under **Expenses** and choose **Owner's money** in **Paid from**.
 
-## Mga empleyado
+## Employees
 
-![Bagong empleyado](images/gabay-empleyado-bago.webp)
+![New employee](images/gabay-empleyado-bago.webp)
 
-Sa **Attendance at payroll**, piliin ang **Mga empleyado**, saka **Magdagdag ng empleyado**. Ilagay ang posisyon at daily rate.
+In **Attendance and payroll**, choose **Employees**, then **Add employee**. Enter the position and daily rate.
 
-Iba ito sa account na pang-login. Pwedeng may empleyadong walang account, gaya ng utility.
+This is separate from a login account. An employee, such as a utility worker, does not need an account.
 
 ## Payroll
 
-![Bayad ng sahod](images/gabay-payroll-bayad.webp)
+![Salary payment](images/gabay-payroll-bayad.webp)
 
-1. Tiyaking kumpleto ang attendance sa **Araw-araw**.
-2. Sa **Payroll**, piliin ang **Mula** at **Hanggang**.
-3. Pindutin ang **Bayaran** sa tapat ng empleyado.
-4. Ilagay ang **Dagdag** (hal. holiday) at **Kaltas** (hal. bale, SSS), at kung para saan.
-5. Piliin kung saan galing ang pera, saka **Itala na nabayaran**.
-6. Pindutin ang **Payslip** para i-print.
+1. Make sure attendance is complete under **Daily**.
+2. In **Payroll**, choose the **From** and **To** dates.
+3. Press **Pay** next to the employee.
+4. Enter any **Additions** (e.g. holiday) and **Deductions** (e.g. cash advance, SSS), and what they are for.
+5. Choose where the money came from, then press **Record as paid**.
+6. Press **Payslip** to print it.
 
-Paano kinukuwenta: isang araw ang Present, kalahati ang Half Day. Ang OT ay daily rate ÷ 8 × 1.25 kada oras. Walang bayad ang leave at day off; ilagay sa Dagdag kung babayaran.
+How pay is calculated: Present counts as one day and Half Day as half. OT is the daily rate ÷ 8 × 1.25 per hour. Leave and days off are unpaid; enter them under Additions if they will be paid.
 
-Hindi kinukuwenta ng app ang SSS, PhilHealth, Pag-IBIG, at buwis. Ilagay ang mga ito sa Kaltas.
+The app does not calculate SSS, PhilHealth, Pag-IBIG, or taxes. Enter these under Deductions.
 
-Naka-lock ang mga araw na nabayaran na. Kung may mali, i-**Void** muna ang sahod, itama ang attendance, saka bayaran ulit. Hindi nakikita ng staff kung kanino ang sahod.
+Days that are already paid are locked. If something is wrong, **Void** the salary first, correct the attendance, then pay again. Staff cannot see whose salary it is.
 
-## Mga report
+## Reports
 
 ![Month to Date](images/gabay-report-mtd.webp)
 
-- **End of Day:** buod ng isang araw.
-- **Month to Date:** isang buwan, o piliin ang **Custom** para sa sariling petsa.
-- **Year to Date:** bawat buwan ng taon.
+- **End of Day:** a summary of one day.
+- **Month to Date:** one month, or choose **Custom** for your own dates.
+- **Year to Date:** each month of the year.
 
-May **Excel**, **PDF**, at **I-print** ang bawat isa.
+Each report has **Excel**, **PDF**, and **Print**.
 
-Tandaan sa pagbasa:
+When reading the reports:
 
-- **Neto** = kita − gastos.
-- Hindi pa kita ang load ng wallet hangga't hindi ginagamit.
-- Bawas na ang discount sa kita, at hindi kasama ang na-void.
-- Hindi kasama sa kita at gastos ang inilagay o kinuha ng may-ari.
+- **Net** = income − expenses.
+- Wallet load is not income until it is used.
+- Discounts are already deducted from income, and voided payments are not included.
+- Money the owner put in or took out is not counted as income or expenses.
 
 ## Audit trail
 
 ![Audit trail](images/gabay-audit.webp)
 
-Nakatala rito ang bawat void, edit, discount, pagbura, reset ng password, at pagbabago sa settings: kung sino, kailan, ano ang dati, at ang dahilan. Admin lang ang nakakakita, hindi ito nababago sa app, at 2 taon itong itinatago.
+Every void, edit, discount, deletion, password reset, and settings change is recorded here: who did it, when, the previous value, and the reason. Only admins can see it, it cannot be changed in the app, and it is kept for 2 years.
 
-Silipin ito linggo-linggo. Pumili sa **Uri** o **Sino** para mas mabilis.
+Check it weekly. Use **Type** or **By** to narrow it down.
 
 ## Notifications
 
-Sa **Settings**, i-on ang **Push notifications** sa bawat device na gustong makatanggap ng alerts. Sa iPhone, i-"Add to Home Screen" muna ang app.
+In **Settings**, turn on **Push notifications** on each device that should receive alerts. On iPhone, add the app to the Home Screen first.
 
-## Kapag may problema
+## Troubleshooting
 
-- **Nakalimutan ang password mo:** ipa-reset sa kapwa admin, o sa RDT Systems.
-- **Hindi tugma ang kaha:** tingnan sa Payment records kung may maling paraan ng bayad, at sa Gastos kung may hindi naitala.
-- **Mali ang halaga ng bayad:** i-void at singilin ulit. Paraan, reference, at pangalan ng walk-in lang ang naie-edit.
-- **Matagal magbukas ang app:** maghintay ng hanggang isang minuto.
+- **Forgot your password:** ask another admin, or RDT Systems, to reset it.
+- **The cash drawer does not balance:** check Payment records for a wrong payment method, and Expenses for anything not recorded.
+- **Wrong payment amount:** void it and charge again. Only the payment method, reference, and walk-in name can be edited.
+- **The app takes long to open:** wait up to one minute.

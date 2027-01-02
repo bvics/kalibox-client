@@ -24,6 +24,6 @@ watch(() => [props.path, props.v], async ([path, v]) => {
 }, { immediate: true })
 </script>
 <template>
-  <img v-if="src" :src="src" :alt="`Picture ni ${name}`" class="shrink-0 bg-raised object-cover">
-  <span v-else class="grid shrink-0 place-items-center bg-raised text-soft" role="img" :aria-label="v ? `Picture ni ${name}` : `Walang picture si ${name}`"><BIcon name="person" class="!size-1/2" /></span>
+  <img v-if="src" :src="src" :alt="`Picture of ${name}`" class="shrink-0 bg-raised object-cover">
+  <span v-else class="grid shrink-0 place-items-center bg-raised text-soft" role="img" :aria-label="v ? `Picture of ${name}` : `${name} has no picture`"><BIcon name="person" class="!size-1/2" /></span>
 </template>

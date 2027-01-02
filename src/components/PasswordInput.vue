@@ -17,7 +17,7 @@ onBeforeUnmount(() => form?.removeEventListener('submit', hide))
     <label :for="id" class="label">{{ label }}</label>
     <div class="relative">
       <input :id="id" ref="input" v-model="value" v-bind="{ ...$attrs, class: undefined }" :type="shown ? 'text' : 'password'" class="input !pr-12" autocapitalize="none" autocorrect="off" spellcheck="false" required>
-      <button type="button" class="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-lg text-lg text-soft hover:text-fg" :aria-label="shown ? 'Itago ang tinype' : 'Ipakita ang tinype'" :title="shown ? 'Itago' : 'Ipakita'" :aria-controls="id" @mousedown.prevent @click="shown = !shown"><BIcon :name="shown ? 'eyeOff' : 'eye'" /></button>
+      <button type="button" class="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-lg text-lg text-soft hover:text-fg" :aria-label="shown ? 'Hide typed text' : 'Show typed text'" :title="shown ? 'Hide' : 'Show'" :aria-controls="id" @mousedown.prevent @click="shown = !shown"><BIcon :name="shown ? 'eyeOff' : 'eye'" /></button>
     </div>
   </div>
 </template>

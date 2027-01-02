@@ -16,11 +16,11 @@ async function pick (e) {
 <template>
   <div>
     <div class="flex items-center gap-4">
-      <img v-if="photo" :src="`data:image/jpeg;base64,${photo}`" alt="Ang kinuhang picture" class="size-24 shrink-0 rounded-xl object-cover">
+      <img v-if="photo" :src="`data:image/jpeg;base64,${photo}`" alt="Captured picture" class="size-24 shrink-0 rounded-xl object-cover">
       <span v-else class="grid size-24 shrink-0 place-items-center rounded-xl bg-raised text-4xl text-soft"><BIcon name="person" /></span>
       <div class="flex min-w-0 flex-1 flex-wrap gap-2">
-        <label class="btn has-focus-visible:outline-2 has-focus-visible:outline-brand"><span>{{ busy ? 'Sandali…' : photo ? 'Ulitin' : 'Kumuha ng picture' }}</span><input type="file" accept="image/*" :capture="front ? 'user' : 'environment'" class="sr-only" aria-label="Kumuha ng picture" @change="pick"></label>
-        <label v-if="upload" class="btn has-focus-visible:outline-2 has-focus-visible:outline-brand"><span>Pumili ng file</span><input type="file" accept="image/*" class="sr-only" aria-label="Pumili ng file" @change="pick"></label>
+        <label class="btn has-focus-visible:outline-2 has-focus-visible:outline-brand"><span>{{ busy ? 'One moment…' : photo ? 'Retake' : 'Take a picture' }}</span><input type="file" accept="image/*" :capture="front ? 'user' : 'environment'" class="sr-only" aria-label="Take a picture" @change="pick"></label>
+        <label v-if="upload" class="btn has-focus-visible:outline-2 has-focus-visible:outline-brand"><span>Choose a file</span><input type="file" accept="image/*" class="sr-only" aria-label="Choose a file" @change="pick"></label>
       </div>
     </div>
     <p v-if="error" class="mt-2 text-sm text-rose" role="alert">{{ error }}</p>

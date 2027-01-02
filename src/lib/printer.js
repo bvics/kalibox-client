@@ -23,7 +23,7 @@ const STORE = `https://play.google.com/store/apps/details?id=${RAWBT}`
 export const RAWBT_INSTALL = `intent://details?id=${RAWBT}#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=${encodeURIComponent(STORE)};end`
 // Kapag wala pa ang RawBT, Play Store ang bubuksan ng Android
 function sendRawBT (bytes) {
-  if (navigator.userActivation && !navigator.userActivation.isActive) throw new Error('Hinarang ng cellphone ang kusang pag-print dahil mabagal ang internet.')
+  if (navigator.userActivation && !navigator.userActivation.isActive) throw new Error('The phone blocked automatic printing because the internet is slow.')
   const a = document.createElement('a')
   a.href = `intent:base64,${btoa(String.fromCharCode(...bytes))}#Intent;scheme=rawbt;package=${RAWBT};S.browser_fallback_url=${encodeURIComponent(STORE)};end;`
   a.style.display = 'none'; document.body.append(a); a.click(); a.remove()
@@ -50,9 +50,9 @@ async function writeSerial (bytes) {
     const all = await navigator.serial.getPorts()
     port = all.find(p => infoOf(p) === printer.value.port) || (all.length === 1 ? all[0] : null)
   }
-  if (!port) throw new Error('Wala pang napiling printer. Buksan ang Printer sa menu at pindutin ang "Piliin ang printer".')
+  if (!port) throw new Error('No printer selected yet. Open Printer in the menu and press "Select printer".')
   if (!port.writable) {
-    try { await port.open({ baudRate: printer.value.baud }) } catch { port = null; throw new Error('Hindi makakonekta sa printer. Tiyaking naka-on at malapit ito, at walang ibang gumagamit.') }
+    try { await port.open({ baudRate: printer.value.baud }) } catch { port = null; throw new Error('Cannot connect to the printer. Make sure it is on, nearby, and not in use by another device.') }
   }
   const w = port.writable.getWriter(); let timer
   try {
@@ -62,7 +62,7 @@ async function writeSerial (bytes) {
     // Huwag ulitin nang kusa: baka may bahagi nang nai-print
     w.abort().catch(() => {}); try { w.releaseLock() } catch { /* tapos na */ }
     await dropPort()
-    throw new Error('Naputol ang koneksyon sa printer. Tingnan ang papel, saka i-print ulit kung kulang.')
+    throw new Error('The connection to the printer was lost. Check the paper, then print again if anything is missing.')
   } finally { clearTimeout(timer) }
 }
 // Isa-isa para hindi magkahalo ang dalawang resibo
@@ -73,7 +73,7 @@ async function send (html, bytes) {
   const { method } = printer.value
   if (method === 'rawbt') return sendRawBT(bytes())
   if (method === 'serial') return sendSerial(bytes())
-  return printHtml(html(), 'Resibo')
+  return printHtml(html(), 'Receipt')
 }
 // r = row ng payment records
 export const printOn = (r, gym) => { const w = printer.value.width; return send(() => receiptHtml(r, gym, w), () => receiptEscpos(r, gym, w)) }

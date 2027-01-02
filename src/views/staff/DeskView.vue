@@ -67,35 +67,35 @@ async function submit () {
   if (/^KBX:|^KB-\d+$/i.test(v)) return scan({ code: v })
   try {
     matches.value = (await api.get('/members', { params: { q: v } })).data.members.filter(x => x.isActive).slice(0, 8)
-    if (!matches.value.length) toast.error('Walang member na tumugma.')
+    if (!matches.value.length) toast.error('No matching member.')
   } catch (e) { toast.error(errMsg(e)) }
 }
-const payRate = () => { pay.value = { title: `Daily rate ni ${result.value.member.name}`, amount: result.value.checkin.rate, url: `/checkins/${result.value.checkin._id}/pay`, balance: result.value.member.walletBalance } }
-const payFee = () => { pay.value = { title: `Membership ni ${result.value.member.name}`, amount: s.value.membershipFee, url: `/members/${result.value.member._id}/membership`, balance: result.value.member.walletBalance, note: m.value.active ? 'Idudugtong ang 1 taon sa kasalukuyang expiration.' : '1 taon mula ngayon.' } }
+const payRate = () => { pay.value = { title: `Daily rate of ${result.value.member.name}`, amount: result.value.checkin.rate, url: `/checkins/${result.value.checkin._id}/pay`, balance: result.value.member.walletBalance } }
+const payFee = () => { pay.value = { title: `Membership of ${result.value.member.name}`, amount: s.value.membershipFee, url: `/members/${result.value.member._id}/membership`, balance: result.value.member.walletBalance, note: m.value.active ? '1 year will be added to the current expiration.' : '1 year from today.' } }
 const payClass = u => { pay.value = { title: `${u.gymClass.title}, ${fmtDate(u.gymClass.date)}`, amount: u.fee, url: `/classes/signups/${u._id}/attend`, balance: result.value.member.walletBalance } }
 const payOld = c => { pay.value = { title: `Daily rate, ${fmtDate(c.date)}`, amount: c.rate, url: `/checkins/${c._id}/pay`, balance: result.value.member.walletBalance } }
 const payWalkIn = () => { pay.value = { title: 'Walk-in', amount: s.value.regularDayRate, url: '/checkins/walkin', body: { name: walkName.value }, note: walkName.value, walkin: true } }
-const payRow = c => { pay.value = { title: `Daily rate ni ${c.name}`, amount: c.rate, url: `/checkins/${c._id}/pay`, balance: null, note: 'Para magbayad gamit ang wallet, i-scan ang QR ng member.' } }
+const payRow = c => { pay.value = { title: `Daily rate of ${c.name}`, amount: c.rate, url: `/checkins/${c._id}/pay`, balance: null, note: 'To pay with the wallet, scan the member\'s QR.' } }
 async function paid () {
   const walkin = pay.value.walkin
   pay.value = null; walkName.value = walkin ? '' : walkName.value
-  toast.success('Naitala ang bayad.')
+  toast.success('Payment recorded.')
   if (result.value && !walkin) await open(result.value.checkin._id)
   load().catch(() => {})
   alerts.refresh()
 }
 </script>
 <template>
-  <div class="flex flex-wrap items-center justify-between gap-3"><h1 class="h1"><BIcon name="qr" class="mr-2 align-[-.15em]" />Front desk</h1><button class="btn" @click="deskQr = true">QR ng front desk</button></div>
+  <div class="flex flex-wrap items-center justify-between gap-3"><h1 class="h1"><BIcon name="qr" class="mr-2 align-[-.15em]" />Front desk</h1><button class="btn" @click="deskQr = true">Front desk QR</button></div>
   <RouterLink v-if="alerts.data.cash === 'None' || alerts.data.cash === 'Closed'" to="/cash" class="mt-4 flex min-h-11 items-center justify-between gap-3 rounded-xl bg-sun px-4 py-2 font-semibold text-ink">
-    <span>{{ alerts.data.cash === 'None' ? 'Hindi pa bukas ang kaha ngayong araw' : 'Sarado na ang kaha ngayong araw' }}</span><span class="underline">{{ alerts.data.cash === 'None' ? 'Ilagay ang opening cash' : 'Tingnan' }}</span>
+    <span>{{ alerts.data.cash === 'None' ? 'The cash drawer is not open yet today' : 'The cash drawer is already closed today' }}</span><span class="underline">{{ alerts.data.cash === 'None' ? 'Enter opening cash' : 'View' }}</span>
   </RouterLink>
   <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
     <div class="min-w-0">
       <form class="flex flex-wrap gap-2 sm:flex-nowrap" @submit.prevent="submit">
-        <label class="min-w-0 basis-full sm:flex-1 sm:basis-0"><span class="sr-only">QR, member number, pangalan o mobile number</span><input v-model="code" class="input" placeholder="I-scan ang QR o pangalan" autofocus autocomplete="off"></label>
+        <label class="min-w-0 basis-full sm:flex-1 sm:basis-0"><span class="sr-only">QR, member number, name, or mobile number</span><input v-model="code" class="input" placeholder="Scan QR or enter a name" autofocus autocomplete="off"></label>
         <button class="btn btn-brand flex-1 sm:flex-none">Check in</button>
-        <button type="button" class="btn flex-1 sm:flex-none" :aria-pressed="camera" @click="camera = !camera">{{ camera ? 'Isara' : 'Camera' }}</button>
+        <button type="button" class="btn flex-1 sm:flex-none" :aria-pressed="camera" @click="camera = !camera">{{ camera ? 'Close' : 'Camera' }}</button>
       </form>
       <div v-if="camera" class="mt-3 max-w-sm"><QrScanner :paused="busy || !!pay" @code="v => scan({ code: v })" /></div>
       <ul v-if="matches.length" class="card mt-2 divide-y divide-line overflow-hidden">
@@ -109,49 +109,49 @@ async function paid () {
           <div class="min-w-0">
           <p class="font-display text-3xl leading-tight font-bold break-words sm:text-4xl">{{ result.member.name }}</p>
           <p class="mt-2 text-lg font-semibold">
-            <template v-if="m.status === 'Expired'">EXPIRED noong {{ fmtDate(m.validUntil) }}. Paalalahanan na mag-renew.</template>
-            <template v-else-if="m.status === 'Expiring'">{{ m.daysLeft ? `${m.daysLeft} araw na lang bago mag-expire` : 'Huling araw na ng membership' }}</template>
-            <template v-else-if="m.status === 'Active'">Active hanggang {{ fmtDate(m.validUntil) }}</template>
-            <template v-else>Walang annual membership</template>
+            <template v-if="m.status === 'Expired'">EXPIRED on {{ fmtDate(m.validUntil) }}. Remind them to renew.</template>
+            <template v-else-if="m.status === 'Expiring'">{{ m.daysLeft ? `${m.daysLeft} ${m.daysLeft === 1 ? 'day' : 'days'} left before it expires` : 'Last day of membership' }}</template>
+            <template v-else-if="m.status === 'Active'">Active until {{ fmtDate(m.validUntil) }}</template>
+            <template v-else>No annual membership</template>
           </p>
           <p class="mt-1">{{ result.member.memberNo }}, {{ fmtTime(result.checkin.lastScanAt || result.checkin.createdAt) }}</p>
-          <p v-if="result.newDevice" class="mt-2 font-semibold">Bagong register na cellphone ({{ result.newDevice }}). Tiyaking siya ang nasa picture.</p>
-          <RouterLink v-if="!result.member.photo" :to="`/members/${result.member._id}`" class="mt-2 inline-block py-1 font-semibold underline">Wala pang picture. Kunan sa profile</RouterLink>
+          <p v-if="result.newDevice" class="mt-2 font-semibold">Newly registered phone ({{ result.newDevice }}). Make sure this is the person in the picture.</p>
+          <RouterLink v-if="!result.member.photo" :to="`/members/${result.member._id}`" class="mt-2 inline-block py-1 font-semibold underline">No picture yet. Take one in the profile</RouterLink>
           </div>
         </div>
         <div class="p-5">
-          <p class="text-sm text-soft">{{ result.already ? 'Naka-check in na kanina ngayong araw' : 'Naitala ang attendance' }}. Wallet: <span class="num text-fg">{{ peso(result.member.walletBalance) }}</span></p>
+          <p class="text-sm text-soft">{{ result.already ? 'Already checked in earlier today' : 'Attendance recorded' }}. Wallet: <span class="num text-fg">{{ peso(result.member.walletBalance) }}</span></p>
           <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
             <p><span class="num font-display text-3xl font-bold">{{ peso(result.checkin.rate) }}</span> <span class="text-sm text-soft">{{ ['Active', 'Expiring'].includes(result.checkin.status) ? 'member rate' : 'regular rate' }}</span></p>
-            <p v-if="result.checkin.payment" class="font-semibold text-mint">Bayad na ({{ payMethod(result.checkin.payment) }})</p>
-            <button v-else-if="result.checkin.rate" class="btn btn-mint" @click="payRate">Singilin</button>
+            <p v-if="result.checkin.payment" class="font-semibold text-mint">Paid ({{ payMethod(result.checkin.payment) }})</p>
+            <button v-else-if="result.checkin.rate" class="btn btn-mint" @click="payRate">Charge</button>
           </div>
           <ul v-if="result.unpaid.length || result.oldRates.length" class="mt-4 rounded-lg border border-rose p-3 text-sm">
-            <li v-for="u in result.unpaid" :key="u._id" class="flex items-center justify-between gap-3 py-1"><span>Hindi pa bayad: {{ u.gymClass.title }}, {{ fmtDate(u.gymClass.date) }}</span><button class="btn btn-sm shrink-0" @click="payClass(u)">Singilin {{ peso(u.fee) }}</button></li>
-            <li v-for="c in result.oldRates" :key="c._id" class="flex items-center justify-between gap-3 py-1"><span>Hindi pa bayad: daily rate, {{ fmtDate(c.date) }}</span><button class="btn btn-sm shrink-0" @click="payOld(c)">Singilin {{ peso(c.rate) }}</button></li>
+            <li v-for="u in result.unpaid" :key="u._id" class="flex items-center justify-between gap-3 py-1"><span>Unpaid: {{ u.gymClass.title }}, {{ fmtDate(u.gymClass.date) }}</span><button class="btn btn-sm shrink-0" @click="payClass(u)">Charge {{ peso(u.fee) }}</button></li>
+            <li v-for="c in result.oldRates" :key="c._id" class="flex items-center justify-between gap-3 py-1"><span>Unpaid: daily rate, {{ fmtDate(c.date) }}</span><button class="btn btn-sm shrink-0" @click="payOld(c)">Charge {{ peso(c.rate) }}</button></li>
           </ul>
           <div class="mt-5 flex flex-wrap gap-2">
-            <button :class="['btn', !m.active && 'btn-brand']" @click="payFee">{{ m.status === 'None' ? 'Gawing member' : 'I-renew' }} ({{ peso(s.membershipFee) }})</button>
-            <RouterLink class="btn" :to="`/members/${result.member._id}`">Buksan ang profile</RouterLink>
+            <button :class="['btn', !m.active && 'btn-brand']" @click="payFee">{{ m.status === 'None' ? 'Make a member' : 'Renew' }} ({{ peso(s.membershipFee) }})</button>
+            <RouterLink class="btn" :to="`/members/${result.member._id}`">Open profile</RouterLink>
           </div>
         </div>
       </section>
 
-      <h2 class="h2 mt-8">Mga nag-check in ngayon <span class="num text-soft">{{ today.length }}</span></h2>
-      <p v-if="!today.length" class="mt-2 text-soft">Wala pa. Lalabas dito ang bawat scan at walk-in.</p>
+      <h2 class="h2 mt-8">Checked in today <span class="num text-soft">{{ today.length }}</span></h2>
+      <p v-if="!today.length" class="mt-2 text-soft">None yet. Every scan and walk-in will appear here.</p>
       <ul v-else class="card mt-3 divide-y divide-line">
         <li v-for="c in today" :key="c._id" class="flex items-center justify-between gap-3 px-4 py-3">
-          <div class="min-w-0"><button v-if="c.kind === 'Member'" class="block min-h-8 max-w-full cursor-pointer break-words text-left font-semibold hover:underline" :aria-label="`Ipakita si ${c.name}`" @click="open(c._id)">{{ c.name }}</button><p v-else class="break-words font-semibold">{{ c.name }}</p><p class="text-sm text-soft">{{ fmtTime(c.createdAt) }} <StatusBadge class="ml-1" :status="c.status" /></p></div>
+          <div class="min-w-0"><button v-if="c.kind === 'Member'" class="block min-h-8 max-w-full cursor-pointer break-words text-left font-semibold hover:underline" :aria-label="`Show ${c.name}`" @click="open(c._id)">{{ c.name }}</button><p v-else class="break-words font-semibold">{{ c.name }}</p><p class="text-sm text-soft">{{ fmtTime(c.createdAt) }} <StatusBadge class="ml-1" :status="c.status" /></p></div>
           <span v-if="c.payment" class="num max-w-[45%] shrink-0 text-right text-sm text-mint">{{ peso(c.payment.amount) }} <template v-if="c.payment.method !== 'Split'">{{ c.payment.method }}</template><span v-else class="block text-soft">{{ payMethod(c.payment) }}</span></span>
-          <button v-else-if="c.rate" class="btn btn-sm num shrink-0" @click="payRow(c)">Singilin {{ peso(c.rate) }}</button>
+          <button v-else-if="c.rate" class="btn btn-sm num shrink-0" @click="payRow(c)">Charge {{ peso(c.rate) }}</button>
         </li>
       </ul>
     </div>
     <aside class="grid content-start gap-4">
       <form class="card p-4" @submit.prevent="payWalkIn">
         <h2 class="h2">Walk-in</h2>
-        <label class="mt-3 block"><span class="label">Pangalan (opsyonal)</span><input v-model="walkName" class="input" maxlength="80"></label>
-        <button class="btn mt-3 w-full">Singilin {{ peso(s.regularDayRate) }}</button>
+        <label class="mt-3 block"><span class="label">Name (optional)</span><input v-model="walkName" class="input" maxlength="80"></label>
+        <button class="btn mt-3 w-full">Charge {{ peso(s.regularDayRate) }}</button>
       </form>
     </aside>
   </div>

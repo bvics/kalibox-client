@@ -24,7 +24,7 @@ function look () {
   emit('code', hit.data)
 }
 onMounted(async () => {
-  if (!navigator.mediaDevices?.getUserMedia) { error.value = 'Kailangan ng HTTPS para magamit ang camera.'; return }
+  if (!navigator.mediaDevices?.getUserMedia) { error.value = 'HTTPS is required to use the camera.'; return }
   try {
     const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false })
     if (dead) return s.getTracks().forEach(t => t.stop())
@@ -33,12 +33,12 @@ onMounted(async () => {
     await video.value.play()
     timer = setInterval(look, 180)
   } catch (e) {
-    error.value = e.name === 'NotAllowedError' ? 'Hindi pinayagan ang camera. Payagan ito sa settings ng browser.' : 'Hindi mabuksan ang camera sa device na ito.'
+    error.value = e.name === 'NotAllowedError' ? 'Camera access was denied. Allow it in your browser settings.' : 'Could not open the camera on this device.'
   }
 })
 onBeforeUnmount(() => { dead = true; clearInterval(timer); stream?.getTracks().forEach(t => t.stop()) })
 </script>
 <template>
   <p v-if="error" class="rounded-lg bg-raised p-4 text-sm text-sun" role="alert">{{ error }}</p>
-  <video v-else ref="video" class="aspect-square w-full rounded-lg bg-black object-cover" muted playsinline aria-label="Camera para sa QR" />
+  <video v-else ref="video" class="aspect-square w-full rounded-lg bg-black object-cover" muted playsinline aria-label="QR camera" />
 </template>

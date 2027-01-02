@@ -17,7 +17,7 @@ export function readQrPh (text) {
 // Screenshot o picture → laman ng QR
 export async function qrFromFile (file) {
   let img
-  try { img = await createImageBitmap(file) } catch { throw new Error('Hindi mabuksan ang file. Gumamit ng JPG o PNG na picture.') }
+  try { img = await createImageBitmap(file) } catch { throw new Error('Could not open the file. Use a JPG or PNG picture.') }
   const { default: jsQR } = await import('jsqr')
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
@@ -30,11 +30,11 @@ export async function qrFromFile (file) {
     const hit = jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height)
     if (!hit?.data) continue
     const info = readQrPh(hit.data)
-    if (!info) throw new Error('Hindi ito QR na pangbayad. I-upload ang "My QR" mula sa GCash app.')
-    if (info.amount) throw new Error('May nakatakdang halaga ang QR na ito. Gumamit ng QR na walang halaga.')
+    if (!info) throw new Error('This is not a payment QR. Upload "My QR" from the GCash app.')
+    if (info.amount) throw new Error('This QR has a fixed amount. Use a QR without an amount.')
     return hit.data
   }
-  throw new Error('Walang mabasang QR sa picture. Subukan ang mas malinaw na screenshot.')
+  throw new Error('No QR could be read from the picture. Try a clearer screenshot.')
 }
 
 export async function qrImage (text) {

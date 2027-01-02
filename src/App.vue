@@ -28,13 +28,13 @@ watchEffect(() => {
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', auth ? '#06090d' : '#0d6efd')
 })
 const groups = computed(() => (session.isSuper
-  ? [['Superadmin', [['/super/accounts', 'people', 'Mga account'], ['/super/usage', 'chart', 'Usage'], ['/super/log', 'records', 'Log'], ['/super/clear', 'trash', 'Linisin ang data']]]]
+  ? [['Superadmin', [['/super/accounts', 'people', 'Accounts'], ['/super/usage', 'chart', 'Usage'], ['/super/log', 'records', 'Log'], ['/super/clear', 'trash', 'Clear data']]]]
   : session.isStaff
   ? [
       ['Front desk', [['/dashboard', 'home', 'Dashboard'], ['/desk', 'qr', 'Check-in', alerts.data.devices?.length], ['/records', 'records', 'Payment records'], ['/members', 'people', 'Members', alerts.data.pendingRegistrations], ['/classes', 'calendar', 'Classes'], ['/topups', 'wallet', 'Load', alerts.data.pendingTopUps], ['/alerts', 'bell', 'Alerts', alerts.data.unread]]],
-      ['Pera at staff', [['/cash', 'cash', 'Kaha'], ['/expenses', 'receipt', 'Gastos'], ['/attendance', 'badge', session.isOwner ? 'Attendance at payroll' : 'Attendance'], ['/reports', 'chart', 'Report'], ...(session.isOwner ? [['/audit', 'history', 'Audit trail']] : []), ['/printer', 'printer', 'Printer'], ['/settings', 'gear', 'Settings'], ['/guide', 'help', 'Gabay']]]
+      ['Money and staff', [['/cash', 'cash', 'Cash drawer'], ['/expenses', 'receipt', 'Expenses'], ['/attendance', 'badge', session.isOwner ? 'Attendance and payroll' : 'Attendance'], ['/reports', 'chart', 'Report'], ...(session.isOwner ? [['/audit', 'history', 'Audit trail']] : []), ['/printer', 'printer', 'Printer'], ['/settings', 'gear', 'Settings'], ['/guide', 'help', 'Guide']]]
     ]
-  : [['Member', [['/pass', 'home', 'Dashboard'], ['/schedule', 'calendar', 'Classes'], ['/wallet', 'wallet', 'Wallet'], ['/guide', 'help', 'Gabay']]]]))
+  : [['Member', [['/pass', 'home', 'Dashboard'], ['/schedule', 'calendar', 'Classes'], ['/wallet', 'wallet', 'Wallet'], ['/guide', 'help', 'Guide']]]]))
 // "Paano ito?": diretso sa paksa ng page na nakabukas
 const help = computed(() => (session.isSuper || route.path.startsWith('/guide') ? '' : helpLink(session.user?.role, route)))
 const waiting = computed(() => groups.value.flatMap(g => g[1]).reduce((t, n) => t + (n[3] || 0), 0))
@@ -62,12 +62,12 @@ function openPopup () { const l = alerts.popup.link; alerts.popup = null; router
 <template>
   <Toasts />
   <div v-if="updateReady" class="no-print flex items-center justify-center gap-3 bg-sun px-4 py-2 text-sm font-semibold text-ink">
-    May bagong bersyon ang app. <button class="cursor-pointer underline" @click="applyUpdate">I-update</button>
+    A new version of the app is available. <button class="cursor-pointer underline" @click="applyUpdate">Update</button>
   </div>
   <div v-if="ready && alerts.popup" role="alert" :class="['no-print fixed inset-x-3 top-3 z-50 mx-auto flex max-w-xl items-center gap-3 rounded-xl p-4 shadow-2xl', alerts.popup.type === 'Expired' ? 'panic' : 'bg-sun text-ink']">
     <BIcon :name="{ TopUp: 'wallet', Registration: 'people' }[alerts.popup.type] || 'warning'" class="text-2xl" />
     <button class="min-w-0 flex-1 cursor-pointer text-left" @click="openPopup"><strong class="block">{{ alerts.popup.title }}</strong><span class="text-sm">{{ alerts.popup.body }}</span></button>
-    <button class="grid size-10 cursor-pointer place-items-center" aria-label="Isara" @click="alerts.popup = null"><BIcon name="x" /></button>
+    <button class="grid size-10 cursor-pointer place-items-center" aria-label="Close" @click="alerts.popup = null"><BIcon name="x" /></button>
   </div>
 
   <!-- Picture ng gym sa likod. Sapat ang patong para mabasa ang text kahit sa pinakamaliwanag na bahagi -->
@@ -76,26 +76,26 @@ function openPopup () { const l = alerts.popup.link; alerts.popup = null; router
     <aside class="no-print hidden w-58 shrink-0 self-start lg:sticky lg:top-0 lg:block lg:h-dvh"><SideMenu :groups="groups" @logout="logout" /></aside>
     <div class="min-w-0 flex-1">
       <header class="on-brand no-print sticky top-0 z-40 flex items-center gap-2.5 bg-brand px-3 pt-[max(.5rem,env(safe-area-inset-top))] pb-2 text-white shadow-sm lg:hidden">
-        <button type="button" class="btn-light relative size-10 shrink-0 text-xl" :aria-label="waiting ? `Buksan ang menu, ${waiting} naghihintay` : 'Buksan ang menu'" @click="menu = true"><BIcon name="list" /><span v-if="waiting" class="num absolute -top-1.5 -right-1.5 rounded-full bg-sun px-1.5 text-[11px] font-bold text-ink">{{ waiting }}</span></button>
+        <button type="button" class="btn-light relative size-10 shrink-0 text-xl" :aria-label="waiting ? `Open menu, ${waiting} pending` : 'Open menu'" @click="menu = true"><BIcon name="list" /><span v-if="waiting" class="num absolute -top-1.5 -right-1.5 rounded-full bg-sun px-1.5 text-[11px] font-bold text-ink">{{ waiting }}</span></button>
         <div class="min-w-0 flex-1 leading-tight"><p class="truncate font-bold">{{ session.settings?.gymName }}</p><p class="truncate text-xs">Management System</p></div>
         <span class="hidden max-w-48 truncate rounded bg-white px-2 py-0.5 text-xs font-bold text-brand-dark min-[360px]:block">{{ ROLE[session.user.role] }}</span>
-        <button type="button" class="btn-light size-10 shrink-0" :aria-label="session.viewer ? 'Tapusin ang view' : 'Mag-logout'" @click="logout"><BIcon name="logout" /></button>
+        <button type="button" class="btn-light size-10 shrink-0" :aria-label="session.viewer ? 'End view' : 'Log out'" @click="logout"><BIcon name="logout" /></button>
       </header>
-      <div class="no-print hidden items-center justify-between gap-4 bg-panel px-8 py-3 shadow-sm lg:flex"><p class="truncate font-bold text-brand">{{ session.settings?.gymName }}</p><p class="flex shrink-0 items-center gap-5 text-sm text-soft"><RouterLink v-if="help" :to="help" class="flex items-center gap-1.5 text-brand hover:underline"><BIcon name="help" />Paano ito?</RouterLink>{{ dateText() }}</p></div>
-      <main class="mx-auto max-w-6xl px-4 pt-4 pb-12 lg:px-8 lg:pt-6"><p class="no-print mb-3 flex items-center justify-between gap-3 text-sm text-soft lg:hidden">{{ dateText() }}<RouterLink v-if="help" :to="help" class="flex min-h-8 shrink-0 items-center gap-1.5 text-brand"><BIcon name="help" />Paano ito?</RouterLink></p><RouterView /></main>
+      <div class="no-print hidden items-center justify-between gap-4 bg-panel px-8 py-3 shadow-sm lg:flex"><p class="truncate font-bold text-brand">{{ session.settings?.gymName }}</p><p class="flex shrink-0 items-center gap-5 text-sm text-soft"><RouterLink v-if="help" :to="help" class="flex items-center gap-1.5 text-brand hover:underline"><BIcon name="help" />How does this work?</RouterLink>{{ dateText() }}</p></div>
+      <main class="mx-auto max-w-6xl px-4 pt-4 pb-12 lg:px-8 lg:pt-6"><p class="no-print mb-3 flex items-center justify-between gap-3 text-sm text-soft lg:hidden">{{ dateText() }}<RouterLink v-if="help" :to="help" class="flex min-h-8 shrink-0 items-center gap-1.5 text-brand"><BIcon name="help" />How does this work?</RouterLink></p><RouterView /></main>
     </div>
     <dialog v-if="menu" ref="drawer" aria-label="Menu" class="drawer no-print m-0 h-dvh max-h-none w-[260px] max-w-[85vw] shadow-lg backdrop:bg-black/40" @close="menu = false" @click.self="menu = false"><SideMenu closable :groups="groups" @close="menu = false" @logout="logout" /></dialog>
   </div>
   <main v-else-if="session.boot" class="grid min-h-dvh place-items-center p-6 text-center">
-    <div v-if="session.boot === 'failed'" role="alert"><h1 class="h1">Hindi maka-connect</h1><p class="mt-2 text-soft">I-check ang internet. Naka-login ka pa rin.</p><button class="btn btn-brand mt-5" @click="session.retry()">Subukan ulit</button></div>
-    <p v-else role="status" class="text-soft">Binubuksan… Kung matagal na hindi nagamit, hanggang isang minuto ito.</p>
+    <div v-if="session.boot === 'failed'" role="alert"><h1 class="h1">Cannot connect</h1><p class="mt-2 text-soft">Check your internet connection. You are still logged in.</p><button class="btn btn-brand mt-5" @click="session.retry()">Try again</button></div>
+    <p v-else role="status" class="text-soft">Opening… If the app has been idle for a while, this can take up to one minute.</p>
   </main>
   <RouterView v-else />
 
   <div v-if="ready && session.viewer" class="no-print h-24 sm:h-14">
-    <div class="fixed inset-x-0 bottom-0 z-40 flex flex-wrap items-center justify-center gap-x-4 bg-sun px-4 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))] text-sm text-ink lg:left-58" role="region" aria-label="Pag-view ng superadmin">
-      <p class="min-w-0 wrap-anywhere">Tinitingnan mo bilang <strong>{{ session.user.name }}</strong> ({{ ROLE[session.user.role] }}). View lang.</p>
-      <button type="button" class="min-h-9 cursor-pointer font-semibold underline" @click="endView">Bumalik sa superadmin</button>
+    <div class="fixed inset-x-0 bottom-0 z-40 flex flex-wrap items-center justify-center gap-x-4 bg-sun px-4 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))] text-sm text-ink lg:left-58" role="region" aria-label="Superadmin view">
+      <p class="min-w-0 wrap-anywhere">Viewing as <strong>{{ session.user.name }}</strong> ({{ ROLE[session.user.role] }}). View only.</p>
+      <button type="button" class="min-h-9 cursor-pointer font-semibold underline" @click="endView">Back to superadmin</button>
     </div>
   </div>
 </template>

@@ -6,7 +6,7 @@
 import GymPicture from './GymPicture.vue'
 defineProps({
   ready: { type: Boolean, default: true },
-  message: { type: String, default: 'Kumokonekta sa server…' },
+  message: { type: String, default: 'Connecting to the server…' },
   failed: { type: String, default: '' },
   wide: Boolean
 })
@@ -22,9 +22,9 @@ defineEmits(['shown', 'retry'])
       <Transition name="auth" mode="out-in">
         <div v-if="ready" :class="['auth-card', wide ? 'max-w-md' : 'max-w-sm']"><slot /></div>
         <div v-else-if="failed" class="auth-card max-w-sm text-center" role="alert">
-          <h1 class="h2">Hindi maka-connect</h1>
+          <h1 class="h2">Cannot connect</h1>
           <p class="mt-2 text-sm text-soft">{{ failed }}</p>
-          <button class="btn btn-brand mt-5 w-full" @click="$emit('retry')">Subukan ulit</button>
+          <button class="btn btn-brand mt-5 w-full" @click="$emit('retry')">Try again</button>
         </div>
         <div v-else class="absolute inset-x-4 bottom-20 flex flex-col items-center gap-4 text-center" role="status">
           <span class="spinner" aria-hidden="true"></span>

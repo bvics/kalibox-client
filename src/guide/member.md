@@ -1,89 +1,89 @@
-# Gabay ng Member
+# Member Guide
 
-Para sa mga member ng KALIBOX. Gumagana ang app sa browser ng cellphone; walang kailangang i-download.
+For KALIBOX members. The app runs in your phone's browser; there is nothing to download.
 
-## Gumawa ng account
+## Create an account
 
-![Mag-register](images/gabay-register.webp)
+![Register](images/gabay-register.webp)
 
-1. Buksan ang app at pindutin ang **Mag-register**.
-2. Pindutin ang **Kumuha ng picture**. Dapat kita ang buong mukha mo. Kailangan ito para makilala ka sa front desk; staff at admin lang ang makakakita. Isang beses mo lang ito mailalagay; staff na ang magpapalit kung kailangan.
-3. Ilagay ang buong pangalan, mobile number, at password (8 characters pataas).
-4. Pindutin ang **Mag-register**.
-5. Hintaying i-approve ka ng staff sa front desk. Hindi ka pa makakapag-login hangga't hindi ka naa-approve.
+1. Open the app and press **Register**.
+2. Press **Take a picture**. Your whole face must be visible. This helps the front desk recognize you; only staff and admins can see it. You can only add it once; staff can change it for you if needed.
+3. Enter your full name, mobile number, and password (at least 8 characters).
+4. Press **Register**.
+5. Wait for staff to approve you at the front desk. You cannot log in until you are approved.
 
-Pwede ring staff ang gumawa ng account mo. Bibigyan ka nila ng temporary password na papalitan mo sa unang login.
+Staff can also create your account for you. They will give you a temporary password that you change at first login.
 
-## Mag-login
+## Log in
 
 ![Login page](images/gabay-login.webp)
 
-Ilagay ang mobile number at password mo. Pindutin ang mata sa tabi ng password para makita ang tina-type mo.
+Enter your mobile number and password. Press the eye icon next to the password to see what you are typing.
 
-Nakalimutan ang password? Pumunta sa front desk para bigyan ka ng bagong temporary password.
+Forgot your password? Go to the front desk to get a new temporary password.
 
-## Mag-check in sa gym
+## Check in at the gym
 
-![Dashboard ng member](images/gabay-member-pass.webp)
+![Member dashboard](images/gabay-member-pass.webp)
 
-1. Pagdating sa gym, buksan ang app at pindutin ang **I-scan para mag-check in**.
-2. Payagan ang camera kung magtanong ang cellphone.
-3. Itapat ang camera sa QR na nakapaskil sa front desk.
-4. Lalabas ang picture at pangalan mo sa screen ng staff. Magbayad ng daily rate kung mayroon.
+1. When you arrive at the gym, open the app and press **Scan to check in**.
+2. Allow the camera if your phone asks.
+3. Point the camera at the QR posted at the front desk.
+4. Your picture and name will appear on the staff's screen. Pay the daily rate if there is one.
 
-Kung ayaw gumana ng camera, ipakita ang sarili mong QR sa staff. Nagbabago ang QR, kaya hindi gagana ang screenshot.
+If the camera does not work, show your own QR to the staff. The QR changes regularly, so a screenshot will not work.
 
-Isang check-in lang kada araw ang bilang, kahit ilang beses kang mag-scan.
+Only one check-in is counted per day, no matter how many times you scan.
 
-## Isang cellphone lang ang pang-check in
+## One phone for check-in
 
-Ang cellphone na ginamit mo sa pag-register, o sa unang check-in, ang naka-register sa account mo. Doon ka lang makakapag-check in, at doon lang lumalabas ang QR mo. Sa iisang browser o app ka rin mag-check in; bukod ang bilang ng iba.
+The phone you used to register, or for your first check-in, is registered to your account. You can only check in with that phone, and your QR only appears there. Always use the same browser or app too, because each one counts as a separate device.
 
-Nagpalit ng cellphone?
+Changed phones?
 
-1. Mag-login sa bagong cellphone.
-2. Pagdating sa gym, i-scan ang QR sa front desk. Lalabas ang **Ibang cellphone ang gamit mo**.
-3. Lumapit sa staff. Kapag na-verify ka, ililipat nila ang account mo sa bagong cellphone.
+1. Log in on your new phone.
+2. When you arrive at the gym, scan the front desk QR. You will see **You are using a different phone**.
+3. Go to the staff. Once they verify you, they will move your account to the new phone.
 
-Huwag ipahiram ang login mo. Makikita ng staff ang picture mo kapag may ibang gumamit nito.
+Do not share your login. Staff will see your picture if someone else uses it.
 
-## Tingnan ang membership mo
+## View your membership
 
-Nasa Dashboard kung hanggang kailan ang membership mo. 1 taon ito mula sa araw ng bayad. Kapag nag-renew ka bago mag-expire, idudugtong ang bagong taon sa natitira.
+Your Dashboard shows how long your membership is valid. It lasts 1 year from the day you pay. If you renew before it expires, the new year is added to your remaining time.
 
-Sa front desk nagbabayad at nagre-renew. Kapag expired na, regular na daily rate ang babayaran mo.
+Pay and renew at the front desk. Once it expires, you pay the regular daily rate.
 
-## Sumali sa class
+## Join a class
 
-![Mga class](images/gabay-member-classes.webp)
+![Classes](images/gabay-member-classes.webp)
 
-1. Buksan ang menu (tatlong guhit sa itaas) at piliin ang **Classes**.
-2. Pindutin ang **Sumali** sa class na gusto mo.
-3. Hindi makakapunta? Pindutin ang **Umatras** para magamit ng iba ang slot.
+1. Open the menu (three lines at the top) and choose **Classes**.
+2. Press **Join** on the class you want.
+3. Can't make it? Press **Cancel sign-up** so someone else can use the slot.
 
-Sa front desk o wallet ang bayad, pagkatapos ng class. **Puno na** ang nakalagay kapag wala nang slot.
+Pay at the front desk or with your wallet after the class. A class with no slots left is marked **Full**.
 
-## Magpa-load ng wallet
+## Load your wallet
 
-![Magpa-load](images/gabay-member-load.webp)
+![Load wallet](images/gabay-member-load.webp)
 
-Pwedeng gamitin ang wallet sa daily rate, class, at membership.
+You can use your wallet for daily rates, classes, and membership.
 
 **GCash:**
 
-1. Buksan ang **Wallet** at pindutin ang **Magpa-load gamit ang GCash**.
-2. Magbayad sa GCash number o QR ng gym na nakalagay doon.
-3. Ilagay ang halaga at ang reference number na nasa GCash receipt.
-4. Pindutin ang **Ipadala sa staff**. Papasok ang load kapag na-check at na-approve ito ng staff.
+1. Open **Wallet** and press **Load using GCash**.
+2. Pay to the gym's GCash number or QR shown there.
+3. Enter the amount and the reference number from your GCash receipt.
+4. Press **Send to staff**. The load is added once staff checks and approves it.
 
-**Cash:** ibigay ang pera sa front desk at sila ang maglo-load.
+**Cash:** give the money to the front desk and they will add the load.
 
-Pang-gym lang ang load at hindi naipapalit sa cash.
+Load is for gym use only and cannot be exchanged for cash.
 
-## Palitan ang password at kulay ng app
+## Change your password and theme
 
-![Menu ng member](images/gabay-member-menu.webp)
+![Member menu](images/gabay-member-menu.webp)
 
-Buksan ang menu. Nasa ibaba ang **Password**, **Light theme** o **Dark theme**, at **Mag-logout**.
+Open the menu. At the bottom are **Password**, **Light theme** or **Dark theme**, and **Log out**.
 
-Mag-logout kung hindi sa iyo ang cellphone na ginamit mo.
+Log out if the phone you used is not yours.

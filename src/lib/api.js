@@ -39,13 +39,13 @@ api.interceptors.request.use(c => {
   return c
 })
 api.interceptors.response.use(r => {
-  if (/text\/html/.test(String(r.headers?.['content-type']))) throw new Error('Hindi API ang sumagot. I-check ang VITE_API_URL.')
+  if (/text\/html/.test(String(r.headers?.['content-type']))) throw new Error('The response did not come from the API. Check VITE_API_URL.')
   return r
 }, err => {
   if (err.response?.status === 401 && !err.config.url.includes('/auth/login')) onUnauthorized?.(err.response.data?.message)
   return Promise.reject(err)
 })
 
-export const errMsg = e => e?.response?.data?.message || (e?.response && ![502, 503, 504].includes(e.response.status) ? 'May nangyaring error. Subukan ulit.' : 'Hindi maka-connect sa server. I-check ang internet.')
+export const errMsg = e => e?.response?.data?.message || (e?.response && ![502, 503, 504].includes(e.response.status) ? 'Something went wrong. Please try again.' : 'Cannot connect to the server. Check your internet connection.')
 // Isang id kada pagbukas ng bayad: hindi madodoble kahit mapindot nang dalawang beses
 export const newRequestId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`)
