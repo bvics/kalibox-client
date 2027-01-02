@@ -1,7 +1,7 @@
 import { fmtDate, fmtTime, TYPE, FROM, variance, payMethod } from './format'
 import { writeXlsx, STYLE } from './xlsx'
 
-const save = (blob, name) => {
+export const save = (blob, name) => {
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
   a.download = name

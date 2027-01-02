@@ -5,6 +5,7 @@ import { useSettingsForm } from '../../lib/settingsForm'
 import { useSession } from '../../stores/session'
 import { useToast } from '../../stores/toast'
 import AccountFields from '../../components/AccountFields.vue'
+import BackupCard from '../../components/BackupCard.vue'
 import BIcon from '../../components/BIcon.vue'
 import GymFields from '../../components/GymFields.vue'
 import PriceFields from '../../components/PriceFields.vue'
@@ -28,5 +29,6 @@ async function save () { busy.value = true; try { await send(); toast.success('S
       <button class="btn btn-brand justify-self-start" :disabled="busy">Save</button>
     </form>
     <section class="card mt-6 p-5"><h2 class="h2">Admins and staff</h2><StaffAccounts /></section>
+    <BackupCard class="mt-6" />
   </template>
 </template>

@@ -12,7 +12,7 @@ export function useSettingsForm () {
   const f = ref(fresh())
   const reset = () => { f.value = fresh() }
   async function save () {
-    const { setup, ...v } = f.value
+    const { setup, lastBackupAt, ...v } = f.value
     session.settings = (await api.put('/settings', { ...v, expiringDays: Number(v.expiringDays), staffDiscountMax: Number(v.staffDiscountMax), ...each(v, toCents) })).data
   }
   return { f, save, reset }

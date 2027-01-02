@@ -5,7 +5,7 @@ import { fmtDate, fmtTime, todayKey, ROLE } from '../../lib/format'
 import BIcon from '../../components/BIcon.vue'
 const KINDS = {
   Void: 'Voided and rejected', Edit: 'Edits', Discount: 'Discount', Delete: 'Deletions', Password: 'Password', Account: 'Accounts',
-  Cash: 'Cash drawer', Class: 'Classes', Staffing: 'Employees and attendance', Settings: 'Settings'
+  Cash: 'Cash drawer', Class: 'Classes', Staffing: 'Employees and attendance', Settings: 'Settings', Backup: 'Backups'
 }
 const TONE = { Void: 'text-rose', Delete: 'text-rose', Discount: 'text-sun', Password: 'text-sun' }
 const week = () => { const d = new Date(`${todayKey()}T00:00:00Z`); d.setUTCDate(d.getUTCDate() - 6); return d.toISOString().slice(0, 10) }

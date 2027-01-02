@@ -158,6 +158,23 @@ Every void, edit, discount, deletion, password reset, and settings change is rec
 
 Check it weekly. Use **Type** or **By** to narrow it down.
 
+## Back up your data
+
+![Backup](images/gabay-backup.webp)
+
+There is no automatic backup, so save a copy at least once a week and before any big change.
+
+1. Open **Settings** and go to **Backup**.
+2. Press **Back up now** and wait until it says the backup is saved. Do not close the app while it is working.
+3. Find the file in the **Downloads** of your device. Its name starts with **kalibox-backup** and has the date and time.
+4. Keep another copy somewhere else, such as a USB drive or your own Google Drive, in case the device is lost.
+
+- The file has everything in the app: members and pictures, payments, wallet, check-ins, classes, cash drawer, expenses, employees, payroll, and settings.
+- It contains personal information. Do not send it to anyone except RDT Systems.
+- It is for restoring the system and cannot be opened like a document. To read or print records, use the Excel and PDF buttons in **Reports**.
+- If data is ever lost, send the latest file to RDT Systems to restore it. Anything recorded after that backup will not be included.
+- Every backup is recorded in the **Audit trail**.
+
 ## Notifications
 
 In **Settings**, turn on **Push notifications** on each device that should receive alerts. On iPhone, add the app to the Home Screen first.
