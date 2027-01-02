@@ -130,9 +130,19 @@ Already a member with time left? Do not press **Make a member**. Ask an admin to
 
 ## Classes
 
-![New class](images/gabay-class-bago.webp)
+![Weekly schedule](images/gabay-weekly.webp)
 
-**To post a class:** in **Classes**, press **Post a class** and fill in the form. With **Repeat weekly**, you can post up to 12 weeks at once.
+**To set up the weekly schedule:** in **Classes**, open **Weekly schedule** and press **Add class**. Choose the days and the time, then enter the fees and the number of slots. It repeats every week, and members can sign up for the next 2 weeks.
+
+![Add a weekly class](images/gabay-class-bago.webp)
+
+- **To change a class:** press it in the table. Choose more days to change the same class on those days too.
+- **To add a class in an empty box:** press the **+**.
+- **To remove a class:** press it, choose the days, then press **Remove**.
+
+Classes that already have sign-ups do not change. Open the class and edit it yourself, and let the members know.
+
+**For one date only,** such as a holiday: in **Classes and sign-ups**, open the class and press **Edit** or **Cancel class**. For a seminar or special class, press **Post a one-time class**.
 
 ![Class list](images/gabay-class-roster.webp)
 

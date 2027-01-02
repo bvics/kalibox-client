@@ -58,10 +58,11 @@ Pay and renew at the front desk. Once it expires, you pay the regular daily rate
 ![Classes](images/gabay-member-classes.webp)
 
 1. Open the menu (three lines at the top) and choose **Classes**.
-2. Press **Join** on the class you want.
-3. Can't make it? Press **Cancel sign-up** so someone else can use the slot.
+2. Use the arrows to see this week or next week.
+3. Press **Join** on the class you want.
+4. Can't make it? Press **Cancel sign-up** so someone else can use the slot.
 
-Pay at the front desk or with your wallet after the class. A class with no slots left is marked **Full**.
+If the class has a fee, pay at the front desk or with your wallet after the class. A class with no slots left is marked **Full**.
 
 ## Load your wallet
 

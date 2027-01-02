@@ -2,9 +2,10 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { api, errMsg } from '../../lib/api'
-import { peso, fmtDay, fmtHour, todayKey, fromCents, toCents, payMethod } from '../../lib/format'
+import { peso, fmtDay, fmtHour, todayKey, fromCents, toCents, payMethod, weekOf } from '../../lib/format'
 import { useToast } from '../../stores/toast'
 import { useAlerts } from '../../stores/alerts'
+import ClassFields from '../../components/ClassFields.vue'
 import Modal from '../../components/Modal.vue'
 import PayModal from '../../components/PayModal.vue'
 import StatusBadge from '../../components/StatusBadge.vue'
@@ -38,7 +39,7 @@ async function save () {
 }
 </script>
 <template>
-  <RouterLink to="/classes" class="inline-flex min-h-10 items-center gap-2 text-sm text-soft hover:text-fg"><BIcon name="back" />Classes</RouterLink>
+  <RouterLink :to="{ path: '/classes', query: c && weekOf(c.date) !== weekOf(todayKey()) ? { week: weekOf(c.date) } : {} }" class="inline-flex min-h-10 items-center gap-2 text-sm text-soft hover:text-fg"><BIcon name="back" />Classes</RouterLink>
   <p v-if="error" class="mt-4 text-rose" role="alert">{{ error }}</p>
   <template v-if="d">
     <div class="mt-2 flex flex-wrap items-end justify-between gap-3">
@@ -69,14 +70,8 @@ async function save () {
   </template>
   <Modal v-if="f" title="Edit class" @close="f = null">
     <form class="grid grid-cols-2 gap-4" @submit.prevent="save">
-      <label class="col-span-2"><span class="label">Class</span><input v-model="f.title" class="input" maxlength="60" required></label>
-      <label class="col-span-2 sm:col-span-1"><span class="label">Coach</span><input v-model="f.coach" class="input" maxlength="60"></label>
-      <label class="col-span-2 sm:col-span-1"><span class="label">Date</span><input v-model="f.date" type="date" class="input" required></label>
-      <label><span class="label">Start</span><input v-model="f.startTime" type="time" class="input" required></label>
-      <label><span class="label">End</span><input v-model="f.endTime" type="time" class="input" required></label>
-      <label><span class="label">Regular fee (₱)</span><input v-model="f.regularFee" class="input" inputmode="decimal" required></label>
-      <label><span class="label">Member fee (₱)</span><input v-model="f.memberFee" class="input" inputmode="decimal" required></label>
-      <label class="col-span-2"><span class="label">Number of slots</span><input v-model="f.capacity" type="number" min="1" max="500" class="input" required></label>
+      <ClassFields :f="f"><label class="col-span-2"><span class="label">Date</span><input v-model="f.date" type="date" class="input" required></label></ClassFields>
+      <p v-if="c.slot" class="col-span-2 text-sm text-soft">This changes {{ fmtDay(c.date) }} only. To change every week, edit the weekly schedule.</p>
       <p v-if="formError" class="col-span-2 text-sm text-rose" role="alert">{{ formError }}</p>
       <button class="btn btn-brand col-span-2">Save</button>
     </form>

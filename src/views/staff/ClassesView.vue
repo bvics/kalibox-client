@@ -1,55 +1,60 @@
 <script setup>
 import BIcon from '../../components/BIcon.vue'
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { api, errMsg } from '../../lib/api'
-import { peso, fmtDay, fmtHour, todayKey, toCents } from '../../lib/format'
+import { fmtDate, fmtHour, peso, shiftDay, todayKey, toCents, weekOf } from '../../lib/format'
 import { useSession } from '../../stores/session'
 import { useToast } from '../../stores/toast'
+import ClassFields from '../../components/ClassFields.vue'
 import Modal from '../../components/Modal.vue'
-const session = useSession(); const toast = useToast()
-const list = ref(null); const past = ref(false); const f = ref(null); const error = ref(''); const busy = ref(false)
-const shift = n => { const d = new Date(`${todayKey()}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }
+import WeeklyEditor from '../../components/WeeklyEditor.vue'
+import WeekNav from '../../components/WeekNav.vue'
+import WeekTable from '../../components/WeekTable.vue'
+const session = useSession(); const toast = useToast(); const route = useRoute(); const router = useRouter()
+const now = weekOf(todayKey())
+const weekly = computed(() => route.query.tab === 'weekly')
+// Nasa link ang linggo para bumalik dito pagkatapos buksan ang isang class
+const week = computed({ get: () => (/^\d{4}-\d\d-\d\d$/.test(route.query.week) ? weekOf(route.query.week) : now), set: w => router.replace({ query: w === now ? {} : { week: w } }) })
+const list = ref(null); const f = ref(null); const error = ref(''); const busy = ref(false)
+let seq = 0
 async function load () {
-  try {
-    const params = past.value ? { from: shift(-30), to: shift(-1) } : { from: todayKey(), to: shift(90) }
-    const { data } = await api.get('/classes', { params })
-    list.value = past.value ? data.reverse() : data
-  } catch (e) { toast.error(errMsg(e)) }
+  if (weekly.value) return
+  const n = ++seq
+  try { const { data } = await api.get('/classes', { params: { from: week.value, to: shiftDay(week.value, 6) } }); if (n === seq) list.value = data } catch (e) { toast.error(errMsg(e)) }
 }
-onMounted(load)
-const days = computed(() => Object.entries(Object.groupBy ? Object.groupBy(list.value || [], c => c.date) : (list.value || []).reduce((o, c) => { (o[c.date] ||= []).push(c); return o }, {})))
-const open = () => { error.value = ''; f.value = { title: '', coach: '', date: todayKey(), startTime: '18:00', endTime: '19:00', capacity: 20, regularFee: '', memberFee: '', weeks: 1 } }
+watch([week, weekly], load, { immediate: true })
+const items = computed(() => (list.value || []).map(c => ({ ...c, col: c.date })))
+// Lunes hanggang Sabado; lalabas lang ang Linggo kapag may class
+const cols = computed(() => [0, 1, 2, 3, 4, 5, 6].map(n => shiftDay(week.value, n)).filter((d, n) => n < 6 || items.value.some(c => c.date === d)).map(d => ({ key: d, label: fmtDate(d, { weekday: 'long' }), sub: d === todayKey() ? 'Today' : fmtDate(d, { month: 'short', day: 'numeric' }), on: d === todayKey() })))
+const open = () => { error.value = ''; f.value = { title: '', coach: '', date: todayKey(), startTime: '18:00', endTime: '19:00', capacity: 20, regularFee: '', memberFee: '' } }
 async function save () {
   busy.value = true; error.value = ''
   try {
-    const { data } = await api.post('/classes', { ...f.value, capacity: Number(f.value.capacity), weeks: Number(f.value.weeks), regularFee: toCents(f.value.regularFee), memberFee: toCents(f.value.memberFee) })
-    f.value = null; past.value = false; toast.success(data.length > 1 ? `${data.length} classes added.` : 'Class added.'); load()
+    await api.post('/classes', { ...f.value, capacity: Number(f.value.capacity), regularFee: toCents(f.value.regularFee), memberFee: toCents(f.value.memberFee) })
+    const w = weekOf(f.value.date); f.value = null; toast.success('Class added.'); if (w === week.value) load(); else week.value = w
   } catch (e) { error.value = errMsg(e) } finally { busy.value = false }
 }
 </script>
 <template>
-  <div class="flex flex-wrap items-center justify-between gap-3"><h1 class="h1"><BIcon name="calendar" class="mr-2 align-[-.15em]" />Classes</h1><div class="flex gap-2"><button v-if="session.isOwner" class="btn" @click="past = !past; load()">{{ past ? 'Upcoming' : 'Past' }}</button><button class="btn btn-brand" @click="open">Post a class</button></div></div>
-  <p v-if="list && !list.length" class="mt-6 text-soft">{{ past ? 'No classes in the past 30 days.' : 'No classes scheduled yet. Post one so members can sign up.' }}</p>
-  <section v-for="[date, items] in days" :key="date" class="mt-8">
-    <h2 class="h2">{{ fmtDay(date) }}</h2>
-    <ul class="card mt-3 divide-y divide-line overflow-hidden"><li v-for="c in items" :key="c._id"><RouterLink :to="`/classes/${c._id}`" class="grid grid-cols-[1fr_auto] items-center gap-4 px-4 py-3 hover:bg-raised sm:grid-cols-[9rem_1fr_auto]">
-      <span class="num hidden text-soft sm:block">{{ fmtHour(c.startTime) }}</span>
-      <span class="min-w-0"><span :class="['block break-words font-semibold', c.status === 'Cancelled' && 'line-through']">{{ c.title }}</span><span class="text-sm text-soft"><span class="sm:hidden">{{ fmtHour(c.startTime) }}. </span>{{ c.coach }} {{ peso(c.regularFee) }}, member {{ peso(c.memberFee) }}</span></span>
-      <span v-if="c.status === 'Cancelled'" class="text-sm font-semibold text-rose">Cancelled</span>
-      <span v-else :class="['num font-display text-2xl font-bold', c.booked >= c.capacity && 'text-sun']">{{ c.booked }}/{{ c.capacity }}</span>
-    </RouterLink></li></ul>
-  </section>
-  <Modal v-if="f" title="New class" @close="f = null">
+  <div class="flex flex-wrap items-center justify-between gap-3"><h1 class="h1"><BIcon name="calendar" class="mr-2 align-[-.15em]" />Classes</h1><button v-if="!weekly" class="btn" @click="open">Post a one-time class</button></div>
+  <div class="mt-4 flex flex-wrap gap-2"><RouterLink :to="{ query: {} }" replace :class="['btn btn-sm', !weekly && 'btn-brand']" :aria-current="!weekly || undefined">Classes and sign-ups</RouterLink><RouterLink :to="{ query: { tab: 'weekly' } }" replace :class="['btn btn-sm', weekly && 'btn-brand']" :aria-current="weekly || undefined">Weekly schedule</RouterLink></div>
+  <WeeklyEditor v-if="weekly" />
+  <template v-else>
+    <WeekNav v-model="week" :min="session.isOwner ? undefined : now" />
+    <p v-if="list && !list.length" class="mt-6 text-soft">No classes this week. Set up the weekly schedule, or post a one-time class.</p>
+    <WeekTable v-if="items.length" class="mt-4" :cols="cols" :items="items">
+      <template #item="{ item: c, table }"><RouterLink :to="`/classes/${c._id}`" :class="table ? 'block flex-1 rounded-lg bg-raised px-1 py-2 text-center hover:outline-2 hover:outline-brand' : 'flex items-center justify-between gap-4 px-4 py-3 hover:bg-raised'">
+        <span class="min-w-0"><span v-if="!table" class="num block text-sm text-soft">{{ fmtHour(c.startTime) }} to {{ fmtHour(c.endTime) }}</span><span :class="['block font-semibold wrap-anywhere', c.status === 'Cancelled' && 'line-through']">{{ c.title }}</span><span v-if="c.coach" :class="['block text-soft wrap-anywhere', table ? 'text-xs' : 'text-sm']">{{ c.coach }}</span><span v-if="!table" class="num block text-sm text-soft">{{ peso(c.regularFee) }}, member {{ peso(c.memberFee) }}</span></span>
+        <span v-if="c.status === 'Cancelled'" class="text-sm font-semibold text-rose">Cancelled</span>
+        <span v-else :class="['num font-bold', table ? 'text-base' : 'font-display text-2xl', c.booked >= c.capacity && 'text-sun']">{{ c.booked }}/{{ c.capacity }}</span>
+      </RouterLink></template>
+    </WeekTable>
+    <p v-if="items.length" class="mt-3 text-sm text-soft">Signed up / slots. Open a class to mark attendance, or to edit or cancel that date only.</p>
+  </template>
+  <Modal v-if="f" title="One-time class" @close="f = null">
     <form class="grid grid-cols-2 gap-4" @submit.prevent="save">
-      <label class="col-span-2"><span class="label">Class</span><input v-model="f.title" class="input" list="kinds" maxlength="60" placeholder="E.g. Boxing, Zumba" required><datalist id="kinds"><option>Boxing</option><option>Zumba</option><option>CrossFit</option></datalist></label>
-      <label class="col-span-2 sm:col-span-1"><span class="label">Coach</span><input v-model="f.coach" class="input" maxlength="60"></label>
-      <label class="col-span-2 sm:col-span-1"><span class="label">Date</span><input v-model="f.date" type="date" class="input" :min="todayKey()" required></label>
-      <label><span class="label">Start</span><input v-model="f.startTime" type="time" class="input" required></label>
-      <label><span class="label">End</span><input v-model="f.endTime" type="time" class="input" required></label>
-      <label><span class="label">Regular fee (₱)</span><input v-model="f.regularFee" class="input" inputmode="decimal" required></label>
-      <label><span class="label">Member fee (₱)</span><input v-model="f.memberFee" class="input" inputmode="decimal" required></label>
-      <label><span class="label">Number of slots</span><input v-model="f.capacity" type="number" min="1" max="500" class="input" required></label>
-      <label><span class="label">Repeat weekly</span><select v-model="f.weeks" class="input"><option :value="1">One time only</option><option v-for="n in [2, 4, 8, 12]" :key="n" :value="n">{{ n }} weeks</option></select></label>
+      <ClassFields :f="f"><label class="col-span-2"><span class="label">Date</span><input v-model="f.date" type="date" class="input" :min="todayKey()" required></label></ClassFields>
       <p v-if="error" class="col-span-2 text-sm text-rose" role="alert">{{ error }}</p>
       <button class="btn btn-brand col-span-2" :disabled="busy">Post</button>
     </form>
