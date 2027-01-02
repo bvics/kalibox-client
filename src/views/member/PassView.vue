@@ -10,6 +10,7 @@ import Modal from '../../components/Modal.vue'
 import PhotoInput from '../../components/PhotoInput.vue'
 import QrScanner from '../../components/QrScanner.vue'
 import { useToast } from '../../stores/toast'
+import GettingStarted from '../../components/GettingStarted.vue'
 import GymContact from '../../components/GymContact.vue'
 const session = useSession()
 const d = ref(null); const svg = ref(''); const error = ref('')
@@ -55,6 +56,7 @@ onBeforeUnmount(() => { gone = true; clearTimeout(timer); document.removeEventLi
       <div v-else-if="d.device.state === 'other'" class="card mb-4 border-2 !border-rose p-4"><p class="font-bold text-rose">This is not your registered phone</p><p class="mt-1 text-sm">If you changed phones, scan the front desk QR so staff can approve it.</p></div>
       <div v-if="d.checkin" class="card mb-4 p-4" role="status"><p class="flex items-center gap-2 text-lg font-bold text-mint"><BIcon name="check" />You are checked in today</p><p class="text-sm text-soft">{{ fmtTime(d.checkin.lastScanAt || d.checkin.createdAt) }}<template v-if="d.checkin.rate && !d.checkin.payment">. Please pay <span class="num font-semibold text-fg">{{ peso(d.checkin.rate) }}</span> at the front desk.</template></p></div>
       <button class="btn btn-brand mb-4 min-h-14 w-full text-lg" @click="scanError = ''; scanning = true"><span class="flex items-center gap-2"><BIcon name="qr" />{{ d.checkin ? 'Scan again' : 'Scan to check in' }}</span></button>
+      <GettingStarted v-if="!d.device.waiting && d.device.state !== 'other'" />
     </template>
     <article :class="['overflow-hidden rounded-2xl', tone]">
       <div class="flex items-center gap-4 p-5"><MemberPhoto v-if="d.member.photo" path="/me/photo" :v="d.member.photo" :name="d.member.name" class="size-20 rounded-xl" /><div class="min-w-0"><h1 class="text-2xl leading-tight font-bold break-words">{{ d.member.name }}</h1><p class="mt-1">{{ d.member.memberNo }}</p></div></div>

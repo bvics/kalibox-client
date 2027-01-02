@@ -37,6 +37,12 @@ Enter your mobile number and password. Press the eye icon next to the password t
 
 Forgot your password? Go to the front desk to get a new temporary password.
 
+## Getting started
+
+![Getting started](images/gabay-started.webp)
+
+The first time you open your Dashboard, a short reminder appears: install the app, scan to check in, and use only one phone. Press **Got it** to close it. It will not appear again on that phone.
+
 ## Check in at the gym
 
 ![Member dashboard](images/gabay-member-pass.webp)
