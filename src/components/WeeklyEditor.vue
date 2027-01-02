@@ -8,12 +8,13 @@ import BIcon from './BIcon.vue'
 import ClassFields from './ClassFields.vue'
 import Modal from './Modal.vue'
 import WeekTable from './WeekTable.vue'
+const emit = defineEmits(['count'])
 const toast = useToast()
 const list = ref(null); const f = ref(null); const error = ref(''); const busy = ref(false)
 const cols = WEEKDAYS.map(d => ({ key: d.day, label: d.name }))
 const items = computed(() => (list.value || []).map(x => ({ ...x, col: x.day })))
 const titles = computed(() => [...new Set(items.value.map(x => x.title))])
-async function load () { try { list.value = (await api.get('/classes/weekly')).data } catch (e) { toast.error(errMsg(e)) } }
+async function load () { try { list.value = (await api.get('/classes/weekly')).data; emit('count', list.value.length) } catch (e) { toast.error(errMsg(e)) } }
 onMounted(load)
 // Ang presyo at slots ay kinukuha sa huling inilagay, para hindi paulit-ulit
 let last = { capacity: 20, regularFee: '', memberFee: '' }

@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { useSession } from '../stores/session'
 import { loadGuide } from '../lib/guide'
 import BIcon from '../components/BIcon.vue'
+import GuideNotice from '../components/GuideNotice.vue'
 import GuideText from '../components/GuideText.vue'
 const session = useSession(); const route = useRoute()
 const groups = ref(null); const failed = ref(false); const q = ref(''); const zoom = ref(-1)
@@ -24,6 +25,8 @@ const found = computed(() => {
     <RouterLink to="/guide" class="no-print inline-flex min-h-10 items-center gap-2 text-sm text-soft hover:text-fg"><BIcon name="back" />All guides</RouterLink>
     <article class="mt-2 max-w-3xl">
       <h1 class="h1">{{ topic.title }}</h1>
+      <p class="mt-1 text-sm text-soft">Powered by: RDT Systems</p>
+      <RouterLink v-if="topic.id === 'admin-initial-setup'" to="/start?step=gym" class="btn btn-brand no-print mt-4">Open the setup steps</RouterLink>
       <template v-for="(b, i) in topic.blocks" :key="topic.id + i">
         <figure v-if="b.type === 'img'" class="mt-4">
           <img v-if="b.phone" :src="b.src" :alt="b.caption" :width="b.w" :height="b.h" loading="lazy" class="h-auto w-56 rounded-xl border border-line">
@@ -41,6 +44,7 @@ const found = computed(() => {
   </template>
   <template v-else>
     <h1 class="h1"><BIcon name="help" class="mr-2 align-[-.15em]" />Guide</h1>
+    <p class="mt-1 text-sm font-semibold text-soft">Powered by: RDT Systems</p>
     <p class="mt-1 text-sm text-soft">How to use the app. Choose a topic or search.</p>
     <div v-if="failed" class="mt-6" role="alert"><p>Could not open the guide. Check your internet connection.</p><button class="btn mt-3" @click="load">Try again</button></div>
     <template v-if="groups">
@@ -52,4 +56,5 @@ const found = computed(() => {
       </section>
     </template>
   </template>
+  <GuideNotice />
 </template>

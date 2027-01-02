@@ -42,7 +42,7 @@ const HELP = {
     '/dashboard': 'daily-routine', '/desk': 'check-in-a-member', '/records': 'payment-records', '/members': 'create-a-member-account', '/members/registrations': 'approve-registrations', '/members/:id': 'member-profile',
     '/classes': 'classes', '/classes/:id': 'classes', '/topups': 'wallet-load', '/cash': 'open-the-cash-drawer', '/expenses': 'expenses-and-cash-movements', '/attendance': 'employee-attendance', '/reports': 'daily-report', '/printer': 'receipt-printer'
   },
-  Owner: { '/dashboard': 'dashboard', '/reports': 'reports', '/audit': 'audit-trail', '/settings': 'first-time-setup', '/attendance?payroll': 'payroll', '/attendance?employees': 'employees' }
+  Owner: { '/start': 'initial-setup', '/dashboard': 'dashboard', '/reports': 'reports', '/audit': 'audit-trail', '/settings': 'gym-and-prices', '/attendance?payroll': 'payroll', '/attendance?employees': 'employees' }
 }
 export function helpLink (role, route) {
   const path = route.matched[0]?.path

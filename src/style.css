@@ -95,6 +95,10 @@ body { @apply font-sans text-fg antialiased; }
   .auth-page .h1 { @apply font-display text-4xl leading-none text-fg; }
   .h2 { @apply font-display text-lg font-semibold leading-tight; }
   .auth-page .h2 { @apply text-2xl; }
+  .setup-bar { @apply appearance-none overflow-hidden rounded-full bg-raised; }
+  .setup-bar::-webkit-progress-bar { @apply bg-raised; }
+  .setup-bar::-webkit-progress-value { @apply rounded-full bg-brand; }
+  .setup-bar::-moz-progress-bar { @apply rounded-full bg-brand; }
   .num { font-variant-numeric: tabular-nums; }
   .table { @apply w-full text-left text-sm; }
   .table th { @apply whitespace-nowrap px-4 py-2 font-medium text-soft; }

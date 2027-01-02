@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { setupPending } from '../lib/setup'
 import { useSession } from '../stores/session'
 
 const staff = { role: 'staff' }
@@ -8,13 +9,14 @@ const router = createRouter({
   history: createWebHistory(),
   scrollBehavior: () => ({ top: 0 }),
   routes: [
-    { path: '/', redirect: () => { const s = useSession(); return s.isSuper ? '/super/accounts' : s.isOwner ? '/dashboard' : s.isStaff ? '/desk' : '/pass' } },
+    { path: '/', redirect: () => { const s = useSession(); return s.isSuper ? '/super/accounts' : s.isOwner ? (setupPending(s.settings) && !s.viewer ? '/start' : '/dashboard') : s.isStaff ? '/desk' : '/pass' } },
     { path: '/login', component: () => import('../views/LoginView.vue'), meta: { open: true } },
     { path: '/register', component: () => import('../views/RegisterView.vue'), meta: { open: true } },
     { path: '/setup', component: () => import('../views/SetupView.vue'), meta: { open: true } },
     { path: '/password', component: () => import('../views/PasswordView.vue') },
     { path: '/guide/:topic?', component: () => import('../views/GuideView.vue'), beforeEnter: () => (useSession().isSuper ? '/' : true) },
     { path: '/dashboard', component: () => import('../views/staff/DashboardView.vue'), meta: staff },
+    { path: '/start', component: () => import('../views/staff/StartView.vue'), meta: { ...staff, admin: true } },
     { path: '/desk', component: () => import('../views/staff/DeskView.vue'), meta: staff },
     { path: '/records', component: () => import('../views/staff/RecordsView.vue'), meta: staff },
     { path: '/members', component: () => import('../views/staff/MembersView.vue'), meta: staff },

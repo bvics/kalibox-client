@@ -13,6 +13,7 @@ import GymPicture from './components/GymPicture.vue'
 import SideMenu from './components/SideMenu.vue'
 import { ROLE, todayKey } from './lib/format'
 import { helpLink } from './lib/guide'
+import { setupPending, stepsLeft } from './lib/setup'
 
 const session = useSession()
 const alerts = useAlerts()
@@ -31,6 +32,7 @@ const groups = computed(() => (session.isSuper
   ? [['Superadmin', [['/super/accounts', 'people', 'Accounts'], ['/super/usage', 'chart', 'Usage'], ['/super/log', 'records', 'Log'], ['/super/clear', 'trash', 'Clear data']]]]
   : session.isStaff
   ? [
+      ...(setupPending(session.settings) ? [['Getting started', [['/start', 'list', 'Initial setup', stepsLeft(session.settings)]]]] : []),
       ['Front desk', [['/dashboard', 'home', 'Dashboard'], ['/desk', 'qr', 'Check-in', alerts.data.devices?.length], ['/records', 'records', 'Payment records'], ['/members', 'people', 'Members', alerts.data.pendingRegistrations], ['/classes', 'calendar', 'Classes'], ['/topups', 'wallet', 'Load', alerts.data.pendingTopUps], ['/alerts', 'bell', 'Alerts', alerts.data.unread]]],
       ['Money and staff', [['/cash', 'cash', 'Cash drawer'], ['/expenses', 'receipt', 'Expenses'], ['/attendance', 'badge', session.isOwner ? 'Attendance and payroll' : 'Attendance'], ['/reports', 'chart', 'Report'], ...(session.isOwner ? [['/audit', 'history', 'Audit trail']] : []), ['/printer', 'printer', 'Printer'], ['/settings', 'gear', 'Settings'], ['/guide', 'help', 'Guide']]]
     ]

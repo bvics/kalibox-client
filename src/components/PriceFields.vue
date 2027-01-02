@@ -19,4 +19,11 @@ const PAY = [['commissionMonthly', 'Monthly client (₱)'], ['commissionStudent'
   <h2 class="h2 mt-4">Coach commission</h2>
   <p class="text-sm text-soft">Fixed amount for each client who attends, for every class. A student on a monthly plan counts as a monthly client.</p>
   <div class="grid gap-4 sm:grid-cols-3"><label v-for="[k, l] in PAY" :key="k"><span class="label">{{ l }}</span><input v-model="f[k]" class="input" inputmode="decimal" required></label></div>
+  <h2 class="h2 mt-4">Reminders and discounts</h2>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <label><span class="label">Reminder before expiration (days)</span><input v-model="f.expiringDays" type="number" min="1" max="90" class="input" required></label>
+    <label><span class="label">Maximum staff discount (%)</span><input v-model="f.staffDiscountMax" type="number" min="0" max="100" class="input" aria-describedby="disc-help" required></label>
+  </div>
+  <p id="disc-help" class="text-sm text-soft">If 0, only admins can give discounts. Admins have no limit.</p>
+  <p class="text-sm text-soft">New prices only apply to future check-ins.</p>
 </template>

@@ -2,17 +2,35 @@
 
 For the owner of KALIBOX. Admins can also do everything in the Staff Guide. This guide covers what only an admin can do.
 
-## First-time setup
+## Initial setup
+
+![Initial setup](images/gabay-start.webp)
+
+The first time an admin logs in, the app opens **Initial setup**. Follow the steps in order:
+
+1. **Gym information:** name, address, and contact number.
+2. **Prices and commission:** check every amount.
+3. **GCash and AUB:** upload the QR of each account.
+4. **Coaches and employees:** add them and check **Coach** for those who teach.
+5. **Weekly schedule:** add your classes and choose their coaches.
+6. **Staff logins:** one login for each staff member, and a second admin.
+7. **Front desk QR:** print it and post it.
+8. **Printer and notifications:** for the device you are using.
+9. **Existing members:** add those who already paid, with their expiration dates.
+
+Your progress is saved after each step. Press **Continue later** to leave, then open **Initial setup** in the menu to go on. Press **Skip for now** to come back to a step, or **We do not need this** if it does not apply to your gym.
+
+When every step is done, press **Finish setup**. It disappears from the menu, but you can open it again from this page.
+
+## Gym and prices
 
 ![Settings](images/gabay-settings.webp)
 
-1. Log in, open **Settings**, and enter the gym name, address, and contact number.
+1. Open **Settings** and enter the gym name, address, and contact number.
 2. Check the prices: **Annual membership**, then the **Member** and **Non-member** price for daily, student daily, monthly, and student monthly. A member is someone whose annual membership is active. If daily visits are free for members, set their daily rate to **0**.
 3. In **Reminder before expiration**, enter how many days before expiration the warning should appear.
 4. In **Maximum staff discount**, enter the limit in %. If it is **0**, only admins can give discounts.
 5. Press **Save**.
-6. In **Check-in**, press **Front desk QR**, print it, and post it.
-7. If you have a thermal printer, open **Printer** on the device that will print and follow the steps.
 
 New prices only apply to future check-ins. Past payments do not change.
 

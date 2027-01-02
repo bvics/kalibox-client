@@ -24,7 +24,7 @@ const rows = () => [['Members', d.value.members], ['Other admins and staff', d.v
       <dl class="num mt-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-2"><template v-for="[k, v] in rows()" :key="k"><dt :class="!v && 'text-soft'">{{ k }}</dt><dd :class="['text-right font-semibold', !v && 'text-soft']">{{ v.toLocaleString() }}</dd></template></dl>
       <p v-if="d.from" class="mt-3 text-sm text-soft">Payments from {{ fmtDate(d.from) }} to {{ fmtDate(d.to) }}.</p>
       <h2 class="h2 mt-6">Will be kept</h2>
-      <ul class="mt-2 list-disc pl-5"><li class="wrap-anywhere">Admin: <strong>{{ d.admin.name }}</strong> ({{ d.admin.login }})</li><li>Superadmin, plus Usage and Log</li><li>Settings: gym name, prices, GCash, AUB, and front desk QR</li><li>Weekly schedule of classes, and the coaches</li></ul>
+      <ul class="mt-2 list-disc pl-5"><li class="wrap-anywhere">Admin: <strong>{{ d.admin.name }}</strong> ({{ d.admin.login }})</li><li>Superadmin, plus Usage and Log</li><li>Settings: gym name, prices, GCash, AUB, and front desk QR</li><li>Weekly schedule of classes, and the coaches</li><li>The admin will be asked to go through the initial setup again</li></ul>
     </section>
     <form v-if="d.total" class="rounded-2xl border border-rose bg-panel p-5" @submit.prevent="clear">
       <h2 class="h2">This cannot be undone</h2>

@@ -4,6 +4,7 @@ import { RAWBT_INSTALL, canSerial, choosePort, isAndroid, isIOS, printer, setBau
 import { useSession } from '../../stores/session'
 import { useToast } from '../../stores/toast'
 import BIcon from '../../components/BIcon.vue'
+defineProps({ embed: Boolean }) // nasa loob ng initial setup
 const session = useSession(); const toast = useToast()
 const busy = ref(false); const asked = ref(false); const trouble = ref(false); const redo = ref(false)
 const phone = isAndroid || isIOS
@@ -25,7 +26,7 @@ function works () { setPrinter({ ready: true }); asked.value = trouble.value = r
 const again = () => { redo.value = true; asked.value = false; method.value = printer.value.method }
 </script>
 <template>
-  <h1 class="h1"><BIcon name="printer" class="mr-2 align-[-.15em]" />Printer</h1>
+  <h1 v-if="!embed" class="h1"><BIcon name="printer" class="mr-2 align-[-.15em]" />Printer</h1>
   <p class="mt-1 max-w-prose text-sm text-soft">For receipts, on this device only ({{ isAndroid ? 'Android' : isIOS ? 'iPhone or iPad' : 'computer' }}). Set up each device that will print separately.</p>
 
   <section v-if="done" class="card mt-6 max-w-2xl p-5">

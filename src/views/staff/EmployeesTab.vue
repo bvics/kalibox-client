@@ -4,8 +4,9 @@ import { api, errMsg } from '../../lib/api'
 import { peso, toCents, fromCents } from '../../lib/format'
 import { useToast } from '../../stores/toast'
 import Modal from '../../components/Modal.vue'
+const emit = defineEmits(['count'])
 const toast = useToast(); const list = ref(null); const f = ref(null); const error = ref(''); const busy = ref(false)
-async function load () { try { list.value = (await api.get('/employees')).data } catch (e) { toast.error(errMsg(e)) } }
+async function load () { try { list.value = (await api.get('/employees')).data; emit('count', list.value.length) } catch (e) { toast.error(errMsg(e)) } }
 onMounted(load)
 const open = e => { error.value = ''; f.value = e ? { ...e, dailyRate: fromCents(e.dailyRate) } : { name: '', position: '', contactNumber: '', dailyRate: '', isCoach: false, isActive: true } }
 async function run (fn, ok) { busy.value = true; error.value = ''; try { await fn(); f.value = null; toast.success(ok); load() } catch (e) { error.value = errMsg(e) } finally { busy.value = false } }

@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { api, errMsg } from '../../lib/api'
 import { peso, signed, fmtDate, fmtHour, variance } from '../../lib/format'
+import { setupPending, stepsLeft } from '../../lib/setup'
 import { useSession } from '../../stores/session'
 import BIcon from '../../components/BIcon.vue'
 import DayBars from '../../components/DayBars.vue'
@@ -28,6 +29,7 @@ const tiles = computed(() => {
 const todo = computed(() => {
   const { pending: p, cash, unclosed = [] } = d.value
   return [
+    setupPending(session.settings) && ['list', 'Finish the initial setup', stepsLeft(session.settings), '/start'],
     cash.status === 'None' && ['cash', 'Enter today\'s opening cash', '', '/cash'],
     ...unclosed.map(u => ['cash', `Cash drawer was not closed on ${fmtDate(u)}`, '', `/cash?date=${u}`]),
     p.registrations && ['people', 'New registrations to approve', p.registrations, '/members/registrations'],
@@ -58,7 +60,7 @@ const left = n => (n ? `${n} ${n === 1 ? 'day' : 'days'} left` : 'Last day')
       </section>
       <section v-if="d.money" class="card min-w-0 p-5"><h2 class="h2">This month</h2>
         <table class="num table mt-2"><thead><tr><th class="!px-0"><span class="sr-only">Type</span></th><th class="!pr-0 !pl-2 text-right">{{ fmtDate(d.date, { month: 'short' }) }} 1–{{ Number(d.date.slice(8)) }}</th><th class="!pr-0 !pl-2 text-right">{{ fmtDate(d.money.previous.from, { month: 'short' }) }} 1–{{ Number(d.money.previous.to.slice(8)) }}</th></tr></thead>
-          <tbody><tr v-for="[label, a, b] in months" :key="label" :class="label === 'Net' && 'font-bold'"><td class="!px-0 !py-2">{{ label }}</td><td :class="['!py-2 !pr-0 !pl-2 text-right', label === 'Neto' && (a < 0 ? 'text-rose' : 'text-mint')]">{{ signed(a) }}</td><td class="!py-2 !pr-0 !pl-2 text-right font-normal text-soft">{{ signed(b) }}</td></tr></tbody></table>
+          <tbody><tr v-for="[label, a, b] in months" :key="label" :class="label === 'Net' && 'font-bold'"><td class="!px-0 !py-2">{{ label }}</td><td :class="['!py-2 !pr-0 !pl-2 text-right', label === 'Net' && (a < 0 ? 'text-rose' : 'text-mint')]">{{ signed(a) }}</td><td class="!py-2 !pr-0 !pl-2 text-right font-normal text-soft">{{ signed(b) }}</td></tr></tbody></table>
         <RouterLink to="/reports?tab=mtd" class="mt-2 inline-block py-1 text-sm text-brand hover:underline">Full monthly report</RouterLink>
       </section>
       <DayBars v-if="d.money" title="Income per day" unit="Income" :days="d.money.days" :format="peso" :tick="kilo" />
