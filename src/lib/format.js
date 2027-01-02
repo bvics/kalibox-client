@@ -21,10 +21,13 @@ export function fmtHour (hhmm) {
 export const variance = v => (!v ? ['Balanced', 'text-mint'] : v < 0 ? [`Short by ${peso(-v)}`, 'text-rose'] : [`Over by ${peso(v)}`, 'text-sun'])
 // Tawag sa mga account: ang Owner ay Admin, at ang SuperAdmin ay ang developer
 export const ROLE = { SuperAdmin: 'Superadmin', Owner: 'Admin', Staff: 'Staff', Member: 'Member' }
-export const FROM = { Kaha: 'Cash drawer', GCash: 'Gym GCash', Owner: 'Owner\'s money' }
-export const TYPE = { Membership: 'Membership fees', Class: 'Class fees', DayRate: 'Walk-in / daily rate' }
-// Paraan ng bayad; sa hating bayad, magkano ang cash at GCash
-export const payMethod = (p, money = peso) => (p.method === 'Split' ? `Cash ${money(p.cashPart)} + GCash ${money(p.amount - p.cashPart)}` : p.method)
+export const FROM = { Kaha: 'Cash drawer', GCash: 'Gym GCash', AUB: 'Gym AUB', Owner: 'Owner\'s money' }
+export const TYPE = { Membership: 'Membership fees', Monthly: 'Monthly plans', Class: 'Class fees', DayRate: 'Walk-in / daily rate' }
+// Paraan ng bayad; sa hating bayad, magkano ang cash at ang natira (GCash o AUB)
+export const payMethod = (p, money = peso) => (p.method === 'Split' ? `Cash ${money(p.cashPart)} + ${p.splitWith || 'GCash'} ${money(p.amount - p.cashPart)}` : p.method)
+
+// Ang presyong nasingil sa check-in: batay sa monthly plan, student, at annual membership
+export const rateName = c => (c.plan === 'Monthly' ? 'covered by monthly plan' : `${c.plan === 'Student' ? 'student ' : ''}${['Active', 'Expiring'].includes(c.status) ? 'member rate' : c.plan === 'Student' ? 'rate' : 'regular rate'}`)
 
 // Mga linggo: Lunes ang simula. Ang day ay gaya ng getUTCDay (0 = Linggo)
 export const shiftDay = (key, n) => { const d = new Date(`${key}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }

@@ -27,7 +27,7 @@ onMounted(load); watch(range, load, { deep: true })
 const refresh = () => { load(); alerts.refresh() }
 const FILTERS = {
   all: ['All', () => true], checkin: ['Check-in at walk-in', r => r.kind === 'CheckIn'], membership: ['Membership', r => r.kind === 'Membership'],
-  class: ['Class', r => r.kind === 'Class'], unpaid: ['Unpaid', r => r.unpaid > 0], voided: ['Voided', r => r.payment?.voidedAt]
+  monthly: ['Monthly plan', r => r.kind === 'Monthly' || r.plan === 'Monthly'], class: ['Class', r => r.kind === 'Class'], unpaid: ['Unpaid', r => r.unpaid > 0], voided: ['Voided', r => r.payment?.voidedAt]
 }
 const rows = computed(() => {
   const s = q.value.trim().toLowerCase()
@@ -35,7 +35,7 @@ const rows = computed(() => {
 })
 const several = computed(() => d.value && d.value.from !== d.value.to)
 const span = computed(() => (several.value ? `${fmtDate(d.value.from)} to ${fmtDate(d.value.to)}` : fmtDate(d.value.from)))
-const tiles = computed(() => { const t = d.value.totals; return [['Total payments', peso(t.revenue)], ['Cash', peso(t.Cash)], ['GCash', peso(t.GCash)], ['Wallet', peso(t.Wallet)], ['Check-ins', t.visits], ['Unpaid', peso(t.unpaid)]] })
+const tiles = computed(() => { const t = d.value.totals; return [['Total payments', peso(t.revenue)], ['Cash', peso(t.Cash)], ['GCash', peso(t.GCash)], ['AUB', peso(t.AUB)], ['Wallet', peso(t.Wallet)], ['Check-ins', t.visits], ['Unpaid', peso(t.unpaid)]] })
 const charge = r => { pay.value = { title: `${r.what}: ${r.name}`, amount: r.unpaid, url: r.payUrl, balance: r.member ? r.walletBalance : null } }
 const KEY = 'kalibox_receipt'
 const last = ref(localStorage.getItem(KEY) || '80')
@@ -58,7 +58,7 @@ const printList = () => window.print()
     </div>
     <p v-if="error" class="mt-6 text-rose" role="alert">{{ error }}</p>
     <template v-if="d">
-      <dl class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6"><div v-for="[l, v] in tiles" :key="l" class="card min-w-0 p-4"><dt class="text-sm text-soft">{{ l }}</dt><dd class="num mt-1 text-lg font-bold wrap-anywhere">{{ v }}</dd></div></dl>
+      <dl class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-7"><div v-for="[l, v] in tiles" :key="l" class="card min-w-0 p-4"><dt class="text-sm text-soft">{{ l }}</dt><dd class="num mt-1 text-lg font-bold wrap-anywhere">{{ v }}</dd></div></dl>
       <p v-if="!rows.length" class="mt-6 text-soft">{{ d.rows.length ? 'No matches.' : 'No records yet. Every check-in and payment will appear here.' }}</p>
       <div v-else class="card mt-4 lg:overflow-x-auto">
         <table class="table num stack">
@@ -66,8 +66,8 @@ const printList = () => window.print()
           <tbody><tr v-for="r in rows" :key="r.kind + r._id" :class="r.payment?.voidedAt && 'bg-paper'">
             <td class="whitespace-nowrap text-soft"><span v-if="several" class="block">{{ fmtDate(r.date, { month: 'short', day: 'numeric' }) }}</span>{{ fmtTime(r.at) }}</td>
             <td><RouterLink v-if="r.member" :to="`/members/${r.member}`" class="font-semibold wrap-anywhere hover:underline">{{ r.name }}</RouterLink><span v-else class="font-semibold wrap-anywhere">{{ r.name }}</span><span v-if="r.memberNo" class="block text-sm text-soft">{{ r.memberNo }}</span></td>
-            <td><span :class="r.payment?.voidedAt ? 'line-through' : r.kind === 'Membership' && 'font-semibold text-brand'">{{ r.what }}</span><PaymentNotes v-if="r.payment" :p="r.payment" /><span v-if="r.payment?.voidedAt" class="block text-sm wrap-anywhere text-rose">Voided by {{ r.payment.voidedByName }}: {{ r.payment.voidReason }}</span></td>
-            <td class="text-sm"><template v-if="r.member"><span v-if="!r.validUntil" class="text-soft">No membership</span><span v-else-if="r.validUntil < r.date" class="text-rose">Expired {{ fmtDate(r.validUntil) }}</span><span v-else class="text-mint">Until {{ fmtDate(r.validUntil) }}</span></template><span v-else class="text-soft">Not a member</span></td>
+            <td><span :class="r.payment?.voidedAt ? 'line-through' : ['Membership', 'Monthly'].includes(r.kind) && 'font-semibold text-brand'">{{ r.what }}</span><PaymentNotes v-if="r.payment" :p="r.payment" /><span v-if="r.payment?.voidedAt" class="block text-sm wrap-anywhere text-rose">Voided by {{ r.payment.voidedByName }}: {{ r.payment.voidReason }}</span></td>
+            <td class="text-sm"><template v-if="r.member"><span v-if="!r.validUntil" class="text-soft">No membership</span><span v-else-if="r.validUntil < r.date" class="text-rose">Expired {{ fmtDate(r.validUntil) }}</span><span v-else class="text-mint">Until {{ fmtDate(r.validUntil) }}</span><span v-if="r.monthlyUntil" class="block text-mint">Monthly until {{ fmtDate(r.monthlyUntil) }}</span><span v-else-if="r.plan" class="block text-brand">{{ r.plan === 'Monthly' ? 'Monthly plan' : 'Student' }}</span></template><span v-else class="text-soft">Not a member</span></td>
             <td><span v-if="r.unpaid" class="font-semibold text-rose">Unpaid</span><span v-else-if="r.paidOn" class="text-soft">Paid {{ fmtDate(r.paidOn, { month: 'short', day: 'numeric' }) }}</span><template v-else>{{ r.payment ? payMethod(r.payment) : 'Free' }}<span v-if="r.payment?.reference" class="block text-sm wrap-anywhere text-soft">{{ r.payment.reference }}</span></template></td>
             <td :class="['text-right font-semibold', r.payment?.voidedAt && 'text-soft line-through', r.unpaid && 'text-rose']">{{ peso(r.unpaid || r.payment?.amount || 0) }}</td>
             <td class="no-print"><div class="flex justify-end gap-2">

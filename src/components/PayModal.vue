@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import Modal from './Modal.vue'
-import GcashInfo from './GcashInfo.vue'
+import PayQr from './PayQr.vue'
 import SplitFields from './SplitFields.vue'
 import { peso } from '../lib/format'
 import { api, errMsg, newRequestId } from '../lib/api'
@@ -32,9 +32,10 @@ const off = computed(() => {
 })
 const offError = computed(() => (Number.isNaN(off.value) ? 'Enter a valid discount.' : off.value > props.amount ? 'The discount is larger than the price.' : off.value * 100 > props.amount * max.value ? `You can only give a discount of up to ${max.value}%.` : ''))
 const net = computed(() => (offError.value ? props.amount : props.amount - off.value))
-const methods = computed(() => (['Cash', 'GCash', ...(props.amount > 1 ? ['Split'] : []), ...(props.balance === null ? [] : ['Wallet'])]))
-const LABEL = { Split: 'Split' }
-const cash = ref(''); const parts = ref(null)
+const methods = computed(() => (['Cash', 'GCash', 'AUB', ...(props.amount > 1 ? ['Split'] : []), ...(props.balance === null ? [] : ['Wallet'])]))
+const cash = ref(''); const parts = ref(null); const other = ref('GCash')
+// Kung saan papasok ang hindi cash; '' kapag cash o wallet lang
+const via = computed(() => (method.value === 'Split' ? other.value : ['GCash', 'AUB'].includes(method.value) ? method.value : ''))
 const splitError = computed(() => method.value === 'Split' && !parts.value?.parts)
 const short = computed(() => method.value === 'Wallet' && props.balance < net.value)
 async function pay () {
@@ -66,15 +67,15 @@ async function pay () {
         <p v-else-if="max < 100" class="mt-2 text-sm text-soft">Up to {{ max }}% ({{ peso(Math.floor(amount * max / 100)) }}).</p>
         <button type="button" class="mt-1 cursor-pointer py-1 text-sm text-brand hover:underline" @click="disc = null">Remove discount</button>
       </div>
-      <fieldset class="mt-5 grid gap-2" :class="{ 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-2 sm:grid-cols-4' }[methods.length]">
+      <fieldset class="mt-5 grid gap-2" :class="{ 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-2', 5: 'grid-cols-3' }[methods.length]">
         <legend class="label">Payment method</legend>
         <label v-for="m in methods" :key="m" :class="['btn has-focus-visible:outline-2 has-focus-visible:outline-fg', method === m && 'border-brand bg-brand text-white hover:bg-brand']">
-          <input v-model="method" type="radio" name="method" :value="m" class="sr-only">{{ LABEL[m] || m }}
+          <input v-model="method" type="radio" name="method" :value="m" class="sr-only">{{ m }}
         </label>
       </fieldset>
-      <SplitFields v-if="method === 'Split'" ref="parts" v-model="cash" :amount="net" />
-      <GcashInfo v-if="['GCash', 'Split'].includes(method)" class="mt-4" />
-      <label v-if="['GCash', 'Split'].includes(method)" class="mt-4 block"><span class="label">GCash reference (optional)</span><input v-model="reference" class="input" inputmode="numeric" maxlength="40"></label>
+      <SplitFields v-if="method === 'Split'" ref="parts" v-model="cash" v-model:other="other" :amount="net" />
+      <PayQr v-if="via" :via="via" class="mt-4" />
+      <label v-if="via" class="mt-4 block"><span class="label">{{ via }} reference (optional)</span><input v-model="reference" class="input" inputmode="numeric" maxlength="40"></label>
       <p v-if="method === 'Wallet'" :class="['mt-4 text-sm', short ? 'text-rose' : 'text-soft']">Wallet balance: {{ peso(balance) }}{{ short ? '. Not enough.' : '' }}</p>
       <label v-if="printer.ready" class="mt-4 flex min-h-9 cursor-pointer items-center gap-2.5 text-sm"><input type="checkbox" class="size-5 accent-brand" :checked="printer.auto" @change="setPrinter({ auto: $event.target.checked })">Print receipt after payment</label>
       <p v-if="error" class="mt-4 text-sm text-rose" role="alert">{{ error }}</p>

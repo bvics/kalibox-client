@@ -14,7 +14,7 @@ import GymContact from '../../components/GymContact.vue'
 const session = useSession()
 const d = ref(null); const svg = ref(''); const error = ref('')
 const m = computed(() => d.value?.member.membership)
-const tone = computed(() => ({ Active: 'bg-mint text-ink', Expiring: 'bg-sun text-ink', Expired: 'bg-[#d61f4f] text-white', None: 'bg-raised' })[m.value?.status])
+const tone = computed(() => ({ Active: 'bg-mint text-ink', Expiring: 'bg-sun text-ink', Expired: 'bg-[#d61f4f] text-white', None: 'bg-raised' })[m.value?.monthly ? m.value.monthlyStatus : m.value?.status])
 async function load () {
   try { d.value = (await api.get('/me/pass')).data; svg.value = d.value.qr && await QRCode.toString(d.value.qr, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' }); error.value = '' } catch (e) { error.value = errMsg(e) }
 }
@@ -60,7 +60,10 @@ onBeforeUnmount(() => { gone = true; clearTimeout(timer); document.removeEventLi
       <div class="flex items-center gap-4 p-5"><MemberPhoto v-if="d.member.photo" path="/me/photo" :v="d.member.photo" :name="d.member.name" class="size-20 rounded-xl" /><div class="min-w-0"><h1 class="text-2xl leading-tight font-bold break-words">{{ d.member.name }}</h1><p class="mt-1">{{ d.member.memberNo }}</p></div></div>
       <div v-if="svg" class="mx-5 rounded-xl bg-white p-5" role="img" aria-label="Your gym pass QR code" v-html="svg" />
       <p class="p-5 text-lg font-semibold">
-        <template v-if="m.status === 'Active'">Active until {{ fmtDate(m.validUntil) }}</template>
+        <span v-if="m.monthly" class="block">Monthly plan until {{ fmtDate(m.monthlyUntil) }}{{ m.monthlyStatus === 'Expiring' ? '. Renew at the front desk.' : '' }}</span>
+        <span v-else-if="m.monthlyUntil" class="block">Monthly plan expired on {{ fmtDate(m.monthlyUntil) }}.</span>
+        <template v-if="m.monthly && !m.active"><span class="text-base font-normal">{{ m.status === 'None' ? 'No annual membership' : `Annual membership expired on ${fmtDate(m.validUntil)}` }}</span></template>
+        <template v-else-if="m.status === 'Active'">{{ m.monthlyUntil ? 'Annual membership until' : 'Active until' }} {{ fmtDate(m.validUntil) }}</template>
         <template v-else-if="m.status === 'Expiring'">{{ m.daysLeft ? `${m.daysLeft} ${m.daysLeft === 1 ? 'day' : 'days'} left` : 'Last day' }}. Renew at the front desk.</template>
         <template v-else-if="m.status === 'Expired'">Expired on {{ fmtDate(m.validUntil) }}. Renew to get the member rate.</template>
         <template v-else>You have no annual membership yet. {{ peso(session.settings.membershipFee) }} for 1 year.</template>

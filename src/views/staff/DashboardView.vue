@@ -31,7 +31,7 @@ const todo = computed(() => {
     cash.status === 'None' && ['cash', 'Enter today\'s opening cash', '', '/cash'],
     ...unclosed.map(u => ['cash', `Cash drawer was not closed on ${fmtDate(u)}`, '', `/cash?date=${u}`]),
     p.registrations && ['people', 'New registrations to approve', p.registrations, '/members/registrations'],
-    p.topUps && ['wallet', 'GCash loads to confirm', p.topUps, '/topups'],
+    p.topUps && ['wallet', 'Loads to confirm', p.topUps, '/topups'],
     p.rates.count && ['receipt', `Unpaid daily rates today, ${peso(p.rates.total)}`, p.rates.count, '/desk'],
     p.fees.count && ['calendar', `Unpaid classes, ${peso(p.fees.total)}`, p.fees.count, '/alerts'],
     p.unmarked && ['badge', 'Employees with no attendance today', p.unmarked, '/attendance']

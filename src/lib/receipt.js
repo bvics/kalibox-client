@@ -14,8 +14,8 @@ const receiptRows = r => {
   return [
     ['Date', `${fmtDate(p.date)} ${fmtTime(p.createdAt)}`], ['Receipt no.', receiptNo(p)], ['Name', r.name], r.memberNo && ['Member no.', r.memberNo], null,
     [r.what, peso(p.amount + (p.discount || 0))], p.discount && [`Discount (${p.discountReason})`, `−${peso(p.discount)}`], ['Amount paid', peso(p.amount), true],
-    ...(p.method === 'Split' ? [['Cash', peso(p.cashPart)], ['GCash', peso(p.amount - p.cashPart)]] : [['Payment method', p.method]]), p.reference && ['Reference', p.reference], null,
-    r.member && r.validUntil && ['Membership until', fmtDate(r.validUntil)], ['Received by', p.staffName]
+    ...(p.method === 'Split' ? [['Cash', peso(p.cashPart)], [p.splitWith || 'GCash', peso(p.amount - p.cashPart)]] : [['Payment method', p.method]]), p.reference && ['Reference', p.reference], null,
+    r.member && r.validUntil && ['Membership until', fmtDate(r.validUntil)], r.monthlyUntil && ['Monthly plan until', fmtDate(r.monthlyUntil)], ['Received by', p.staffName]
   ].filter(x => x === null || x).filter((x, i, a) => x || a[i - 1]) // walang magkasunod na guhit
 }
 const heading = p => (p.voidedAt ? 'VOIDED' : 'ACKNOWLEDGEMENT RECEIPT')

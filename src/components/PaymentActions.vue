@@ -13,11 +13,11 @@ const props = defineProps({ p: { type: Object, required: true }, icons: Boolean 
 const emit = defineEmits(['done'])
 const toast = useToast()
 const voiding = ref(false); const f = ref(null); const busy = ref(false); const error = ref('')
-const note = () => [`${props.p.name}: ${props.p.description}, ${peso(props.p.amount)}.`, props.p.method === 'Wallet' ? 'This will be returned to the wallet.' : props.p.method === 'Split' ? `Return to the payer: ${payMethod(props.p)}.` : 'Return the money to the payer.', !props.p.member && 'The walk-in will also be removed from attendance.'].filter(Boolean).join(' ')
-const methods = computed(() => ['Cash', 'GCash', ...(props.p.amount > 1 ? ['Split'] : [])])
-const cash = ref(''); const parts = ref(null)
+const note = () => [`${props.p.name}: ${props.p.description}, ${peso(props.p.amount)}.`, props.p.method === 'Wallet' ? 'This will be returned to the wallet.' : props.p.method === 'Split' ? `Return to the payer: ${payMethod(props.p)}.` : 'Return the money to the payer.', !props.p.member && props.p.type !== 'Class' && 'The walk-in will also be removed from attendance.'].filter(Boolean).join(' ')
+const methods = computed(() => ['Cash', 'GCash', 'AUB', ...(props.p.amount > 1 ? ['Split'] : [])])
+const cash = ref(''); const other = ref('GCash'); const parts = ref(null)
 const splitError = computed(() => f.value?.method === 'Split' && !parts.value?.parts)
-const open = () => { error.value = ''; cash.value = props.p.cashPart ? String(fromCents(props.p.cashPart)) : ''; f.value = { method: props.p.method, reference: props.p.reference || '', reason: '', ...(!props.p.member && { name: props.p.name }) } }
+const open = () => { error.value = ''; other.value = props.p.splitWith || 'GCash'; cash.value = props.p.cashPart ? String(fromCents(props.p.cashPart)) : ''; f.value = { method: props.p.method, reference: props.p.reference || '', reason: '', ...(!props.p.member && { name: props.p.name }) } }
 async function save () {
   if (splitError.value) return
   busy.value = true; error.value = ''
@@ -39,10 +39,10 @@ async function save () {
       <p class="mb-4 text-sm text-soft">{{ p.name }}: {{ p.description }}, {{ peso(p.amount) }}. If the amount is wrong, void it and charge again.</p>
       <label v-if="!p.member" class="mb-4 block"><span class="label">Name</span><input v-model="f.name" class="input" maxlength="80" placeholder="Walk-in"></label>
       <fieldset :class="['grid gap-2', methods.length === 3 ? 'grid-cols-3' : 'grid-cols-2']"><legend class="label">Correct payment method</legend>
-        <label v-for="m in methods" :key="m" :class="['btn has-focus-visible:outline-2 has-focus-visible:outline-fg', f.method === m && 'border-brand bg-brand text-white hover:bg-brand']"><input v-model="f.method" type="radio" name="correct-method" :value="m" class="sr-only">{{ m === 'Split' ? 'Split' : m }}</label>
+        <label v-for="m in methods" :key="m" :class="['btn has-focus-visible:outline-2 has-focus-visible:outline-fg', f.method === m && 'border-brand bg-brand text-white hover:bg-brand']"><input v-model="f.method" type="radio" name="correct-method" :value="m" class="sr-only">{{ m }}</label>
       </fieldset>
-      <SplitFields v-if="f.method === 'Split'" ref="parts" v-model="cash" :amount="p.amount" />
-      <label v-if="f.method !== 'Cash'" class="mt-4 block"><span class="label">GCash reference (optional)</span><input v-model="f.reference" class="input" inputmode="numeric" maxlength="40"></label>
+      <SplitFields v-if="f.method === 'Split'" ref="parts" v-model="cash" v-model:other="other" :amount="p.amount" />
+      <label v-if="f.method !== 'Cash'" class="mt-4 block"><span class="label">{{ f.method === 'Split' ? other : f.method }} reference (optional)</span><input v-model="f.reference" class="input" inputmode="numeric" maxlength="40"></label>
       <label class="mt-4 block"><span class="label">Reason</span><input v-model="f.reason" class="input" required maxlength="200"></label>
       <p v-if="error" class="mt-3 text-sm text-rose" role="alert">{{ error }}</p>
       <button class="btn btn-brand mt-5 w-full" :disabled="busy || splitError">Save</button>

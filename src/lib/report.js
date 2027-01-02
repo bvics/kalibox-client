@@ -13,7 +13,7 @@ const n = c => c / 100
 const summary = r => [
   ['Total income', n(r.totalRevenue)],
   ['Wallet load received (not income)', n(r.topUps.total)],
-  ['Received in GCash', n(r.gcashReceived)],
+  ['Received in GCash', n(r.gcashReceived)], ['Received in AUB', n(r.aubReceived)],
   ...(r.discounts.count ? [['Discounts given', n(r.discounts.total)]] : [])
 ]
 // Hiwalay ang pera ng may-ari sa ibang cash in, cash out, at opening; pareho pa rin ang kabuuan
@@ -21,14 +21,14 @@ export const cashLines = ({ cash: c }, all) => [
   ['Opening cash', c.opening - (c.openingOwner || 0)], ['Opening cash from owner', c.openingOwner], ['Cash payments', c.sales], ['Cash load', c.loads],
   ['Added by owner', c.ownerIn], ['Cash in', c.cashIn - (c.ownerIn || 0)], ['Returned (void)', -c.refunds], ['Expenses from cash drawer', -c.expenses],
   ['Taken by owner', -(c.ownerOut || 0)], ['Cash out', -(c.cashOut - (c.ownerOut || 0))]
-].filter(([k, v]) => v || k === 'Opening cash' || (all && !k.includes('may-ari'))).map(([k, v]) => [k, v || 0])
+].filter(([k, v]) => v || k === 'Opening cash' || (all && !k.includes('owner'))).map(([k, v]) => [k, v || 0])
 const cashRows = r => [
   ...cashLines(r), ['Expected in drawer', r.cash.expected],
   ...(r.cash.closing ? [['Actual count', r.cash.closing.counted], [variance(r.cash.closing.counted - r.cash.expected)[0].split(' ')[0], r.cash.closing.counted - r.cash.expected]] : [])
 ].map(([k, v]) => [k, n(v)])
 const attendance = r => [
   ['Total gym visits', r.attendance.total], ['Active members', r.attendance.active],
-  ['Expired or no membership', r.attendance.nonActive], ['Walk-in', r.attendance.walkIn], ['Joined classes', r.attendance.classAttended]
+  ['Expired or no membership', r.attendance.nonActive], ['Walk-in', r.attendance.walkIn], ['On a monthly plan', r.attendance.monthly], ['Joined classes', r.attendance.classAttended]
 ]
 
 export function exportExcel (r, gym) {
@@ -38,11 +38,11 @@ export function exportExcel (r, gym) {
   save(writeXlsx([
     {
       name: 'EOD Summary',
-      cols: [{ width: 40 }, { width: 14 }, { width: 14 }, { width: 14 }, { width: 14 }],
+      cols: [{ width: 40 }, { width: 14 }, { width: 14 }, { width: 14 }, { width: 14 }, { width: 14 }],
       rows: [
         [{ v: gym.gymName, s: STYLE.title }], [contactLine(gym)], [`End-of-Day Report: ${fmtDate(r.date)}`], [],
-        [h('Income'), h('Cash'), h('GCash'), h('Wallet'), h('Total')],
-        ...r.revenue.map(x => [TYPE[x.type], p(n(x.Cash)), p(n(x.GCash)), p(n(x.Wallet)), p(n(x.total))]), [],
+        [h('Income'), h('Cash'), h('GCash'), h('AUB'), h('Wallet'), h('Total')],
+        ...r.revenue.map(x => [TYPE[x.type], p(n(x.Cash)), p(n(x.GCash)), p(n(x.AUB)), p(n(x.Wallet)), p(n(x.total))]), [],
         ...summary(r).map(([k, v]) => [b(k), p(v)]), [],
         [h('Cash count'), h('Amount')], ...cashRows(r).map(([k, v]) => [k, p(v)]), ...(r.cash.closing?.remarks ? [[`Explanation: ${r.cash.closing.remarks}`]] : []), [],
         [h('Expenses'), h('Amount'), h('Paid from'), h('Category')], ...r.expenses.rows.map(e => [e.description, p(n(e.amount)), FROM[e.paidFrom], e.category]), [b('Total expenses'), p(n(r.expenses.total))], [],
@@ -73,7 +73,7 @@ export async function exportPdf (r, gym) {
     startY: (doc.lastAutoTable?.finalY || 29) + 7, head: [head], body, theme: 'grid', styles: { fontSize: 9 },
     headStyles: { fillColor: [0, 90, 135] }, didParseCell: c => { if (numeric.includes(c.column.index)) c.cell.styles.halign = 'right' }
   })
-  table(['Income', 'Cash', 'GCash', 'Wallet', 'Total'], r.revenue.map(x => [TYPE[x.type], ...[x.Cash, x.GCash, x.Wallet, x.total].map(v => m(n(v)))]), [1, 2, 3, 4])
+  table(['Income', 'Cash', 'GCash', 'AUB', 'Wallet', 'Total'], r.revenue.map(x => [TYPE[x.type], ...[x.Cash, x.GCash, x.AUB, x.Wallet, x.total].map(v => m(n(v)))]), [1, 2, 3, 4, 5])
   table(['Summary', 'Amount'], summary(r).map(([k, v]) => [k, m(v)]), [1])
   table(['Cash count', 'Amount'], [...cashRows(r).map(([k, v]) => [k, m(v)]), ...(r.cash.closing?.remarks ? [[`Explanation: ${r.cash.closing.remarks}`, '']] : [])], [1])
   if (r.expenses.rows.length) table(['Expenses', 'Category', 'Paid from', 'Amount'], [...r.expenses.rows.map(e => [e.description, e.category, FROM[e.paidFrom], m(n(e.amount))]), ['Total', '', '', m(n(r.expenses.total))]], [3])
@@ -98,6 +98,7 @@ export async function payslipPdf (x, gym) {
     body: [
       [`${x.days} days x ${m(x.dailyRate)}`, m(x.basicPay)],
       ...(x.otHours ? [[`Overtime, ${x.otHours} hours`, m(x.otPay)]] : []),
+      ...(x.commission ? [[`Commission, ${x.clients} ${x.clients === 1 ? 'client' : 'clients'}`, m(x.commission)]] : []),
       ...(x.additions ? [['Additions', m(x.additions)]] : []), ...(x.deductions ? [['Deductions', `-${m(x.deductions)}`]] : []),
       ...(x.note ? [[`Note: ${x.note}`, '']] : []), ['NET PAY', m(x.net)]
     ],
@@ -110,11 +111,11 @@ export async function payslipPdf (x, gym) {
 export function payrollExcel (rows, from, to, gym) {
   const h = v => ({ v, s: STYLE.required }); const p = c => ({ v: n(c), s: STYLE.price })
   save(writeXlsx([{
-    name: 'Payroll', cols: [{ width: 13 }, { width: 26 }, { width: 24 }, { width: 8 }, { width: 8 }, ...Array(6).fill({ width: 13 }), { width: 24 }, { width: 28 }],
+    name: 'Payroll', cols: [{ width: 13 }, { width: 26 }, { width: 24 }, { width: 8 }, { width: 8 }, ...Array(7).fill({ width: 13 }), { width: 24 }, { width: 28 }],
     rows: [[{ v: gym.gymName, s: STYLE.title }], [`Payroll: ${fmtDate(from)} to ${fmtDate(to)}`], [],
-      ['Amount paid', 'Name', 'Period', 'Days', 'OT hours', 'Daily rate', 'Basic pay', 'OT', 'Additions', 'Deductions', 'Net pay', 'Paid from', 'Note'].map(h),
-      ...rows.map(x => [x.paidDate, x.name, `${x.from} - ${x.to}`, x.days, x.otHours, p(x.dailyRate), p(x.basicPay), p(x.otPay), p(x.additions), p(x.deductions), p(x.net), FROM[x.paidFrom], x.note]),
-      [], ['', { v: 'Total', s: STYLE.bold }, '', '', '', '', '', '', '', '', p(rows.reduce((t, x) => t + x.net, 0))]]
+      ['Amount paid', 'Name', 'Period', 'Days', 'OT hours', 'Daily rate', 'Basic pay', 'OT', 'Commission', 'Additions', 'Deductions', 'Net pay', 'Paid from', 'Note'].map(h),
+      ...rows.map(x => [x.paidDate, x.name, `${x.from} - ${x.to}`, x.days, x.otHours, p(x.dailyRate), p(x.basicPay), p(x.otPay), p(x.commission || 0), p(x.additions), p(x.deductions), p(x.net), FROM[x.paidFrom], x.note]),
+      [], ['', { v: 'Total', s: STYLE.bold }, '', '', '', '', '', '', '', '', '', p(rows.reduce((t, x) => t + x.net, 0))]]
   }]), `Payroll-${from}-${to}.xlsx`)
 }
 
@@ -127,10 +128,10 @@ export const OWNER_KIND = { ownerIn: 'Added to cash drawer', ownerPaid: 'Expense
 export const ownerNet = t => t.ownerIn + t.ownerPaid - t.ownerOut
 const ownerLines = t => (t.ownerIn || t.ownerPaid || t.ownerOut ? [...Object.entries(OWNER_KIND).map(([k, l]) => [`Owner: ${l.charAt(0).toLowerCase()}${l.slice(1)}`, t[k]]), ['Owner: put in minus taken out', ownerNet(t)]] : [])
 const breakdown = t => [
-  ['Cash', t.Cash], ['GCash', t.GCash], ['Wallet', t.Wallet], [TYPE.Membership, t.Membership], [TYPE.Class, t.Class], [TYPE.DayRate, t.DayRate],
+  ['Cash', t.Cash], ['GCash', t.GCash], ['AUB', t.AUB], ['Wallet', t.Wallet], [TYPE.Membership, t.Membership], [TYPE.Monthly, t.Monthly], [TYPE.Class, t.Class], [TYPE.DayRate, t.DayRate],
   ['Wallet load (not income yet)', t.loads], ['Discounts given', t.discounts], ['Cash shortage', t.short], ['Cash overage', t.over], ...ownerLines(t)
 ]
-const counts = t => [['Number of payments', t.payments], ['Memberships paid', t.memberships], ['Gym visits', t.visits], ['Walk-in', t.walkIns], ['Days open', t.openDays]]
+const counts = t => [['Number of payments', t.payments], ['Memberships paid', t.memberships], ['Monthly plans paid', t.monthlies], ['Gym visits', t.visits], ['Walk-in', t.walkIns], ['Days open', t.openDays]]
 const rowName = (r, k) => (r.by === 'month' ? fmtDate(`${k}-01`, { month: 'long', year: 'numeric' }) : fmtDate(k, { weekday: 'short', month: 'short', day: 'numeric' }))
 const fileName = (r, title) => `${title.replace(/ /g, '-')}-${r.from}-${r.to}`
 // Sa YTD lang may saysay ang bilang ng araw na bukas kada row

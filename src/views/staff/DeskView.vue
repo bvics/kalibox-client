@@ -2,7 +2,7 @@
 import BIcon from '../../components/BIcon.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { api, errMsg } from '../../lib/api'
-import { peso, fmtDate, fmtTime, payMethod } from '../../lib/format'
+import { peso, fmtDate, fmtTime, payMethod, rateName } from '../../lib/format'
 import { beep } from '../../lib/sound'
 import { useSession } from '../../stores/session'
 import { useAlerts } from '../../stores/alerts'
@@ -16,10 +16,12 @@ import StatusBadge from '../../components/StatusBadge.vue'
 
 const session = useSession(); const alerts = useAlerts(); const toast = useToast()
 const card = ref(null); const today = ref([]); const result = ref(null); const code = ref(''); const matches = ref([])
-const camera = ref(false); const busy = ref(false); const pay = ref(null); const walkName = ref('')
+const camera = ref(false); const busy = ref(false); const pay = ref(null); const walkName = ref(''); const walkStudent = ref(false)
 const s = computed(() => session.settings)
 const m = computed(() => result.value?.member.membership)
-const tone = computed(() => ({ Active: 'bg-mint text-ink', Expiring: 'bg-sun text-ink', Expired: 'panic', None: 'bg-raised' })[m.value?.status])
+// Ang may monthly plan ay bayad na, kahit wala o tapos na ang annual
+const mainStatus = x => (x?.monthly ? x.monthlyStatus : x?.status)
+const tone = computed(() => ({ Active: 'bg-mint text-ink', Expiring: 'bg-sun text-ink', Expired: 'panic', None: 'bg-raised' })[mainStatus(m.value)])
 const load = async () => { today.value = (await api.get('/checkins')).data }
 const deskQr = ref(false)
 // Ang huling nag-check in ang nakapakita hanggang may sumunod, kahit umalis sa page o sa ibang device nag-scan
@@ -28,7 +30,7 @@ function show (data, sound) {
   alerts.handled(data.member._id)
   after = Math.max(after, Date.parse(data.checkin.lastScanAt) || 0)
   result.value = data
-  if (sound) { beep({ Expired: 'panic', Expiring: 'warn' }[data.member.membership.status]); nextTick(() => card.value?.scrollIntoView({ block: 'nearest' })) }
+  if (sound) { beep({ Expired: 'panic', Expiring: 'warn' }[mainStatus(data.member.membership)]); nextTick(() => card.value?.scrollIntoView({ block: 'nearest' })) }
 }
 async function poll () {
   // Huwag palitan ang nasa screen habang naniningil
@@ -72,13 +74,15 @@ async function submit () {
 }
 const payRate = () => { pay.value = { title: `Daily rate of ${result.value.member.name}`, amount: result.value.checkin.rate, url: `/checkins/${result.value.checkin._id}/pay`, balance: result.value.member.walletBalance } }
 const payFee = () => { pay.value = { title: `Membership of ${result.value.member.name}`, amount: s.value.membershipFee, url: `/members/${result.value.member._id}/membership`, balance: result.value.member.walletBalance, note: m.value.active ? '1 year will be added to the current expiration.' : '1 year from today.' } }
+const payMonthly = () => { pay.value = { title: `Monthly plan of ${result.value.member.name}`, amount: result.value.member.monthlyPrice, url: `/members/${result.value.member._id}/monthly`, balance: result.value.member.walletBalance, note: m.value.monthly ? '1 month will be added to the current expiration.' : '1 month from today. Covers daily visits and all classes.' } }
 const payClass = u => { pay.value = { title: `${u.gymClass.title}, ${fmtDate(u.gymClass.date)}`, amount: u.fee, url: `/classes/signups/${u._id}/attend`, balance: result.value.member.walletBalance } }
 const payOld = c => { pay.value = { title: `Daily rate, ${fmtDate(c.date)}`, amount: c.rate, url: `/checkins/${c._id}/pay`, balance: result.value.member.walletBalance } }
-const payWalkIn = () => { pay.value = { title: 'Walk-in', amount: s.value.regularDayRate, url: '/checkins/walkin', body: { name: walkName.value }, note: walkName.value, walkin: true } }
+const walkRate = computed(() => (walkStudent.value ? s.value.studentDayRate : s.value.regularDayRate))
+const payWalkIn = () => { pay.value = { title: walkStudent.value ? 'Walk-in (student)' : 'Walk-in', amount: walkRate.value, url: '/checkins/walkin', body: { name: walkName.value, student: walkStudent.value }, note: walkName.value, walkin: true } }
 const payRow = c => { pay.value = { title: `Daily rate of ${c.name}`, amount: c.rate, url: `/checkins/${c._id}/pay`, balance: null, note: 'To pay with the wallet, scan the member\'s QR.' } }
 async function paid () {
   const walkin = pay.value.walkin
-  pay.value = null; walkName.value = walkin ? '' : walkName.value
+  pay.value = null; if (walkin) { walkName.value = ''; walkStudent.value = false }
   toast.success('Payment recorded.')
   if (result.value && !walkin) await open(result.value.checkin._id)
   load().catch(() => {})
@@ -109,11 +113,15 @@ async function paid () {
           <div class="min-w-0">
           <p class="font-display text-3xl leading-tight font-bold break-words sm:text-4xl">{{ result.member.name }}</p>
           <p class="mt-2 text-lg font-semibold">
-            <template v-if="m.status === 'Expired'">EXPIRED on {{ fmtDate(m.validUntil) }}. Remind them to renew.</template>
+            <template v-if="m.monthly">Monthly plan until {{ fmtDate(m.monthlyUntil) }}{{ m.monthlyStatus === 'Expiring' ? m.monthlyLeft ? `, ${m.monthlyLeft} ${m.monthlyLeft === 1 ? 'day' : 'days'} left` : ', last day' : '' }}</template>
+            <template v-else-if="m.status === 'Expired'">EXPIRED on {{ fmtDate(m.validUntil) }}. Remind them to renew.</template>
             <template v-else-if="m.status === 'Expiring'">{{ m.daysLeft ? `${m.daysLeft} ${m.daysLeft === 1 ? 'day' : 'days'} left before it expires` : 'Last day of membership' }}</template>
             <template v-else-if="m.status === 'Active'">Active until {{ fmtDate(m.validUntil) }}</template>
             <template v-else>No annual membership</template>
           </p>
+          <p v-if="m.monthly" class="mt-1">{{ m.status === 'None' ? 'No annual membership' : m.active ? `Annual membership until ${fmtDate(m.validUntil)}` : `Annual membership expired on ${fmtDate(m.validUntil)}` }}</p>
+          <p v-else-if="m.monthlyUntil" class="mt-1 font-semibold">Monthly plan expired on {{ fmtDate(m.monthlyUntil) }}</p>
+          <p v-if="m.student" class="mt-1 font-semibold">Student</p>
           <p class="mt-1">{{ result.member.memberNo }}, {{ fmtTime(result.checkin.lastScanAt || result.checkin.createdAt) }}</p>
           <p v-if="result.newDevice" class="mt-2 font-semibold">Newly registered phone ({{ result.newDevice }}). Make sure this is the person in the picture.</p>
           <RouterLink v-if="!result.member.photo" :to="`/members/${result.member._id}`" class="mt-2 inline-block py-1 font-semibold underline">No picture yet. Take one in the profile</RouterLink>
@@ -122,7 +130,7 @@ async function paid () {
         <div class="p-5">
           <p class="text-sm text-soft">{{ result.already ? 'Already checked in earlier today' : 'Attendance recorded' }}. Wallet: <span class="num text-fg">{{ peso(result.member.walletBalance) }}</span></p>
           <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <p><span class="num font-display text-3xl font-bold">{{ peso(result.checkin.rate) }}</span> <span class="text-sm text-soft">{{ ['Active', 'Expiring'].includes(result.checkin.status) ? 'member rate' : 'regular rate' }}</span></p>
+            <p><span class="num font-display text-3xl font-bold">{{ peso(result.checkin.rate) }}</span> <span class="text-sm text-soft">{{ rateName(result.checkin) }}</span></p>
             <p v-if="result.checkin.payment" class="font-semibold text-mint">Paid ({{ payMethod(result.checkin.payment) }})</p>
             <button v-else-if="result.checkin.rate" class="btn btn-mint" @click="payRate">Charge</button>
           </div>
@@ -131,7 +139,8 @@ async function paid () {
             <li v-for="c in result.oldRates" :key="c._id" class="flex items-center justify-between gap-3 py-1"><span>Unpaid: daily rate, {{ fmtDate(c.date) }}</span><button class="btn btn-sm shrink-0" @click="payOld(c)">Charge {{ peso(c.rate) }}</button></li>
           </ul>
           <div class="mt-5 flex flex-wrap gap-2">
-            <button :class="['btn', !m.active && 'btn-brand']" @click="payFee">{{ m.status === 'None' ? 'Make a member' : 'Renew' }} ({{ peso(s.membershipFee) }})</button>
+            <button v-if="result.member.monthlyPrice" :class="['btn', !m.monthly && m.monthlyUntil && 'btn-brand']" @click="payMonthly">{{ m.monthlyUntil ? 'Renew monthly' : 'Start monthly' }} ({{ peso(result.member.monthlyPrice) }})</button>
+            <button :class="['btn', !m.active && !m.monthly && 'btn-brand']" @click="payFee">{{ m.status === 'None' ? 'Make a member' : 'Renew annual' }} ({{ peso(s.membershipFee) }})</button>
             <RouterLink class="btn" :to="`/members/${result.member._id}`">Open profile</RouterLink>
           </div>
         </div>
@@ -140,8 +149,8 @@ async function paid () {
       <h2 class="h2 mt-8">Checked in today <span class="num text-soft">{{ today.length }}</span></h2>
       <p v-if="!today.length" class="mt-2 text-soft">None yet. Every scan and walk-in will appear here.</p>
       <ul v-else class="card mt-3 divide-y divide-line">
-        <li v-for="c in today" :key="c._id" class="flex items-center justify-between gap-3 px-4 py-3">
-          <div class="min-w-0"><button v-if="c.kind === 'Member'" class="block min-h-8 max-w-full cursor-pointer break-words text-left font-semibold hover:underline" :aria-label="`Show ${c.name}`" @click="open(c._id)">{{ c.name }}</button><p v-else class="break-words font-semibold">{{ c.name }}</p><p class="text-sm text-soft">{{ fmtTime(c.createdAt) }} <StatusBadge class="ml-1" :status="c.status" /></p></div>
+        <li v-for="c in today" :key="c._id" class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div class="min-w-0 flex-1 basis-32"><button v-if="c.kind === 'Member'" class="block min-h-8 max-w-full cursor-pointer break-words text-left font-semibold hover:underline" :aria-label="`Show ${c.name}`" @click="open(c._id)">{{ c.name }}</button><p v-else class="break-words font-semibold">{{ c.name }}</p><p class="text-sm text-soft">{{ fmtTime(c.createdAt) }} <StatusBadge class="ml-1" :status="c.status" /><span v-if="c.plan" class="ml-2 font-semibold text-brand">{{ c.plan === 'Monthly' ? 'Monthly plan' : 'Student' }}</span></p></div>
           <span v-if="c.payment" class="num max-w-[45%] shrink-0 text-right text-sm text-mint">{{ peso(c.payment.amount) }} <template v-if="c.payment.method !== 'Split'">{{ c.payment.method }}</template><span v-else class="block text-soft">{{ payMethod(c.payment) }}</span></span>
           <button v-else-if="c.rate" class="btn btn-sm num shrink-0" @click="payRow(c)">Charge {{ peso(c.rate) }}</button>
         </li>
@@ -151,7 +160,8 @@ async function paid () {
       <form class="card p-4" @submit.prevent="payWalkIn">
         <h2 class="h2">Walk-in</h2>
         <label class="mt-3 block"><span class="label">Name (optional)</span><input v-model="walkName" class="input" maxlength="80"></label>
-        <button class="btn mt-3 w-full">Charge {{ peso(s.regularDayRate) }}</button>
+        <label class="mt-3 flex min-h-11 items-center gap-3"><input v-model="walkStudent" type="checkbox" class="size-5 accent-brand">Student</label>
+        <button class="btn mt-2 w-full">Charge {{ peso(walkRate) }}</button>
       </form>
     </aside>
   </div>

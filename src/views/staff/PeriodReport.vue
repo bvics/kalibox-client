@@ -41,8 +41,8 @@ const tone = (f, v) => (f === 'net' ? `font-bold ${v < 0 ? 'text-rose' : 'text-m
 const cards = computed(() => {
   const t = r.value.totals
   return [
-    ['Number of payments', t.payments], ['Cash', peso(t.Cash)], ['GCash', peso(t.GCash)], ['Wallet', peso(t.Wallet)],
-    [`${TYPE.Membership} (${t.memberships})`, peso(t.Membership)], [TYPE.Class, peso(t.Class)], [TYPE.DayRate, peso(t.DayRate)], ['Wallet load, not income yet', peso(t.loads)],
+    ['Number of payments', t.payments], ['Cash', peso(t.Cash)], ['GCash', peso(t.GCash)], ['AUB', peso(t.AUB)], ['Wallet', peso(t.Wallet)],
+    [`${TYPE.Membership} (${t.memberships})`, peso(t.Membership)], [`${TYPE.Monthly} (${t.monthlies})`, peso(t.Monthly)], [TYPE.Class, peso(t.Class)], [TYPE.DayRate, peso(t.DayRate)], ['Wallet load, not income yet', peso(t.loads)],
     ['Gym visits', t.visits.toLocaleString()], ['Walk-in', t.walkIns.toLocaleString()], ['Discounts given', peso(t.discounts)], ['Cash shortage', peso(t.short)], ['Cash overage', peso(t.over)]
   ]
 })

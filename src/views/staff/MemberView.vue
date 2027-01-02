@@ -8,7 +8,8 @@ import { useToast } from '../../stores/toast'
 import MemberPhoto from '../../components/MemberPhoto.vue'
 import PhotoInput from '../../components/PhotoInput.vue'
 import Modal from '../../components/Modal.vue'
-import GcashInfo from '../../components/GcashInfo.vue'
+import PayQr from '../../components/PayQr.vue'
+import PlanTags from '../../components/PlanTags.vue'
 import PayModal from '../../components/PayModal.vue'
 import PaymentActions from '../../components/PaymentActions.vue'
 import PaymentNotes from '../../components/PaymentNotes.vue'
@@ -28,6 +29,8 @@ async function run (fn, ok) {
   try { await fn(); if (ok) toast.success(ok); await load() } catch (e) { formError.value = errMsg(e); if (!edit.value && !topup.value && photo.value === null) toast.error(formError.value) } finally { busy.value = false }
 }
 const renew = () => { pay.value = { title: 'Annual membership', amount: session.settings.membershipFee, url: `${base()}/membership`, balance: d.value.member.walletBalance, note: d.value.member.membership.active ? '1 year will be added to the current expiration.' : '1 year from today.' } }
+const m = computed(() => d.value.member.membership)
+const payMonthly = () => { pay.value = { title: 'Monthly plan', amount: d.value.member.monthlyPrice, url: `${base()}/monthly`, balance: d.value.member.walletBalance, note: m.value.monthly ? '1 month will be added to the current expiration.' : '1 month from today. Covers daily visits and all classes.' } }
 // Mga class at daily rate na naiwang hindi bayad, kahit sa nakaraang araw
 const unpaid = computed(() => [
   ...d.value.unpaid.map(u => ({ _id: u._id, what: u.gymClass.title, date: u.gymClass.date, amount: u.fee, url: `/classes/signups/${u._id}/attend` })),
@@ -51,11 +54,12 @@ const reset = () => { if (confirm('Reset this member\'s password?')) run(async (
   <p v-if="error" class="mt-4 text-rose" role="alert">{{ error }}</p>
   <template v-if="d">
     <div class="mt-2 flex flex-wrap items-end justify-between gap-3">
-      <div class="flex min-w-0 items-center gap-4"><MemberPhoto :path="`/members/${d.member._id}/photo`" :v="d.member.photo" :name="d.member.name" class="size-24 rounded-xl sm:size-28" /><div class="min-w-0"><h1 class="h1 break-words">{{ d.member.name }}</h1><p class="mt-2 text-soft">{{ d.member.memberNo }}, {{ d.member.phone }} <span v-if="!d.member.isActive" class="text-rose">(deactivated)</span></p><p class="mt-1 text-sm text-soft">Phone: {{ d.device ? `${d.device.label}, since ${fmtDate(d.device.at)}` : 'none registered yet' }}</p><p v-if="d.member.notes" class="mt-1 text-sm">{{ d.member.notes }}</p></div></div>
-      <div class="flex flex-wrap gap-2"><button class="btn btn-sm" @click="formError = ''; edit = { name: d.member.name, phone: d.member.phone, notes: d.member.notes, ...(d.canSetExpiry && { validUntil: d.member.membership.validUntil || '' }) }">Edit</button><button class="btn btn-sm" @click="formError = ''; photo = ''">{{ d.member.photo ? 'Change picture' : 'Add picture' }}</button><button class="btn btn-sm" @click="newQr">New QR</button><button class="btn btn-sm" @click="reset">Reset password</button><button class="btn btn-sm" @click="toggle">{{ d.member.isActive ? 'Deactivate' : 'Activate' }}</button></div>
+      <div class="flex min-w-0 items-center gap-4"><MemberPhoto :path="`/members/${d.member._id}/photo`" :v="d.member.photo" :name="d.member.name" class="size-24 rounded-xl sm:size-28" /><div class="min-w-0"><h1 class="h1 break-words">{{ d.member.name }}</h1><p class="mt-2 text-soft">{{ d.member.memberNo }}, {{ d.member.phone }} <span v-if="!d.member.isActive" class="text-rose">(deactivated)</span><PlanTags class="ml-2" :m="{ student: m.student }" /></p><p class="mt-1 text-sm text-soft">Phone: {{ d.device ? `${d.device.label}, since ${fmtDate(d.device.at)}` : 'none registered yet' }}</p><p v-if="d.member.notes" class="mt-1 text-sm">{{ d.member.notes }}</p></div></div>
+      <div class="flex flex-wrap gap-2"><button class="btn btn-sm" @click="formError = ''; edit = { name: d.member.name, phone: d.member.phone, notes: d.member.notes, student: m.student, ...(d.canSetMonthly && { monthlyUntil: m.monthlyUntil || '' }), ...(d.canSetExpiry && { validUntil: d.member.membership.validUntil || '' }) }">Edit</button><button class="btn btn-sm" @click="formError = ''; photo = ''">{{ d.member.photo ? 'Change picture' : 'Add picture' }}</button><button class="btn btn-sm" @click="newQr">New QR</button><button class="btn btn-sm" @click="reset">Reset password</button><button class="btn btn-sm" @click="toggle">{{ d.member.isActive ? 'Deactivate' : 'Activate' }}</button></div>
     </div>
-    <div class="mt-6 grid gap-4 md:grid-cols-2">
-      <section class="card flex flex-col items-start p-5"><h2 class="text-soft">Membership</h2><StatusBadge class="mt-2 !font-display !text-xl !font-bold min-[340px]:!text-2xl sm:!text-3xl" :status="d.member.membership.status" /><p v-if="d.member.membership.validUntil" class="mt-1 text-sm text-soft">{{ d.member.membership.active ? 'Until' : 'Expired on' }} {{ fmtDate(d.member.membership.validUntil) }}</p><button v-if="d.member.isActive" class="btn btn-brand mt-4" @click="renew">{{ d.member.membership.status === 'None' ? 'Make a member' : 'Renew' }} ({{ peso(session.settings.membershipFee) }})</button></section>
+    <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <section class="card flex flex-col items-start p-5"><h2 class="text-soft">Annual membership</h2><StatusBadge class="mt-2 !font-display !text-xl !font-bold min-[340px]:!text-2xl sm:!text-3xl" :status="d.member.membership.status" /><p v-if="d.member.membership.validUntil" class="mt-1 text-sm text-soft">{{ d.member.membership.active ? 'Until' : 'Expired on' }} {{ fmtDate(d.member.membership.validUntil) }}</p><button v-if="d.member.isActive" class="btn btn-brand mt-4" @click="renew">{{ d.member.membership.status === 'None' ? 'Make a member' : 'Renew annual' }} ({{ peso(session.settings.membershipFee) }})</button></section>
+      <section class="card flex flex-col items-start p-5"><h2 class="text-soft">Monthly plan</h2><p :class="['mt-2 font-display text-xl font-bold min-[340px]:text-2xl sm:text-3xl', { Active: 'text-mint', Expiring: 'text-sun', Expired: 'text-rose', None: 'text-soft' }[m.monthlyStatus]]">{{ { Active: 'Active', Expiring: 'Expiring soon', Expired: 'Expired', None: 'No plan' }[m.monthlyStatus] }}</p><p v-if="m.monthlyUntil" class="mt-1 text-sm text-soft">{{ m.monthly ? 'Until' : 'Expired on' }} {{ fmtDate(m.monthlyUntil) }}</p><button v-if="d.member.isActive && d.member.monthlyPrice" class="btn btn-brand mt-4" @click="payMonthly">{{ m.monthlyUntil ? 'Renew monthly' : 'Start monthly' }} ({{ peso(d.member.monthlyPrice) }})</button></section>
       <section class="card flex flex-col items-start p-5"><h2 class="text-soft">Wallet</h2><p class="num mt-2 font-display text-3xl font-bold">{{ peso(d.member.walletBalance) }}</p><p class="mt-1 text-sm text-soft">Can be used for daily rates, classes, and membership</p><button v-if="d.member.isActive" class="btn btn-mint mt-4" @click="formError = ''; topup = { amount: '', method: 'Cash', reference: '', requestId: newRequestId() }">Add load</button></section>
     </div>
     <section v-if="unpaid.length" class="mt-4 rounded-xl border border-rose bg-panel p-4"><h2 class="font-semibold text-rose">Unpaid</h2><p v-for="u in unpaid" :key="u._id" class="mt-2 flex items-center justify-between gap-3 text-sm"><span>{{ u.what }}, {{ fmtDate(u.date) }}</span><button class="btn btn-sm shrink-0" @click="payClass(u)">Charge {{ peso(u.amount) }}</button></p></section>
@@ -73,9 +77,9 @@ const reset = () => { if (confirm('Reset this member\'s password?')) run(async (
   <Modal v-if="topup" title="Add wallet load" @close="topup = null">
     <form class="grid gap-4" @submit.prevent="doTopup">
       <label><span class="label">Amount (₱)</span><input v-model="topup.amount" class="input num !text-2xl font-bold" inputmode="decimal" autofocus required></label>
-      <label><span class="label">Received through</span><select v-model="topup.method" class="input"><option>Cash</option><option>GCash</option></select></label>
-      <GcashInfo v-if="topup.method === 'GCash'" />
-      <label v-if="topup.method === 'GCash'"><span class="label">GCash reference number</span><input v-model="topup.reference" class="input" maxlength="40" required></label>
+      <label><span class="label">Received through</span><select v-model="topup.method" class="input"><option>Cash</option><option>GCash</option><option>AUB</option></select></label>
+      <PayQr v-if="topup.method !== 'Cash'" :via="topup.method" />
+      <label v-if="topup.method !== 'Cash'"><span class="label">{{ topup.method }} reference number</span><input v-model="topup.reference" class="input" maxlength="40" required></label>
       <p v-if="formError" class="text-sm text-rose" role="alert">{{ formError }}</p>
       <button class="btn btn-mint" :disabled="busy">Add load</button>
     </form>
@@ -92,7 +96,9 @@ const reset = () => { if (confirm('Reset this member\'s password?')) run(async (
       <label><span class="label">Full name</span><input v-model="edit.name" class="input" maxlength="80" required></label>
       <label><span class="label">Mobile number (used to log in)</span><input v-model="edit.phone" class="input" inputmode="tel" required></label>
       <label><span class="label">Notes</span><input v-model="edit.notes" class="input" maxlength="300"></label>
+      <label class="flex min-h-11 items-center gap-3"><input v-model="edit.student" type="checkbox" class="size-5 accent-brand">Student (check their school ID)</label>
       <label v-if="d.canSetExpiry"><span class="label">Current expiration (for existing members)</span><input v-model="edit.validUntil" type="date" class="input"><span class="mt-1 block text-sm text-soft">No payment will be recorded. This can no longer be changed once the member pays for a membership in the app.</span></label>
+      <label v-if="d.canSetMonthly"><span class="label">Monthly plan until (already paid before this app)</span><input v-model="edit.monthlyUntil" type="date" class="input"></label>
       <p v-if="formError" class="text-sm text-rose" role="alert">{{ formError }}</p>
       <button class="btn btn-brand" :disabled="busy">Save</button>
     </form>

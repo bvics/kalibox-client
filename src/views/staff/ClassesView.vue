@@ -27,7 +27,7 @@ watch([week, weekly], load, { immediate: true })
 const items = computed(() => (list.value || []).map(c => ({ ...c, col: c.date })))
 // Lunes hanggang Sabado; lalabas lang ang Linggo kapag may class
 const cols = computed(() => [0, 1, 2, 3, 4, 5, 6].map(n => shiftDay(week.value, n)).filter((d, n) => n < 6 || items.value.some(c => c.date === d)).map(d => ({ key: d, label: fmtDate(d, { weekday: 'long' }), sub: d === todayKey() ? 'Today' : fmtDate(d, { month: 'short', day: 'numeric' }), on: d === todayKey() })))
-const open = () => { error.value = ''; f.value = { title: '', coach: '', date: todayKey(), startTime: '18:00', endTime: '19:00', capacity: 20, regularFee: '', memberFee: '' } }
+const open = () => { error.value = ''; f.value = { title: '', coach: '', coachId: null, date: todayKey(), startTime: '18:00', endTime: '19:00', capacity: 20, regularFee: '', memberFee: '' } }
 async function save () {
   busy.value = true; error.value = ''
   try {

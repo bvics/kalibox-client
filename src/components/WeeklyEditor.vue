@@ -17,8 +17,8 @@ async function load () { try { list.value = (await api.get('/classes/weekly')).d
 onMounted(load)
 // Ang presyo at slots ay kinukuha sa huling inilagay, para hindi paulit-ulit
 let last = { capacity: 20, regularFee: '', memberFee: '' }
-function add (day, row) { error.value = ''; f.value = { title: '', coach: '', startTime: row?.startTime || '07:30', endTime: row?.endTime || '08:30', ...last, days: day === undefined ? [1, 2, 3, 4, 5] : [day] } }
-function edit (x) { error.value = ''; f.value = { id: x._id, day: x.day, title: x.title, coach: x.coach, startTime: x.startTime, endTime: x.endTime, capacity: x.capacity, regularFee: fromCents(x.regularFee), memberFee: fromCents(x.memberFee), days: [x.day] } }
+function add (day, row) { error.value = ''; f.value = { title: '', coach: '', coachId: null, startTime: row?.startTime || '07:30', endTime: row?.endTime || '08:30', ...last, days: day === undefined ? [1, 2, 3, 4, 5] : [day] } }
+function edit (x) { error.value = ''; f.value = { id: x._id, day: x.day, title: x.title, coach: x.coach, coachId: x.coachId || null, startTime: x.startTime, endTime: x.endTime, capacity: x.capacity, regularFee: fromCents(x.regularFee), memberFee: fromCents(x.memberFee), days: [x.day] } }
 const keptNote = n => (n ? ` ${n} ${n === 1 ? 'class' : 'classes'} with sign-ups or separate changes stayed the same.` : '')
 async function run (fn, ok) {
   busy.value = true; error.value = ''

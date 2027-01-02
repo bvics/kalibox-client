@@ -7,7 +7,7 @@ For the owner of KALIBOX. Admins can also do everything in the Staff Guide. This
 ![Settings](images/gabay-settings.webp)
 
 1. Log in, open **Settings**, and enter the gym name, address, and contact number.
-2. Enter the **Annual membership**, **Regular daily rate**, and **Member daily rate**. If daily visits are free for members, set the Member daily rate to **0**.
+2. Check the prices: **Annual membership**, then the **Member** and **Non-member** price for daily, student daily, monthly, and student monthly. A member is someone whose annual membership is active. If daily visits are free for members, set their daily rate to **0**.
 3. In **Reminder before expiration**, enter how many days before expiration the warning should appear.
 4. In **Maximum staff discount**, enter the limit in %. If it is **0**, only admins can give discounts.
 5. Press **Save**.
@@ -16,15 +16,27 @@ For the owner of KALIBOX. Admins can also do everything in the Staff Guide. This
 
 New prices only apply to future check-ins. Past payments do not change.
 
-## Gym GCash
+## Coach commission
+
+1. In **Attendance and payroll**, **Employees**, add each coach and check **Coach**. If they are paid by commission only, enter **0** as the daily rate.
+2. In **Classes**, **Weekly schedule**, choose the coach of each class.
+3. In **Settings**, check the amounts under **Coach commission**: monthly client, student, and regular client.
+
+The coach earns a fixed amount for each client marked as attended, for every class, even if the client has not paid yet. A student on a monthly plan counts as a monthly client. Regular means a daily client who is not a student, member or not.
+
+A class with no coach chosen has no commission. Walk-ins count only if staff added them to the class. Staff cannot see commissions.
+
+## Gym GCash and AUB
 
 ![GCash in Settings](images/gabay-settings-gcash.webp)
 
-1. Enter the GCash number and account name.
-2. In the GCash app, open the QR for receiving money and save the picture.
+GCash and AUB each have their own section. For each one:
+
+1. Enter the number and account name.
+2. In the GCash or AUB app, open the QR for receiving money and save the picture.
 3. Press **Upload QR**, choose the picture, then **Save**.
 
-Members will see it when they load their wallet, and it appears at the front desk for GCash payments.
+Members will see it when they load their wallet, and it appears at the front desk for GCash and AUB payments.
 
 ## Admin and staff accounts
 
@@ -45,14 +57,14 @@ All admins have equal access. Add a second admin so someone can reset your passw
 For people who paid for a membership before the gym started using the app:
 
 1. In **Members**, press **Add member** and enter the name and mobile number.
-2. In **Current expiration**, enter the date their membership ends.
+2. In **Current expiration**, enter the date their annual membership ends. If they have a monthly plan, enter its date in **Monthly plan until**.
 3. Press **Save** and give them the temporary password.
 
 If they registered on their own, open their profile, press **Edit**, and enter the date there.
 
 No payment is recorded, so this is not counted as income. When they renew, 1 year is added to this date if it has not passed yet.
 
-Only an admin can set this. It can no longer be changed once the member pays for a membership in the app.
+Only an admin can set these. Each date can no longer be changed once the member pays for it in the app.
 
 ## Dashboard
 
@@ -81,7 +93,7 @@ If you paid a bill with your own money, record it under **Expenses** and choose 
 
 ![New employee](images/gabay-empleyado-bago.webp)
 
-In **Attendance and payroll**, choose **Employees**, then **Add employee**. Enter the position and daily rate.
+In **Attendance and payroll**, choose **Employees**, then **Add employee**. Enter the position and daily rate. Check **Coach** if they teach classes.
 
 This is separate from a login account. An employee, such as a utility worker, does not need an account.
 
@@ -91,16 +103,17 @@ This is separate from a login account. An employee, such as a utility worker, do
 
 1. Make sure attendance is complete under **Daily**.
 2. In **Payroll**, choose the **From** and **To** dates.
-3. Press **Pay** next to the employee.
-4. Enter any **Additions** (e.g. holiday) and **Deductions** (e.g. cash advance, SSS), and what they are for.
-5. Choose where the money came from, then press **Record as paid**.
-6. Press **Payslip** to print it.
+3. For a coach, press **Commission** to see the clients in each class.
+4. Press **Pay** next to the employee.
+5. Enter any **Additions** (e.g. holiday) and **Deductions** (e.g. cash advance, SSS), and what they are for.
+6. Choose where the money came from, then press **Record as paid**.
+7. Press **Payslip** to print it.
 
-How pay is calculated: Present counts as one day and Half Day as half. OT is the daily rate ÷ 8 × 1.25 per hour. Leave and days off are unpaid; enter them under Additions if they will be paid.
+How pay is calculated: Present counts as one day and Half Day as half. OT is the daily rate ÷ 8 × 1.25 per hour. Leave and days off are unpaid; enter them under Additions if they will be paid. Commission is added automatically.
 
 The app does not calculate SSS, PhilHealth, Pag-IBIG, or taxes. Enter these under Deductions.
 
-Days that are already paid are locked. If something is wrong, **Void** the salary first, correct the attendance, then pay again. Staff cannot see whose salary it is.
+Days and class attendance that are already paid are locked. If something is wrong, **Void** the salary first, correct the attendance, then pay again. Staff cannot see whose salary it is.
 
 ## Reports
 

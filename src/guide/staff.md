@@ -37,7 +37,7 @@ After that:
 
 1. Compare the picture with the person in front of you.
 2. Look at the color. **Green** is active, **yellow** is expiring soon, and **red** is expired.
-3. Press **Charge** if there is a daily rate.
+3. Press **Charge** if there is a daily rate. Clients on a monthly plan have nothing to pay.
 
 The last person checked in stays on the screen until the next one. Press a name in the list below to show that person again.
 
@@ -66,15 +66,18 @@ Also check whether it says the phone belongs to another member, or that the memb
 ## Walk-in
 
 1. In **Check-in**, enter the name in the **Walk-in** box. It can be left blank.
-2. Press **Charge** and accept the payment.
+2. Check **Student** if they showed a school ID. The price changes.
+3. Press **Charge** and accept the payment.
+
+If they are joining a class, also add them to it. See **Classes** below.
 
 ## Accept a payment
 
 ![Split payment](images/gabay-bayad-hati.webp)
 
-1. Choose the method: **Cash**, **GCash**, **Split**, or **Wallet**.
-2. For **GCash**, show the gym's number or QR. Wait for the payment to arrive before continuing.
-3. For **Split**, enter how much is cash. The remaining GCash amount is filled in automatically.
+1. Choose the method: **Cash**, **GCash**, **AUB**, **Split**, or **Wallet**.
+2. For **GCash** or **AUB**, show the gym's QR. Wait for the payment to arrive before continuing.
+3. For **Split**, enter how much is cash, then choose GCash or AUB for the rest. The remaining amount is filled in automatically.
 4. For **Wallet**, there must be enough balance. This is for members only.
 5. Press **Accept payment**.
 
@@ -84,7 +87,15 @@ Also check whether it says the phone belongs to another member, or that the memb
 
 ## Membership
 
-In Check-in or the member's profile, press **Make a member** or **Renew**, then accept the payment. 1 year is added. Any remaining time is kept.
+In Check-in or the member's profile, press **Make a member** or **Renew annual**, then accept the payment. 1 year is added. Any remaining time is kept.
+
+## Monthly plan
+
+In Check-in or the member's profile, press **Start monthly** or **Renew monthly**, then accept the payment. 1 month is added, and any remaining time is kept.
+
+It covers daily visits and all classes. The client needs an account, but not an annual membership. The app charges the right price for members, non-members, and students.
+
+**Students:** check their school ID, then press **Edit** in their profile and check **Student** before charging.
 
 ## Create a member account
 
@@ -120,19 +131,19 @@ Already a member with time left? Do not press **Make a member**. Ask an admin to
 
 **Cash:** in the member's profile, press **Add load**, enter the amount, then **Add load**.
 
-**GCash:** the member sends a request.
+**GCash or AUB:** the member sends a request.
 
 ![Load requests](images/gabay-load-requests.webp)
 
 1. Open **Load**.
-2. In the gym's GCash app, check that the money was received and that the amount and reference number match.
+2. In the gym's GCash or AUB app, check that the money was received and that the amount and reference number match.
 3. Only then press **Approve**. If nothing was received, press **Reject** and enter the reason.
 
 ## Classes
 
 ![Weekly schedule](images/gabay-weekly.webp)
 
-**To set up the weekly schedule:** in **Classes**, open **Weekly schedule** and press **Add class**. Choose the days and the time, then enter the fees and the number of slots. It repeats every week, and members can sign up for the next 2 weeks.
+**To set up the weekly schedule:** in **Classes**, open **Weekly schedule** and press **Add class**. Choose the coach, the days, and the time, then enter the fees and the number of slots. It repeats every week, and members can sign up for the next 2 weeks.
 
 ![Add a weekly class](images/gabay-class-bago.webp)
 
@@ -149,11 +160,14 @@ Classes that already have sign-ups do not change. Open the class and edit it you
 **To mark attendance:** open the class on its day.
 
 - **Attended + cash:** they attended and paid cash.
-- **GCash / Split / Wallet / Discount:** for other payment methods.
+- **Other payment or discount:** for GCash, AUB, split, wallet, or a discount.
+- **Attended:** nothing to pay, such as a client on a monthly plan.
 - **Attended, pay later:** they attended but have not paid. It will appear in Alerts.
 - **Did not attend:** undo the mark if it was a mistake.
 
-Late sign-up? Search for them under **Add member**.
+Late sign-up? Search for them under **Add member**. For a walk-in, press **Add** next to their name under **Walk-ins checked in today**.
+
+Mark everyone who attended. The coach's pay depends on it.
 
 ## Payment records
 

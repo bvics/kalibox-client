@@ -51,7 +51,9 @@ Do not share your login. Staff will see your picture if someone else uses it.
 
 Your Dashboard shows how long your membership is valid. It lasts 1 year from the day you pay. If you renew before it expires, the new year is added to your remaining time.
 
-Pay and renew at the front desk. Once it expires, you pay the regular daily rate.
+If you have a monthly plan, its date appears there too. It lasts 1 month and covers your daily visits and all classes.
+
+Pay and renew at the front desk. Once your membership expires, you pay the non-member rates. Students should show their school ID to the staff to get the student rate.
 
 ## Join a class
 
@@ -62,19 +64,19 @@ Pay and renew at the front desk. Once it expires, you pay the regular daily rate
 3. Press **Join** on the class you want.
 4. Can't make it? Press **Cancel sign-up** so someone else can use the slot.
 
-If the class has a fee, pay at the front desk or with your wallet after the class. A class with no slots left is marked **Full**.
+Classes are free while your monthly plan is active. If the class has a fee, pay at the front desk or with your wallet after the class. A class with no slots left is marked **Full**.
 
 ## Load your wallet
 
 ![Load wallet](images/gabay-member-load.webp)
 
-You can use your wallet for daily rates, classes, and membership.
+You can use your wallet for daily rates, classes, monthly plans, and membership.
 
-**GCash:**
+**GCash or AUB:**
 
-1. Open **Wallet** and press **Load using GCash**.
-2. Pay to the gym's GCash number or QR shown there.
-3. Enter the amount and the reference number from your GCash receipt.
+1. Open **Wallet** and press the **Load** button.
+2. Choose GCash or AUB, then pay to the gym's QR shown there.
+3. Enter the amount and the reference number from your receipt.
 4. Press **Send to staff**. The load is added once staff checks and approves it.
 
 **Cash:** give the money to the front desk and they will add the load.
