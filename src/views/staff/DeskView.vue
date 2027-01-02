@@ -124,6 +124,7 @@ async function paid () {
           <p v-if="m.student" class="mt-1 font-semibold">Student</p>
           <p class="mt-1">{{ result.member.memberNo }}, {{ fmtTime(result.checkin.lastScanAt || result.checkin.createdAt) }}</p>
           <p v-if="result.newDevice" class="mt-2 font-semibold">Newly registered phone ({{ result.newDevice }}). Make sure this is the person in the picture.</p>
+          <p v-if="result.member.waiver.due" class="mt-2 font-semibold">Waiver not agreed yet. Ask them to log in to the app.</p>
           <RouterLink v-if="!result.member.photo" :to="`/members/${result.member._id}`" class="mt-2 inline-block py-1 font-semibold underline">No picture yet. Take one in the profile</RouterLink>
           </div>
         </div>

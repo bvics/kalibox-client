@@ -37,6 +37,20 @@ Enter your mobile number and password. Press the eye icon next to the password t
 
 Forgot your password? Go to the front desk to get a new temporary password.
 
+## Agree to the waiver
+
+![Membership waiver](images/gabay-member-waiver.webp)
+
+The membership waiver appears the first time you log in. You cannot use the app until you agree.
+
+1. Read the whole waiver. Scroll down to see the rest.
+2. Check **I have read and agree to this waiver**.
+3. Press **Agree and continue**.
+
+To read it again, press **Membership waiver** at the bottom of your Dashboard. If the gym makes an important change, the app may ask you to agree again.
+
+Have questions about the waiver? Ask the front desk before you agree.
+
 ## Getting started
 
 ![Getting started](images/gabay-started.webp)
@@ -136,6 +150,12 @@ You can use your wallet for daily rates, classes, monthly plans, and membership.
 **Cash:** give the money to the front desk and they will add the load.
 
 Load is for gym use only and cannot be exchanged for cash.
+
+## Gym hours and rules
+
+![Hours and rules](images/gabay-member-hours.webp)
+
+Open the menu and choose **Hours and rules** to see when the gym is open and the rules to follow. The gym can change these anytime, so check the page before you go, especially near holidays.
 
 ## Change your password and theme
 

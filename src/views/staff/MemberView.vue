@@ -14,6 +14,7 @@ import PayModal from '../../components/PayModal.vue'
 import PaymentActions from '../../components/PaymentActions.vue'
 import PaymentNotes from '../../components/PaymentNotes.vue'
 import ReasonModal from '../../components/ReasonModal.vue'
+import WaiverText from '../../components/WaiverText.vue'
 import StatusBadge from '../../components/StatusBadge.vue'
 import TempPassword from '../../components/TempPassword.vue'
 import BIcon from '../../components/BIcon.vue'
@@ -43,6 +44,9 @@ function doTopup () {
   run(async () => { await api.post(`${base()}/topup`, { ...topup.value, amount }); topup.value = null }, 'Load added.')
 }
 const photo = ref(null)
+const waiver = ref(null)
+const day = iso => fmtDate(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(new Date(iso)))
+async function showWaiver () { try { waiver.value = (await api.get(`${base()}/waiver`)).data } catch (e) { toast.error(errMsg(e)) } }
 const savePhoto = () => run(async () => { await api.put(`${base()}/photo`, { photo: photo.value }); photo.value = null }, 'Picture saved.')
 const saveEdit = () => run(async () => { await api.patch(base(), edit.value); edit.value = null }, 'Saved.')
 const toggle = () => { if (confirm(d.value.member.isActive ? 'Deactivate this member? They will no longer be able to log in or check in.' : 'Reactivate this member?')) run(() => api.patch(base(), { isActive: !d.value.member.isActive }), 'Saved.') }
@@ -54,9 +58,10 @@ const reset = () => { if (confirm('Reset this member\'s password?')) run(async (
   <p v-if="error" class="mt-4 text-rose" role="alert">{{ error }}</p>
   <template v-if="d">
     <div class="mt-2 flex flex-wrap items-end justify-between gap-3">
-      <div class="flex min-w-0 items-center gap-4"><MemberPhoto :path="`/members/${d.member._id}/photo`" :v="d.member.photo" :name="d.member.name" class="size-24 rounded-xl sm:size-28" /><div class="min-w-0"><h1 class="h1 break-words">{{ d.member.name }}</h1><p class="mt-2 text-soft">{{ d.member.memberNo }}, {{ d.member.phone }} <span v-if="!d.member.isActive" class="text-rose">(deactivated)</span><PlanTags class="ml-2" :m="{ student: m.student }" /></p><p class="mt-1 text-sm text-soft">Phone: {{ d.device ? `${d.device.label}, since ${fmtDate(d.device.at)}` : 'none registered yet' }}</p><p v-if="d.member.notes" class="mt-1 text-sm">{{ d.member.notes }}</p></div></div>
+      <div class="flex min-w-0 items-center gap-4"><MemberPhoto :path="`/members/${d.member._id}/photo`" :v="d.member.photo" :name="d.member.name" class="size-24 rounded-xl sm:size-28" /><div class="min-w-0"><h1 class="h1 break-words">{{ d.member.name }}</h1><p class="mt-2 text-soft">{{ d.member.memberNo }}, {{ d.member.phone }} <span v-if="!d.member.isActive" class="text-rose">(deactivated)</span><PlanTags class="ml-2" :m="{ student: m.student }" /></p><p class="mt-1 text-sm text-soft">Phone: {{ d.device ? `${d.device.label}, since ${fmtDate(d.device.at)}` : 'none registered yet' }}</p><p class="mt-1 text-sm text-soft">Waiver: <template v-if="d.member.waiver.at">agreed on {{ day(d.member.waiver.at) }}{{ d.member.waiver.due ? ', must agree again' : '' }}. <button type="button" class="cursor-pointer text-brand hover:underline" @click="showWaiver">View</button></template><template v-else>not agreed yet</template></p><p v-if="d.member.notes" class="mt-1 text-sm">{{ d.member.notes }}</p></div></div>
       <div class="flex flex-wrap gap-2"><button class="btn btn-sm" @click="formError = ''; edit = { name: d.member.name, phone: d.member.phone, notes: d.member.notes, student: m.student, ...(d.canSetMonthly && { monthlyUntil: m.monthlyUntil || '' }), ...(d.canSetExpiry && { validUntil: d.member.membership.validUntil || '' }) }">Edit</button><button class="btn btn-sm" @click="formError = ''; photo = ''">{{ d.member.photo ? 'Change picture' : 'Add picture' }}</button><button class="btn btn-sm" @click="newQr">New QR</button><button class="btn btn-sm" @click="reset">Reset password</button><button class="btn btn-sm" @click="toggle">{{ d.member.isActive ? 'Deactivate' : 'Activate' }}</button></div>
     </div>
+    <Modal v-if="waiver" title="Membership waiver" @close="waiver = null"><p class="mb-4 text-sm text-soft">{{ d.member.name }} agreed to this on {{ day(waiver.at) }}.</p><WaiverText :text="waiver.text" /></Modal>
     <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       <section class="card flex flex-col items-start p-5"><h2 class="text-soft">Annual membership</h2><StatusBadge class="mt-2 !font-display !text-xl !font-bold min-[340px]:!text-2xl sm:!text-3xl" :status="d.member.membership.status" /><p v-if="d.member.membership.validUntil" class="mt-1 text-sm text-soft">{{ d.member.membership.active ? 'Until' : 'Expired on' }} {{ fmtDate(d.member.membership.validUntil) }}</p><button v-if="d.member.isActive" class="btn btn-brand mt-4" @click="renew">{{ d.member.membership.status === 'None' ? 'Make a member' : 'Renew annual' }} ({{ peso(d.member.membershipPrice) }})</button></section>
       <section class="card flex flex-col items-start p-5"><h2 class="text-soft">Monthly plan</h2><p :class="['mt-2 font-display text-xl font-bold min-[340px]:text-2xl sm:text-3xl', { Active: 'text-mint', Expiring: 'text-sun', Expired: 'text-rose', None: 'text-soft' }[m.monthlyStatus]]">{{ { Active: 'Active', Expiring: 'Expiring soon', Expired: 'Expired', None: 'No plan' }[m.monthlyStatus] }}</p><p v-if="m.monthlyUntil" class="mt-1 text-sm text-soft">{{ m.monthly ? 'Until' : 'Expired on' }} {{ fmtDate(m.monthlyUntil) }}</p><button v-if="d.member.isActive && d.member.monthlyPrice" class="btn btn-brand mt-4" @click="payMonthly">{{ m.monthlyUntil ? 'Renew monthly' : 'Start monthly' }} ({{ peso(d.member.monthlyPrice) }})</button></section>

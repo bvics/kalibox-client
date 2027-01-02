@@ -21,7 +21,7 @@ const session = useSession()
 const alerts = useAlerts()
 const route = useRoute()
 const router = useRouter()
-const ready = computed(() => session.user && !session.user.mustChangePassword && !route.meta.open)
+const ready = computed(() => session.user && !session.user.mustChangePassword && !session.user.waiverDue && !route.meta.open)
 watch(() => session.user?._id, id => id && loadTheme(id), { immediate: true })
 // Laging madilim ang login at registration; sa loob, ang theme na pinili. Sumusunod ang kulay ng browser
 watchEffect(() => {
@@ -38,7 +38,7 @@ const groups = computed(() => (session.isSuper
       ['Front desk', [['/dashboard', 'home', 'Dashboard'], ['/desk', 'qr', 'Check-in', alerts.data.devices?.length], ['/records', 'records', 'Payment records'], ['/members', 'people', 'Members', alerts.data.pendingRegistrations], ['/classes', 'calendar', 'Classes'], ['/topups', 'wallet', 'Load', alerts.data.pendingTopUps], ['/alerts', 'bell', 'Alerts', alerts.data.unread]]],
       ['Money and staff', [['/cash', 'cash', 'Cash drawer'], ['/expenses', 'receipt', 'Expenses'], ['/attendance', 'badge', session.isOwner ? 'Attendance and payroll' : 'Attendance'], ['/reports', 'chart', 'Report'], ...(session.isOwner ? [['/audit', 'history', 'Audit trail']] : []), ['/printer', 'printer', 'Printer'], ['/settings', 'gear', 'Settings'], ['/guide', 'help', 'Guide']]]
     ]
-  : [['Member', [['/pass', 'home', 'Dashboard'], ['/schedule', 'calendar', 'Classes'], ['/training', 'trophy', 'My Training'], ['/wallet', 'wallet', 'Wallet'], ['/guide', 'help', 'Guide']]]]))
+  : [['Member', [['/pass', 'home', 'Dashboard'], ['/schedule', 'calendar', 'Classes'], ['/training', 'trophy', 'My Training'], ['/wallet', 'wallet', 'Wallet'], ['/gym', 'clock', 'Hours and rules'], ['/guide', 'help', 'Guide']]]]))
 // "Paano ito?": diretso sa paksa ng page na nakabukas
 const help = computed(() => (session.isSuper || route.path.startsWith('/guide') ? '' : helpLink(session.user?.role, route)))
 const waiting = computed(() => groups.value.flatMap(g => g[1]).reduce((t, n) => t + (n[3] || 0), 0))

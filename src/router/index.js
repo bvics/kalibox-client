@@ -35,6 +35,8 @@ const router = createRouter({
     { path: '/settings', component: () => import('../views/staff/SettingsView.vue'), meta: staff },
     { path: '/pass', component: () => import('../views/member/PassView.vue'), meta: member },
     { path: '/schedule', component: () => import('../views/member/ScheduleView.vue'), meta: member },
+    { path: '/gym', component: () => import('../views/member/GymView.vue'), meta: member },
+    { path: '/waiver', component: () => import('../views/member/WaiverView.vue'), meta: member },
     { path: '/training', component: () => import('../views/member/TrainingView.vue'), meta: member },
     { path: '/wallet', component: () => import('../views/member/WalletView.vue'), meta: member },
     { path: '/super/accounts', component: () => import('../views/super/AccountsView.vue'), meta: sup },
@@ -50,6 +52,7 @@ router.beforeEach(async to => {
   if (to.meta.open) return s.user && to.path !== '/setup' ? '/' : true
   if (!s.user) return '/login'
   if (s.user.mustChangePassword && to.path !== '/password') return '/password'
+  if (s.user.waiverDue && !s.user.mustChangePassword && to.path !== '/waiver') return '/waiver'
   const mine = s.isSuper ? 'super' : s.isStaff ? 'staff' : 'member'
   if (to.meta.role && to.meta.role !== mine) return '/'
   if (to.meta.admin && !s.isOwner) return '/'

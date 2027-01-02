@@ -78,6 +78,7 @@ onBeforeUnmount(() => { gone = true; clearTimeout(timer); document.removeEventLi
     <RouterLink to="/schedule" class="card mt-4 block p-4"><span class="text-sm text-soft">Your next class</span><template v-if="d.next"><span class="block text-lg font-bold wrap-anywhere">{{ d.next.title }}</span><span class="block text-sm">{{ fmtDay(d.next.date) }}, {{ fmtHour(d.next.startTime) }}<template v-if="d.next.coach">, {{ d.next.coach }}</template></span></template><span v-else class="block text-brand">None yet. See the schedule.</span></RouterLink>
     <p v-if="d.recent.length" class="mt-4 text-sm text-soft">Recent visits: {{ d.recent.map(x => fmtDate(x, { month: 'short', day: 'numeric' })).join(', ') }}</p>
     <GymContact class="mt-6" :gym="session.settings" />
+    <RouterLink to="/waiver" class="mt-3 inline-flex min-h-9 items-center text-sm text-brand hover:underline">Membership waiver</RouterLink>
     <Modal v-if="scanning" title="Scan the front desk QR" @close="scanning = false">
       <QrScanner :paused="busy" @code="checkIn" />
       <p v-if="scanError" class="mt-3 text-sm text-rose" role="alert">{{ scanError }}</p>

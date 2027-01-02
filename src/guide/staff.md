@@ -129,6 +129,36 @@ Already a member with time left? Do not press **Make a member**. Ask an admin to
 - **Reset password:** creates a new temporary password to give the member.
 - **Deactivate:** they can no longer log in or check in. You can activate them again.
 
+## Gym hours and rules
+
+![Hours and rules in Settings](images/gabay-settings-hours.webp)
+
+Members see these in their app, under **Hours and rules**. Staff and admins can both edit them.
+
+1. Open **Settings** and go to **Hours and rules**.
+2. Check each day the gym is open and enter the opening and closing time. Days that are not checked show as closed. If every day is the same, set Monday and press **Copy Monday to all days**.
+3. Use **Note about the hours** for holidays and other changes.
+4. Enter the **Gym rules**. Start a line with a hyphen and a space to make a list.
+5. Press **Save hours and rules**.
+
+Members are not notified of changes, so also tell them at the front desk or on the gym's page.
+
+## Membership waiver
+
+![Membership waiver in Settings](images/gabay-settings-waiver.webp)
+
+Every member must agree to the waiver when they log in, before they can use the app. Staff and admins can both edit it.
+
+1. Open **Settings** and go to **Membership waiver**.
+2. Change the text. Start a line with a hyphen and a space to make a list.
+3. Press **Preview** to see how it will look to members.
+4. For important changes, check **Ask all members to agree again**. If you leave it unchecked, only members who have not agreed yet will see the new waiver.
+5. Press **Save waiver**.
+
+To see when a member agreed, open their profile. Press **View** next to **Waiver** to read the exact text they agreed to, even if the waiver has changed since then.
+
+If Check-in says **Waiver not agreed yet**, ask the member to log in to the app. They can still be checked in.
+
 ## Wallet load
 
 **Cash:** in the member's profile, press **Add load**, enter the amount, then **Add load**.
